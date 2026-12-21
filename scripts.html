@@ -1,46 +1,97 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daftar Script - Dozca22</title>
+<title>Dozca22 - Script Skin MCGG</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-</head><body><main>
-<div class="top"><a href="index.html">&larr; DOZCA22</a><span id="jml"></span></div>
-<input id="cari" placeholder="Cari nama script atau skin..." style="margin-top:12px">
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:800;font-size:22px}
+.head a{text-decoration:none}
+.head button{border-radius:12px;font-weight:700}
+.judulbesar{font-size:clamp(30px,10.5vw,46px);line-height:1;margin:18px 0 8px;letter-spacing:-.02em;font-weight:800}
+.banner{background:var(--hot);color:#1a0e00;border-radius:18px;padding:18px;margin:18px 0 22px}
+.banner b{font-size:22px}
+.banner p{color:#3d2200;margin:4px 0 14px}
+.banner a{display:block;background:#1a0e00;color:var(--ink);text-align:center;font-weight:800;padding:14px;border-radius:12px;text-decoration:none}
+.tabs{display:flex;gap:8px;margin:14px 0 4px}
+.tabs button{border-radius:12px;padding:10px 18px;font-size:16px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.card{display:block;background:var(--panel);border-radius:14px;overflow:hidden;text-decoration:none}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#2a2230}
+.card div{padding:10px 10px 12px}
+.card b{display:block;font-size:15px;line-height:1.25;min-height:38px}
+.card small{display:block;margin-top:6px;color:var(--mute);font-size:14px}
+.card small.vip{color:var(--hot)}
+</style></head><body><main>
+<div class="head"><a href="index.html">Dozca22</a><button id="login">Login Google</button></div>
+<h1 class="judulbesar">Script skin MCGG</h1>
+<p>File baru tiap 2 hari.</p>
+<section class="banner" id="banner">
+  <b>Membership</b>
+  <p>Semua file premium, tanpa iklan.</p>
+  <a href="https://wa.me/6285604017578?text=Halo%20atmin%2C%20saya%20mau%20join%20membership">Lihat paket</a>
+</section>
+<input id="cari" placeholder="Cari nama script atau skin...">
+<div class="tabs" id="tabs">
+  <button data-f="semua" aria-pressed="true">Semua</button>
+  <button data-f="gratis" aria-pressed="false">Gratis</button>
+  <button data-f="premium" aria-pressed="false">Premium</button>
+</div>
 <div class="chips" id="chips"></div>
 <p id="info">Memuat...</p>
-<div class="grid" id="grid"></div>
+<div class="cards" id="grid"></div>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const db = getFirestore(initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"}));
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"});
+const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const aman = u => /^https:\/\//.test(u || "") ? u : "";
-let semua = [], chip = "Semua";
-function tag(t, c) { const s = document.createElement("span"); s.className = "tag " + c; s.textContent = t; return s; }
+let semua = [], tab = "semua", kat = "Semua";
+
+onAuthStateChanged(auth, async u => {
+  $("login").textContent = u ? "Logout" : "Login Google";
+  let member = false;
+  if (u) try {
+    const m = await getDoc(doc(db, "members", u.email.toLowerCase()));
+    member = m.exists() && m.data().aktifSampai.toDate() > new Date();
+  } catch (e) {}
+  $("banner").hidden = member;
+});
+$("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("info").textContent = "Gagal: " + e.code);
+
 function gambar() {
   const k = $("cari").value.toLowerCase();
-  const hasil = semua.filter(p => p.judul.toLowerCase().includes(k) &&
-    (chip === "Semua" || (chip === "Ada gratis" ? p.opsi.some(o => o.gratis) : (p.kategori || []).includes(chip))));
+  const hasil = semua.filter(p => {
+    const ada = p.opsi.some(o => o.gratis);
+    return p.judul.toLowerCase().includes(k)
+      && (tab === "semua" || (tab === "gratis" ? ada : !ada))
+      && (kat === "Semua" || (p.kategori || []).includes(kat));
+  });
   $("grid").textContent = "";
   $("info").textContent = hasil.length ? "" : "Tidak ada hasil.";
-  $("jml").textContent = hasil.length + " file";
   hasil.forEach(p => {
-    const a = document.createElement("a"); a.className = "tile"; a.href = "post.html?id=" + p.id;
+    const a = document.createElement("a"); a.className = "card"; a.href = "post.html?id=" + p.id;
     const img = document.createElement("img"); img.loading = "lazy"; img.alt = p.judul; if (aman(p.thumb)) img.src = p.thumb;
-    const t = document.createElement("div"); t.className = "tags";
-    if (p.opsi.some(o => o.gratis)) t.append(tag("Gratis", "free"));
-    t.append(tag("VIP", "vip"));
+    const d = document.createElement("div");
     const b = document.createElement("b"); b.textContent = p.judul;
-    a.append(img, t, b); $("grid").append(a);
+    const ada = p.opsi.some(o => o.gratis);
+    const s = document.createElement("small"); s.textContent = ada ? "Gratis & Premium" : "Premium"; if (!ada) s.className = "vip";
+    d.append(b, s); a.append(img, d); $("grid").append(a);
   });
 }
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  tab = b.dataset.f;
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  gambar();
+});
 function buatChip() {
   const hit = {}; semua.forEach(p => (p.kategori || []).forEach(k => hit[k] = (hit[k] || 0) + 1));
-  const daftar = ["Semua", "Ada gratis", ...Object.keys(hit).sort((a, b) => hit[b] - hit[a])];
-  daftar.forEach(n => {
-    const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-pressed", n === chip);
-    b.onclick = () => { chip = n; document.querySelectorAll("#chips button").forEach(x => x.setAttribute("aria-pressed", x === b)); gambar(); };
+  ["Semua", ...Object.keys(hit).sort((a, b) => hit[b] - hit[a])].forEach(n => {
+    const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-pressed", n === kat);
+    b.onclick = () => { kat = n; document.querySelectorAll("#chips button").forEach(x => x.setAttribute("aria-pressed", x === b)); gambar(); };
     $("chips").append(b);
   });
 }
