@@ -7,6 +7,7 @@
 h3{margin:28px 0 8px}
 button{width:100%;margin:4px 0}
 fieldset{border:1px solid var(--line);border-radius:4px;margin:10px 0;padding:8px}
+label{display:block;color:var(--mute);font-size:13px;margin-top:8px}
 .baris{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .baris span{flex:1;font-weight:700}
 .baris button{width:auto;margin:0;padding:8px 12px}
@@ -79,11 +80,11 @@ function daftar() {
 }
 $("cari").oninput = daftar;
 
-function tambahOpsi(v = {}, link = "") {
+function tambahOpsi(v = {}, mediafire = "") {
   const f = document.createElement("fieldset");
-  f.innerHTML = '<input placeholder="Nama replace"><input placeholder="Link foto"><input placeholder="Link gratis (boleh kosong)"><input placeholder="Link premium">';
+  f.innerHTML = '<label>Nama replace<input></label><label>Link foto<input></label><label>Link gratis (Move2link, boleh kosong)<input></label><label>Link premium Move2link (untuk non-member)<input></label><label>Link premium MediaFire (untuk member)<input></label>';
   const i = f.querySelectorAll("input");
-  i[0].value = v.nama || ""; i[1].value = v.foto || ""; i[2].value = v.gratis || ""; i[3].value = link;
+  i[0].value = v.nama || ""; i[1].value = v.foto || ""; i[2].value = v.gratis || ""; i[3].value = v.premium || ""; i[4].value = mediafire;
   $("opsi").append(f);
 }
 function reset() {
@@ -116,10 +117,10 @@ async function hapus(p) {
 $("simpan").onclick = async () => {
   const opsi = [], links = {};
   for (const f of $("opsi").children) {
-    const [nama, foto, gratis, premium] = [...f.querySelectorAll("input")].map(i => i.value.trim());
-    if (!nama || (!gratis && !premium)) continue;
-    opsi.push({ nama, foto, gratis });
-    if (premium) links[nama] = premium;
+    const [nama, foto, gratis, premium, mediafire] = [...f.querySelectorAll("input")].map(i => i.value.trim());
+    if (!nama || (!gratis && !premium && !mediafire)) continue;
+    opsi.push({ nama, foto, gratis, premium });
+    if (mediafire) links[nama] = mediafire;
   }
   const judul = $("judul").value.trim();
   if (!judul || !opsi.length) return info("Isi judul dan minimal satu link");

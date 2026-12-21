@@ -35,7 +35,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .sub{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:28px 0 10px}
 .rail{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .rail .tile{flex:0 0 72%}
-.full{margin:0 -16px;aspect-ratio:16/9;width:calc(100% + 32px);object-fit:cover;display:block;background:var(--panel)}
+.full{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--panel);border-radius:14px;margin-top:16px}
 h1.judul{font-size:30px;line-height:1.1;margin:16px 0 4px}
 #rep{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 #rep button{flex:0 0 42%;padding:0;overflow:hidden;text-align:left}

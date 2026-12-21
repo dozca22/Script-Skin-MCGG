@@ -41,15 +41,16 @@ onAuthStateChanged(auth, async u => {
 $("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("info").textContent = e.code);
 $("g").onclick = () => { const u = aman(pilihan.gratis); if (u) location.href = u; };
 $("p").onclick = async () => {
-  if (member) {
-    try {
-      const d = await getDoc(doc(db, "premium", id));
-      const u = aman(d.data().links[pilihan.nama]);
-      if (u) return location.href = u;
-    } catch (e) {}
-    return alert("Link premium untuk replace ini belum tersedia.");
+  if (!member) {
+    const u = aman(pilihan.premium);
+    return location.href = u || "https://wa.me/" + WA + "?text=" + encodeURIComponent("Halo atmin, mau beli premium " + post.judul + ", replace " + pilihan.nama);
   }
-  location.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Halo atmin, mau beli premium " + post.judul + ", replace " + pilihan.nama);
+  try {
+    const d = await getDoc(doc(db, "premium", id));
+    const u = aman(d.data().links[pilihan.nama]);
+    if (u) return location.href = u;
+  } catch (e) {}
+  alert("Link MediaFire untuk replace ini belum tersedia. Hubungi atmin.");
 };
 function pilih(o, b) {
   pilihan = o;
