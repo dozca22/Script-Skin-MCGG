@@ -25,6 +25,9 @@ fieldset{border:1px solid #2a2d4d;border-radius:12px;margin:10px 0}
   <div id="opsi"></div>
   <button id="tambah">+ Tambah opsi replace</button>
   <button id="publish">Publish</button>
+  <h3>Import dari Blogger</h3>
+  <input id="berkas" type="file" accept=".json">
+  <button id="impor">Import postingan</button>
   <h3>Aktifkan member</h3>
   <input id="email" type="email" placeholder="Email member">
   <input id="hari" type="number" placeholder="Berapa hari, misal 30">
@@ -88,6 +91,29 @@ $("publish").onclick = async () => {
     formAwal();
   } catch (e) { info("Gagal: " + e.code); }
   $("publish").disabled = false;
+};
+
+$("impor").onclick = async () => {
+  const f = $("berkas").files[0];
+  if (!f) return info("Pilih file data-blogger.json dulu");
+  let data;
+  try { data = JSON.parse(await f.text()); } catch (e) { return info("File bukan JSON yang benar"); }
+  $("impor").disabled = true;
+  try {
+    for (let i = 0; i < data.length; i += 100) {
+      const batch = writeBatch(db);
+      data.slice(i, i + 100).forEach((p, j) => {
+        const id = "blogger-" + String(i + j + 1).padStart(3, "0");
+        const { links, dibuat, ...isi } = p;
+        batch.set(doc(db, "posts", id), { ...isi, dibuat: Timestamp.fromDate(new Date(dibuat)) });
+        batch.set(doc(db, "premium", id), { links });
+      });
+      await batch.commit();
+      info("Terimpor " + Math.min(i + 100, data.length) + " dari " + data.length);
+    }
+    info("Selesai: " + data.length + " postingan terimpor");
+  } catch (e) { info("Gagal: " + e.code); }
+  $("impor").disabled = false;
 };
 
 $("aktif").onclick = async () => {
