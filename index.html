@@ -3,18 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Script Skin MCGG</title>
+<title>Dozca22 - Script Skin MCGG</title>
 <style>
-body{margin:0;padding:20px;font-family:sans-serif;background:#0b0b1e;color:#fff}
-.card{background:#17172e;padding:16px;border-radius:14px}
-button{width:100%;padding:12px;border:0;border-radius:10px;background:#f5c530;font-weight:bold}
+:root{--bg:#0a0b1a;--card:#11142a;--line:#2b3150;--text:#f3f4f6;--muted:#9ca3af;--gold:#FBBF24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:32px 16px}
+h1{margin:0 0 6px;font-size:30px}
+p{margin:0;color:var(--muted);line-height:1.5}
+nav{display:grid;gap:12px;margin-top:28px}
+a{display:block;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:inherit;text-decoration:none}
+a b{display:block;font-size:19px;margin-bottom:4px}
+a span{color:var(--muted);font-size:14px}
+a.utama{background:var(--gold);border-color:var(--gold);color:#111827;padding:28px 20px}
+a.utama span{color:#3f2f04}
+a:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 </style>
 </head>
 <body>
-<h1>Script Skin MCGG</h1>
-<div class="card">
-  <p>Login untuk download scritptnya.</p>
-  <button>Login dengan Google</button>
-</div>
+<main>
+  <h1>Dozca22</h1>
+  <p>Mau ngapain hari ini?</p>
+  <button id="login" style="margin-top:16px;width:100%;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:700">Login dengan Google</button>
+  <p id="status" style="margin-top:8px"></p>
+  <nav>
+    <!-- Menu baru: copy satu blok <a>...</a>, ganti link dan teksnya -->
+    <a class="utama" href="https://dozca22.blogspot.com/">
+      <b>Cari script</b>
+      <span>Commander, chessboard, efek hero, dan skin</span>
+    </a>
+    <a href="https://wa.me/6285604017578?text=Halo%20atmin%2C%20saya%20mau%20join%20membership">
+      <b>Join membership</b>
+      <span>Daftar lewat WhatsApp atmin</span>
+    </a>
+    <a href="https://wa.me/6285604017578?text=Halo%20atmin">
+      <b>Hubungi atmin</b>
+      <span>Tanya-tanya atau lapor script bermasalah</span>
+    </a>
+  </nav>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
+  authDomain: "dozca22-155f2.firebaseapp.com",
+  projectId: "dozca22-155f2",
+  storageBucket: "dozca22-155f2.firebasestorage.app",
+  messagingSenderId: "826878749908",
+  appId: "1:826878749908:web:6603948b92f93ac54d1f41"
+});
+const auth = getAuth(app);
+const tombol = document.getElementById("login");
+const status = document.getElementById("status");
+
+onAuthStateChanged(auth, user => {
+  tombol.textContent = user ? "Logout" : "Login dengan Google";
+  status.textContent = user ? "Masuk sebagai " + user.email : "";
+});
+tombol.onclick = () => {
+  const aksi = auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider());
+  aksi.catch(e => status.textContent = "Gagal: " + e.code);
+};
+</script>
 </body>
 </html>
