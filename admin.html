@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dozca22</title>
+<style>
+body{margin:0 auto;max-width:480px;padding:16px;background:#0d0e1c;color:#f2f3ff;font-family:sans-serif}
+input,textarea,button{box-sizing:border-box;width:100%;margin:4px 0;padding:12px;border:1px solid #2a2d4d;border-radius:10px;background:#181a30;color:inherit;font:inherit}
+button{background:#3b36e0;cursor:pointer}
+fieldset{border:1px solid #2a2d4d;border-radius:12px;margin:10px 0}
+#status{position:sticky;bottom:0;background:#0d0e1c;padding:8px 0;color:#d4f94e}
+</style>
+</head>
+<body>
+<h2>Admin Dozca22</h2>
+<button id="login">Login dengan Google</button>
+<div id="panel" hidden>
+  <h3>Postingan baru</h3>
+  <input id="judul" placeholder="Judul">
+  <input id="thumb" placeholder="Link foto thumbnail">
+  <input id="review" placeholder="Link YouTube review">
+  <input id="pasang" placeholder="Link YouTube cara pasang">
+  <textarea id="fitur" rows="4" placeholder="Fitur, satu per baris. Tambah * di akhir kalau ada di versi gratis"></textarea>
+  <div id="opsi"></div>
+  <button id="tambah">+ Tambah opsi replace</button>
+  <button id="publish">Publish</button>
+  <h3>Aktifkan member</h3>
+  <input id="email" type="email" placeholder="Email member">
+  <input id="hari" type="number" placeholder="Berapa hari, misal 30">
+  <button id="aktif">Aktifkan</button>
+</div>
+<p id="status"></p>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
+  authDomain: "dozca22-155f2.firebaseapp.com",
+  projectId: "dozca22-155f2",
+  appId: "1:826878749908:web:6603948b92f93ac54d1f41"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const info = t => $("status").textContent = t;
+
+$("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => info(e.code));
+onAuthStateChanged(auth, u => {
+  const ok = u?.email === "dozca222@gmail.com";
+  $("panel").hidden = !ok;
+  $("login").hidden = ok;
+  if (u) info(ok ? "Masuk sebagai admin" : u.email + " bukan admin");
+});
+
+function tambahOpsi(nama = "") {
+  const f = document.createElement("fieldset");
+  f.innerHTML = '<input placeholder="Nama replace"><input placeholder="Link foto"><input placeholder="Link MediaFire gratis (boleh kosong)"><input placeholder="Link MediaFire premium">';
+  f.firstChild.value = nama;
+  $("opsi").append(f);
+}
+function formAwal() { $("opsi").innerHTML = ""; tambahOpsi("Default"); tambahOpsi("Basic"); }
+formAwal();
+$("tambah").onclick = () => tambahOpsi();
+
+$("publish").onclick = async () => {
+  const opsi = [], links = {};
+  for (const f of $("opsi").children) {
+    const [nama, foto, gratis, premium] = [...f.querySelectorAll("input")].map(i => i.value.trim());
+    if (!nama || (!gratis && !premium)) continue;
+    opsi.push({ nama, foto, gratis });
+    if (premium) links[nama] = premium;
+  }
+  const judul = $("judul").value.trim();
+  if (!judul || !opsi.length) return info("Isi judul dan minimal satu link");
+  const fitur = $("fitur").value.split("\n").map(s => s.trim()).filter(Boolean)
+    .map(s => ({ nama: s.replace(/\*$/, "").trim(), gratis: s.endsWith("*") }));
+  const post = doc(collection(db, "posts")), batch = writeBatch(db);
+  batch.set(post, { judul, thumb: $("thumb").value.trim(), review: $("review").value.trim(), pasang: $("pasang").value.trim(), fitur, opsi, dibuat: serverTimestamp() });
+  batch.set(doc(db, "premium", post.id), { links });
+  info("Menyimpan...");
+  $("publish").disabled = true;
+  try {
+    await batch.commit();
+    info("Terbit: " + judul);
+    ["judul", "thumb", "review", "pasang", "fitur"].forEach(i => $(i).value = "");
+    formAwal();
+  } catch (e) { info("Gagal: " + e.code); }
+  $("publish").disabled = false;
+};
+
+$("aktif").onclick = async () => {
+  const email = $("email").value.trim().toLowerCase(), hari = Number($("hari").value);
+  if (!email.includes("@") || !(hari > 0)) return info("Isi email dan jumlah hari");
+  const sampai = new Date(Date.now() + hari * 86400000);
+  try {
+    await setDoc(doc(db, "members", email), { aktifSampai: Timestamp.fromDate(sampai) });
+    info(email + " aktif sampai " + sampai.toLocaleDateString("id-ID"));
+  } catch (e) { info("Gagal: " + e.code); }
+};
+</script>
+</body>
+</html>
