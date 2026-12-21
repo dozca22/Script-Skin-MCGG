@@ -1,76 +1,40 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dozca22 - Script Skin MCGG</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0d0e1c;--card:#181a30;--ink:#f2f3ff;--muted:#a3a6c8;--blue:#3b36e0;--lime:#d4f94e}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",-apple-system,sans-serif}
-main{max-width:480px;margin:auto;padding:16px}
-header{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}
-button{font:inherit;color:inherit;border:0;border-radius:10px;padding:10px 14px;background:#2a2d4d;cursor:pointer}
-h1{font-size:42px;line-height:1;margin:32px 0 10px}
-p{color:var(--muted);margin:0 0 18px}
-#status{margin:-8px 0 12px;font-size:14px}
-nav{display:grid;gap:12px}
-a{display:block;padding:20px;border-radius:18px;background:var(--card);color:inherit;text-decoration:none}
-a b{display:block;font-size:19px;margin-bottom:4px}
-a span{color:var(--muted);font-size:14px}
-a.utama{background:var(--blue);padding:28px 20px}
-a.utama span{color:#dcdbff}
-a.utama b{font-size:24px}
-a:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
-</style>
-</head>
-<body>
-<main>
-  <header>Dozca22 <button id="login">Login Google</button></header>
-  <h1>Script skin MCGG</h1>
-  <p>File baru tiap 2 hari.</p>
-  <p id="status"></p>
-  <nav>
-    <!-- Menu baru: copy satu blok <a>...</a>, ganti link dan teksnya -->
-    <a class="utama" href="scripts.html">
-      <b>Cari script</b>
-      <span>Commander, chessboard, efek hero, dan skin</span>
-    </a>
-    <a href="https://wa.me/6285604017578?text=Halo%20atmin%2C%20saya%20mau%20join%20membership">
-      <b>Join membership</b>
-      <span>Semua file premium, tanpa iklan. Daftar lewat WhatsApp</span>
-    </a>
-    <a href="https://wa.me/6285604017578?text=Halo%20atmin">
-      <b>Hubungi atmin</b>
-      <span>Tanya-tanya atau lapor script bermasalah</span>
-    </a>
-  </nav>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body><main>
+<div class="top"><span>DOZCA22</span><button id="login">Login Google</button></div>
+<h1 class="hero">Script skin<br><em>MCGG</em></h1>
+<p>File baru tiap 2 hari. Ada yang gratis, ada yang premium.</p>
+<p id="status"></p>
+<nav class="menu">
+  <!-- Menu baru: copy satu blok <a>...</a>, ganti nomor, link, dan teksnya -->
+  <a href="scripts.html"><i>01</i><div><b>Cari script</b><span>Commander, chessboard, efek hero</span></div><u>→</u></a>
+  <a href="https://wa.me/6285604017578?text=Halo%20atmin%2C%20saya%20mau%20join%20membership"><i>02</i><div><b>Join membership</b><span>Semua premium, tanpa iklan</span></div><u>→</u></a>
+  <a href="https://wa.me/6285604017578?text=Halo%20atmin"><i>03</i><div><b>Hubungi atmin</b><span>Tanya-tanya atau lapor masalah</span></div><u>→</u></a>
+</nav>
+<h2 class="sub">Terbaru</h2>
+<div class="rail" id="rail"></div>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-const app = initializeApp({
-  apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
-  authDomain: "dozca22-155f2.firebaseapp.com",
-  projectId: "dozca22-155f2",
-  storageBucket: "dozca22-155f2.firebasestorage.app",
-  messagingSenderId: "826878749908",
-  appId: "1:826878749908:web:6603948b92f93ac54d1f41"
+import { getFirestore, collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const aman = u => /^https:\/\//.test(u || "") ? u : "";
+onAuthStateChanged(auth, u => {
+  $("login").textContent = u ? "Logout" : "Login Google";
+  $("status").textContent = u ? "Masuk sebagai " + u.email : "";
 });
-const auth = getAuth(app);
-const tombol = document.getElementById("login");
-const status = document.getElementById("status");
-
-onAuthStateChanged(auth, user => {
-  tombol.textContent = user ? "Logout" : "Login dengan Google";
-  status.textContent = user ? "Masuk sebagai " + user.email : "";
-});
-tombol.onclick = () => {
-  const aksi = auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider());
-  aksi.catch(e => status.textContent = "Gagal: " + e.code);
-};
-</script>
-</body>
-</html>
+$("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("status").textContent = "Gagal: " + e.code);
+getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(6))).then(s => s.docs.forEach(d => {
+  const p = d.data(), a = document.createElement("a");
+  a.className = "tile"; a.href = "post.html?id=" + d.id;
+  const img = document.createElement("img"); img.alt = p.judul; img.loading = "lazy"; if (aman(p.thumb)) img.src = p.thumb;
+  const b = document.createElement("b"); b.textContent = p.judul;
+  a.append(img, b); $("rail").append(a);
+})).catch(() => $("rail").remove());
+</script></body></html>

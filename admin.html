@@ -1,73 +1,119 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Dozca22</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 <style>
-body{margin:0 auto;max-width:480px;padding:16px;background:#0d0e1c;color:#f2f3ff;font-family:sans-serif}
-input,textarea,button{box-sizing:border-box;width:100%;margin:4px 0;padding:12px;border:1px solid #2a2d4d;border-radius:10px;background:#181a30;color:inherit;font:inherit}
-button{background:#3b36e0;cursor:pointer}
-fieldset{border:1px solid #2a2d4d;border-radius:12px;margin:10px 0}
-#status{position:sticky;bottom:0;background:#0d0e1c;padding:8px 0;color:#d4f94e}
-</style>
-</head>
-<body>
-<h2>Admin Dozca22</h2>
-<button id="login">Login dengan Google</button>
+h3{margin:28px 0 8px}
+button{width:100%;margin:4px 0}
+fieldset{border:1px solid var(--line);border-radius:4px;margin:10px 0;padding:8px}
+.baris{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.baris span{flex:1;font-weight:700}
+.baris button{width:auto;margin:0;padding:8px 12px}
+#status{position:sticky;bottom:0;background:var(--bg);padding:10px 0;color:var(--free);margin:0}
+</style></head><body><main>
+<div class="top"><span>ADMIN</span><span id="akun"></span></div>
+<button id="login" class="btn-hot" style="margin-top:16px">Login dengan Google</button>
 <div id="panel" hidden>
-  <h3>Postingan baru</h3>
+  <h3 id="formjudul">Postingan baru</h3>
   <input id="judul" placeholder="Judul">
-  <input id="thumb" placeholder="Link foto thumbnail">
+  <input id="thumb" placeholder="Link foto thumbnail (https://...)">
+  <input id="kategori" placeholder="Kategori, pisah koma. Contoh: Commander, KOF">
   <input id="review" placeholder="Link YouTube review">
   <input id="pasang" placeholder="Link YouTube cara pasang">
-  <textarea id="fitur" rows="4" placeholder="Fitur, satu per baris. Tambah * di akhir kalau ada di versi gratis"></textarea>
+  <textarea id="fitur" rows="5" placeholder="Fitur, satu per baris. Tambah * di akhir kalau ada di versi gratis"></textarea>
   <div id="opsi"></div>
   <button id="tambah">+ Tambah opsi replace</button>
-  <button id="publish">Publish</button>
-  <h3>Import dari Blogger</h3>
-  <input id="berkas" type="file" accept=".json">
-  <button id="impor">Import postingan</button>
+  <button id="simpan" class="btn-hot">Publish</button>
+  <button id="batal" hidden>Batal edit</button>
+
+  <h3>Semua postingan</h3>
+  <input id="cari" placeholder="Cari judul...">
+  <div id="daftar"></div>
+
   <h3>Aktifkan member</h3>
   <input id="email" type="email" placeholder="Email member">
   <input id="hari" type="number" placeholder="Berapa hari, misal 30">
   <button id="aktif">Aktifkan</button>
+
+  <h3>Import dari Blogger</h3>
+  <input id="berkas" type="file" accept=".json">
+  <button id="impor">Import postingan</button>
 </div>
 <p id="status"></p>
+</main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const app = initializeApp({
-  apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
-  authDomain: "dozca22-155f2.firebaseapp.com",
-  projectId: "dozca22-155f2",
-  appId: "1:826878749908:web:6603948b92f93ac54d1f41"
-});
+import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, setDoc, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"});
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const info = t => $("status").textContent = t;
+let editId = null, semua = [];
 
 $("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => info(e.code));
 onAuthStateChanged(auth, u => {
   const ok = u?.email === "dozca222@gmail.com";
-  $("panel").hidden = !ok;
-  $("login").hidden = ok;
+  $("panel").hidden = !ok; $("login").hidden = ok;
+  $("akun").textContent = ok ? u.email : "";
   if (u) info(ok ? "Masuk sebagai admin" : u.email + " bukan admin");
+  if (ok) muat();
 });
 
-function tambahOpsi(nama = "") {
+async function muat() {
+  const s = await getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")));
+  semua = s.docs.map(d => ({ id: d.id, ...d.data() }));
+  daftar();
+}
+function daftar() {
+  const k = $("cari").value.toLowerCase();
+  $("daftar").textContent = "";
+  semua.filter(p => p.judul.toLowerCase().includes(k)).forEach(p => {
+    const r = document.createElement("div"); r.className = "baris";
+    const n = document.createElement("span"); n.textContent = p.judul;
+    const e = document.createElement("button"); e.textContent = "Edit"; e.onclick = () => edit(p);
+    const h = document.createElement("button"); h.textContent = "Hapus"; h.onclick = () => hapus(p);
+    r.append(n, e, h); $("daftar").append(r);
+  });
+}
+$("cari").oninput = daftar;
+
+function tambahOpsi(v = {}, link = "") {
   const f = document.createElement("fieldset");
-  f.innerHTML = '<input placeholder="Nama replace"><input placeholder="Link foto"><input placeholder="Link MediaFire gratis (boleh kosong)"><input placeholder="Link MediaFire premium">';
-  f.firstChild.value = nama;
+  f.innerHTML = '<input placeholder="Nama replace"><input placeholder="Link foto"><input placeholder="Link gratis (boleh kosong)"><input placeholder="Link premium">';
+  const i = f.querySelectorAll("input");
+  i[0].value = v.nama || ""; i[1].value = v.foto || ""; i[2].value = v.gratis || ""; i[3].value = link;
   $("opsi").append(f);
 }
-function formAwal() { $("opsi").innerHTML = ""; tambahOpsi("Default"); tambahOpsi("Basic"); }
-formAwal();
+function reset() {
+  editId = null;
+  ["judul", "thumb", "kategori", "review", "pasang", "fitur"].forEach(i => $(i).value = "");
+  $("opsi").textContent = ""; tambahOpsi({ nama: "Default" }); tambahOpsi({ nama: "Basic" });
+  $("formjudul").textContent = "Postingan baru"; $("simpan").textContent = "Publish"; $("batal").hidden = true;
+}
+reset();
 $("tambah").onclick = () => tambahOpsi();
+$("batal").onclick = () => { reset(); info("Edit dibatalkan"); };
 
-$("publish").onclick = async () => {
+async function edit(p) {
+  let links = {};
+  try { links = (await getDoc(doc(db, "premium", p.id))).data()?.links || {}; } catch (e) {}
+  reset(); editId = p.id;
+  $("judul").value = p.judul; $("thumb").value = p.thumb || ""; $("review").value = p.review || ""; $("pasang").value = p.pasang || "";
+  $("kategori").value = (p.kategori || []).join(", ");
+  $("fitur").value = (p.fitur || []).map(f => f.nama + (f.gratis ? "*" : "")).join("\n");
+  $("opsi").textContent = ""; p.opsi.forEach(o => tambahOpsi(o, links[o.nama] || ""));
+  $("formjudul").textContent = "Edit: " + p.judul; $("simpan").textContent = "Simpan perubahan"; $("batal").hidden = false;
+  scrollTo({ top: 0, behavior: "smooth" });
+}
+async function hapus(p) {
+  if (!confirm('Hapus "' + p.judul + '"? Tidak bisa dibatalkan.')) return;
+  const b = writeBatch(db); b.delete(doc(db, "posts", p.id)); b.delete(doc(db, "premium", p.id));
+  try { await b.commit(); info("Terhapus: " + p.judul); await muat(); } catch (e) { info("Gagal: " + e.code); }
+}
+
+$("simpan").onclick = async () => {
   const opsi = [], links = {};
   for (const f of $("opsi").children) {
     const [nama, foto, gratis, premium] = [...f.querySelectorAll("input")].map(i => i.value.trim());
@@ -77,27 +123,31 @@ $("publish").onclick = async () => {
   }
   const judul = $("judul").value.trim();
   if (!judul || !opsi.length) return info("Isi judul dan minimal satu link");
-  const fitur = $("fitur").value.split("\n").map(s => s.trim()).filter(Boolean)
-    .map(s => ({ nama: s.replace(/\*$/, "").trim(), gratis: s.endsWith("*") }));
-  const post = doc(collection(db, "posts")), batch = writeBatch(db);
-  batch.set(post, { judul, thumb: $("thumb").value.trim(), review: $("review").value.trim(), pasang: $("pasang").value.trim(), fitur, opsi, dibuat: serverTimestamp() });
-  batch.set(doc(db, "premium", post.id), { links });
-  info("Menyimpan...");
-  $("publish").disabled = true;
-  try {
-    await batch.commit();
-    info("Terbit: " + judul);
-    ["judul", "thumb", "review", "pasang", "fitur"].forEach(i => $(i).value = "");
-    formAwal();
-  } catch (e) { info("Gagal: " + e.code); }
-  $("publish").disabled = false;
+  const fitur = $("fitur").value.split("\n").map(s => s.trim()).filter(Boolean).map(s => ({ nama: s.replace(/\*$/, "").trim(), gratis: s.endsWith("*") }));
+  const kategori = $("kategori").value.split(",").map(s => s.trim()).filter(Boolean);
+  const isi = { judul, thumb: $("thumb").value.trim(), review: $("review").value.trim(), pasang: $("pasang").value.trim(), kategori, fitur, opsi };
+  const id = editId || doc(collection(db, "posts")).id;
+  const batch = writeBatch(db);
+  batch.set(doc(db, "posts", id), editId ? isi : { ...isi, dibuat: serverTimestamp() }, { merge: true });
+  batch.set(doc(db, "premium", id), { links });
+  $("simpan").disabled = true; info("Menyimpan...");
+  try { await batch.commit(); info((editId ? "Tersimpan: " : "Terbit: ") + judul); reset(); await muat(); }
+  catch (e) { info("Gagal: " + e.code); }
+  $("simpan").disabled = false;
+};
+
+$("aktif").onclick = async () => {
+  const email = $("email").value.trim().toLowerCase(), hari = Number($("hari").value);
+  if (!email.includes("@") || !(hari > 0)) return info("Isi email dan jumlah hari");
+  const sampai = new Date(Date.now() + hari * 86400000);
+  try { await setDoc(doc(db, "members", email), { aktifSampai: Timestamp.fromDate(sampai) }); info(email + " aktif sampai " + sampai.toLocaleDateString("id-ID")); }
+  catch (e) { info("Gagal: " + e.code); }
 };
 
 $("impor").onclick = async () => {
   const f = $("berkas").files[0];
   if (!f) return info("Pilih file data-blogger.json dulu");
-  let data;
-  try { data = JSON.parse(await f.text()); } catch (e) { return info("File bukan JSON yang benar"); }
+  let data; try { data = JSON.parse(await f.text()); } catch (e) { return info("File bukan JSON yang benar"); }
   $("impor").disabled = true;
   try {
     for (let i = 0; i < data.length; i += 100) {
@@ -108,23 +158,10 @@ $("impor").onclick = async () => {
         batch.set(doc(db, "posts", id), { ...isi, dibuat: Timestamp.fromDate(new Date(dibuat)) });
         batch.set(doc(db, "premium", id), { links });
       });
-      await batch.commit();
-      info("Terimpor " + Math.min(i + 100, data.length) + " dari " + data.length);
+      await batch.commit(); info("Terimpor " + Math.min(i + 100, data.length) + " dari " + data.length);
     }
-    info("Selesai: " + data.length + " postingan terimpor");
+    info("Selesai: " + data.length + " postingan terimpor"); await muat();
   } catch (e) { info("Gagal: " + e.code); }
   $("impor").disabled = false;
 };
-
-$("aktif").onclick = async () => {
-  const email = $("email").value.trim().toLowerCase(), hari = Number($("hari").value);
-  if (!email.includes("@") || !(hari > 0)) return info("Isi email dan jumlah hari");
-  const sampai = new Date(Date.now() + hari * 86400000);
-  try {
-    await setDoc(doc(db, "members", email), { aktifSampai: Timestamp.fromDate(sampai) });
-    info(email + " aktif sampai " + sampai.toLocaleDateString("id-ID"));
-  } catch (e) { info("Gagal: " + e.code); }
-};
-</script>
-</body>
-</html>
+</script></body></html>
