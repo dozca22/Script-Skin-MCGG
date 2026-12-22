@@ -77,6 +77,8 @@ main>.top.melayang,main>.head.melayang{transform:translateY(10px);padding:10px 1
 .daftar{display:grid;gap:12px}
 .daftar .tile b{font-size:18px;left:12px;right:12px;bottom:10px}
 .semua{display:block;margin-top:14px;padding:14px;text-align:center;font-weight:800;text-decoration:none;border:1px solid var(--hot);color:var(--hot);border-radius:12px}
+.kanan{display:flex;gap:8px;align-items:center}
+.top a.akun{padding:10px 14px;border:1px solid var(--hot);border-radius:4px;color:var(--hot);letter-spacing:0}
 /* Smooth scroll */
 html{scroll-behavior:smooth}
 .rail,.chips,#rep{scroll-behavior:smooth;overscroll-behavior-x:contain}
