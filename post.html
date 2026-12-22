@@ -7,7 +7,9 @@
 <style>
 #rep{display:grid;grid-template-columns:1fr 1fr}
 #rep[hidden]{display:none}
-#rep button{border-radius:12px}
+#rep{overflow:visible;padding:2px}
+#rep button{border-radius:12px;text-align:center}
+#judulPilih,#pilih{text-align:center}
 .aksi button{border-radius:12px;padding:14px}
 </style>
 <script src="kerangka.js" defer></script><script src="efek.js" defer></script>
@@ -16,6 +18,7 @@
 <div id="kerangka"><i class="sk sk-foto" style="margin-top:16px"></i><i class="sk sk-teks" style="width:70%"></i><i class="sk sk-teks" style="width:45%"></i><i class="sk sk-teks" style="height:52px"></i></div>
 <p id="info" style="margin-top:14px"></p>
 <div id="isi" hidden>
+  <nav class="jejak" id="jejak" aria-label="Posisi halaman"></nav>
   <img id="foto" class="full" alt="">
   <h1 class="judul" id="judul"></h1>
   <div class="chips" id="kat"></div>
@@ -95,6 +98,10 @@ getDoc(doc(db, "posts", id || "x")).then(d => {
   post = d.data();
   document.title = post.judul + " - Dozca22";
   $("judul").textContent = post.judul;
+  const kat = (post.kategori || [])[0];
+  [["index.html", "⌂ Home"], ["scripts.html", "Script"], kat && ["scripts.html?k=" + encodeURIComponent(kat), kat], [null, post.judul]].filter(Boolean).forEach(([h, t]) => {
+    const e = document.createElement(h ? "a" : "span"); e.textContent = t; if (h) e.href = h; $("jejak").append(e);
+  });
   if (aman(post.thumb)) $("foto").src = post.thumb;
   (post.kategori || []).forEach(k => { const s = document.createElement("span"); s.textContent = k; $("kat").append(s); });
   post.opsi.forEach(o => {

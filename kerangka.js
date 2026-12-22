@@ -6,11 +6,30 @@ const link = ([h, n, d], ikon) => `<a href="${h}"${h === hal ? ' aria-current="p
 const nav = (kelas, ikon) => `<nav class="${kelas}">${menu.map(m => link(m, ikon)).join("")}</nav>`;
 document.getElementById("akun").insertAdjacentHTML("beforebegin", nav("atas", false));
 document.querySelector("main").insertAdjacentHTML("beforeend", `<footer><b>DOZCA22</b><p>Script skin MCGG</p>${nav("kaki", false)}<a href="https://wa.me/6285604017578?text=Halo%20atmin">Hubungi atmin</a><p><small>© ${new Date().getFullYear()} Dozca22</small></p></footer>`);
-const atas = document.querySelector("nav.atas"), buka = document.createElement("button");
-buka.className = "garis"; buka.textContent = "☰"; buka.setAttribute("aria-label", "Menu");
-const atur = ya => { atas.classList.toggle("buka", ya); buka.textContent = ya ? "✕" : "☰"; buka.setAttribute("aria-expanded", ya); };
-buka.onclick = () => atur(!atas.classList.contains("buka"));
-atas.onclick = () => atur(false);
-addEventListener("keydown", e => e.key === "Escape" && atur(false));
+// Menu samping (HP)
+const laci = document.createElement("div");
+laci.className = "laci"; laci.inert = true;
+laci.innerHTML = `<div class="tirai"></div><aside aria-label="Menu">
+<div class="kepala"><b>Menu</b><button class="tutup" aria-label="Tutup menu">✕</button></div>
+<form action="scripts.html"><input name="q" aria-label="Cari script" placeholder="Cari nama hero..."></form>
+<button class="google"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Masuk dengan Google</button>
+${nav("daftarmenu", true)}
+<a class="wa" href="https://wa.me/6285604017578?text=Halo%20atmin">Chat atmin di WhatsApp</a></aside>`;
+document.body.append(laci);
+const buka = document.createElement("button");
+buka.className = "garis"; buka.textContent = "☰"; buka.setAttribute("aria-label", "Buka menu");
 document.getElementById("akun").after(buka);
+const google = laci.querySelector(".google");
+const atur = ya => {
+  // Tombol login cuma muncul kalau belum masuk
+  google.hidden = !document.querySelector("#akun .avatar.masuk");
+  laci.classList.toggle("buka", ya); laci.inert = !ya;
+  document.body.style.overflow = ya ? "hidden" : "";
+};
+buka.onclick = () => atur(true);
+google.onclick = () => { atur(false); document.querySelector("#akun .avatar").click(); };
+laci.onclick = e => { if (e.target.closest(".tirai, .tutup, nav a")) atur(false); };
+addEventListener("keydown", e => e.key === "Escape" && atur(false));
+addEventListener("pageshow", () => atur(false));
+if (hal === "post.html") document.body.insertAdjacentHTML("beforeend", nav("bawah", true));
 })();
