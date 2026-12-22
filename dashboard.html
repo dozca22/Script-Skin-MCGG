@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard - Dozca22</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+h2{font-size:20px;margin:28px 0 8px}
+.kotak{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.kotak b{font-size:22px}.kotak p{margin:4px 0 0}
+#ingat{border-color:var(--hot);color:var(--ink)}
+.baris{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.baris small{display:block;color:var(--mute)}
+#profil img{width:44px;height:44px;border-radius:50%;float:left;margin-right:12px}
+</style>
+</head><body><main>
+<div class="top"><a href="index.html">DOZCA22</a><button id="login">Login Google</button></div>
+<p id="info" style="margin-top:16px">Memuat...</p>
+<div id="isi" hidden>
+  <div class="kotak" id="profil"></div>
+  <div class="kotak" id="ingat" hidden></div>
+  <div class="kotak"><b id="status"></b><p id="detail"></p></div>
+  <a class="semua" href="membership.html" id="panjang">Perpanjang</a>
+  <h2>Script lu</h2><div id="punya"></div>
+  <h2>Riwayat download</h2><div id="riwayat"></div>
+  <h2>Riwayat transaksi</h2><div id="transaksi"></div>
+</div></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { api } from "./api.js";
+const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"});
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
+const buat = (tag, teks) => { const e = document.createElement(tag); e.textContent = teks; return e; };
+const tgl = t => new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+function daftar(id, data, isi) {
+  $(id).textContent = "";
+  if (!data.length) return $(id).append(buat("p", "Belum ada."));
+  data.forEach(x => {
+    const [judul, ket, link] = isi(x);
+    const el = document.createElement(link ? "a" : "div");
+    el.className = "baris"; if (link) el.href = link;
+    el.append(buat("span", judul), buat("small", ket)); $(id).append(el);
+  });
+}
+$("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("info").textContent = e.code);
+onAuthStateChanged(auth, async u => {
+  $("login").textContent = u ? "Logout" : "Login Google";
+  $("isi").hidden = true; $("info").hidden = false;
+  if (!u) return $("info").textContent = "Login dulu buat lihat dashboard.";
+  $("info").textContent = "Memuat...";
+  try {
+    const d = await api(u, "/saya"), m = d.member;
+    const sisa = m ? new Date(m.aktifSampai) - new Date() : 0;
+    $("profil").textContent = "";
+    if (u.photoURL) { const i = document.createElement("img"); i.src = u.photoURL; i.alt = ""; $("profil").append(i); }
+    $("profil").append(buat("div", u.displayName || ""), buat("p", u.email));
+    $("status").textContent = sisa > 0 ? "Membership aktif" : "Membership tidak aktif";
+    $("detail").textContent = sisa > 0 ? "Paket " + (m.paket || "-") + ", sisa kuota " + (m.kuota || 0) + ", aktif sampai " + tgl(m.aktifSampai) : "";
+    $("panjang").textContent = sisa > 0 ? "Perpanjang" : "Lihat paket";
+    // Pengingat: 3 hari sebelum dan pada hari kedaluwarsa (hitungan tanggal kalender)
+    const hari = m ? Math.round((new Date(m.aktifSampai).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 86400000) : -1;
+    $("ingat").hidden = !(hari >= 0 && hari <= 3);
+    $("ingat").textContent = hari === 0 ? "Membership lu berakhir hari ini." : "Membership lu berakhir " + hari + " hari lagi.";
+    daftar("punya", d.punya, x => [x.judul + " (" + x.opsi + ")", x.sumber, "post.html?id=" + encodeURIComponent(x.id)]);
+    daftar("riwayat", d.riwayat, x => [x.judul + " (" + x.opsi + ")", [x.kategori, tgl(x.tanggal), x.sumber, x.status].filter(Boolean).join(", ")]);
+    daftar("transaksi", d.transaksi, x => [x.jenis, "Rp" + x.harga.toLocaleString("id-ID") + ", " + tgl(x.tanggal)]);
+    $("info").hidden = true; $("isi").hidden = false;
+  } catch (e) { $("info").textContent = "Gagal memuat: " + e.message; }
+});
+</script></body></html>

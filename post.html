@@ -21,6 +21,7 @@
   <p id="judulPilih">Pilih skin yang mau di-replace</p>
   <div id="rep"></div>
   <p id="pilih" style="margin-top:8px">Pilih dulu salah satu untuk download.</p>
+  <p id="status"></p>
   <div class="aksi"><button id="g" class="btn-free" disabled>Download gratis</button><button id="p" class="btn-hot" disabled>Premium 5k</button></div>
   <a id="wa" class="yt" hidden>Beli via WA Rp5.000 (tanpa biaya admin)</a>
   <table id="tabel"></table>
@@ -31,29 +32,36 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"});
+import { api } from "./api.js";
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const aman = u => /^https:\/\//.test(u || "") ? u : "";
 const WA = "6285604017578";
 const id = new URLSearchParams(location.search).get("id");
-let post, pilihan = null, member = false;
+let post, pilihan = null, akun = null;
 
 onAuthStateChanged(auth, async u => {
   $("login").textContent = u ? "Logout" : "Login Google";
-  member = false;
-  if (u) try {
-    const m = await getDoc(doc(db, "members", u.email.toLowerCase()));
-    member = m.exists() && m.data().aktifSampai.toDate() > new Date();
-  } catch (e) {}
+  akun = null;
+  if (u) {
+    $("p").classList.add("muat");
+    try { akun = await api(u, "/saya"); } catch (e) { $("status").textContent = "Gagal cek membership, coba refresh."; }
+    $("p").classList.remove("muat");
+  }
   atur();
 });
-// Member: satu tombol ke MediaFire. Bukan member: dua tombol ke Move2link.
+// Punya script atau member berkuota: satu tombol lewat server. Selain itu: tombol Move2link dan WA.
+const punya = () => !!(pilihan && akun?.punya.some(x => x.id === id && x.opsi === pilihan.nama));
+const aktif = () => new Date(akun?.member?.aktifSampai || 0) > new Date();
+const lewatServer = () => punya() || (aktif() && akun.member.kuota > 0);
 function atur() {
-  $("g").hidden = member;
-  $("p").textContent = member ? "Download (MediaFire)" : "Premium 5k (paywall)";
-  $("p").style.gridColumn = member ? "1 / -1" : "";
-  $("wa").hidden = member || !pilihan;
-  if (pilihan) $("wa").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Halo atmin, mau beli premium " + post.judul + ", replace " + pilihan.nama);
+  const srv = lewatServer();
+  $("g").hidden = srv;
+  $("p").textContent = punya() ? "Download lagi (tanpa kuota)" : srv ? "Download (1 kuota, sisa " + akun.member.kuota + ")" : "Premium 5k (paywall)";
+  $("p").style.gridColumn = srv ? "1 / -1" : "";
+  $("wa").hidden = srv || !pilihan;
+  $("status").textContent = !srv && aktif() ? "Kuota membership habis." : "";
+  if (pilihan) $("wa").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Halo atmin, mau beli premium " + post.judul + ", replace " + pilihan.nama + (auth.currentUser ? ". Email: " + auth.currentUser.email : ""));
 }
 const teksAsli = t => new DOMParser().parseFromString(t || "", "text/html").documentElement.textContent;
 $("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("info").textContent = e.code);
@@ -62,18 +70,17 @@ const sibuk = (b, ya) => b.classList.toggle("muat", ya);
 addEventListener("pageshow", () => { sibuk($("g"), false); sibuk($("p"), false); });
 $("g").onclick = () => { const u = aman(pilihan.gratis); if (u) { sibuk($("g"), true); location.href = u; } };
 $("p").onclick = async () => {
+  if (!lewatServer()) return location.href = aman(pilihan.premium) || $("wa").href;
+  const nama = pilihan.nama;
   sibuk($("p"), true);
-  if (!member) {
-    const u = aman(pilihan.premium);
-    return location.href = u || $("wa").href;
-  }
   try {
-    const d = await getDoc(doc(db, "premium", id));
-    const u = aman(d.data().links[pilihan.nama]);
-    if (u) return location.href = u;
-  } catch (e) {}
+    const hasil = await api(auth.currentUser, "/unduh", { id, opsi: nama });
+    if (!punya()) akun.punya.push({ id, opsi: nama });
+    akun.member.kuota = hasil.kuota;
+    atur();
+    location.href = hasil.url;
+  } catch (e) { alert(e.message); }
   sibuk($("p"), false);
-  alert("Link MediaFire untuk replace ini belum tersedia. Hubungi atmin.");
 };
 function pilih(o, b) {
   pilihan = o;

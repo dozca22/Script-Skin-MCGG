@@ -5,7 +5,8 @@
 <link rel="stylesheet" href="style.css">
 <style>
 h3{margin:28px 0 8px}
-button{width:100%;margin:4px 0}
+button,select{width:100%;margin:4px 0}
+select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px}
 fieldset{border:1px solid var(--line);border-radius:4px;margin:10px 0;padding:8px}
 label{display:block;color:var(--mute);font-size:13px;margin-top:8px}
 .baris{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -34,8 +35,14 @@ label{display:block;color:var(--mute);font-size:13px;margin-top:8px}
 
   <h3>Aktifkan member</h3>
   <input id="email" type="email" placeholder="Email member">
-  <input id="hari" type="number" placeholder="Berapa hari, misal 30">
+  <select id="paket"><option value="weekly">Weekly Rp15.000</option><option value="monthly">Monthly Rp25.000</option></select>
   <button id="aktif">Aktifkan</button>
+
+  <h3>Catat beli satuan (WA)</h3>
+  <input id="pembeli" type="email" placeholder="Email Google pembeli">
+  <select id="spost"></select>
+  <select id="sopsi"></select>
+  <button id="catat">Catat pembelian</button>
 
   <h3>Import dari Blogger</h3>
   <input id="berkas" type="file" accept=".json">
@@ -48,6 +55,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, setDoc, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"});
+import { api } from "./api.js";
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const info = t => $("status").textContent = t;
@@ -66,7 +74,15 @@ async function muat() {
   const s = await getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")));
   semua = s.docs.map(d => ({ id: d.id, ...d.data() }));
   daftar();
+  $("spost").textContent = "";
+  semua.forEach(p => $("spost").add(new Option(p.judul, p.id)));
+  isiOpsi();
 }
+function isiOpsi() {
+  $("sopsi").textContent = "";
+  semua.find(p => p.id === $("spost").value)?.opsi.forEach(o => $("sopsi").add(new Option(o.nama)));
+}
+$("spost").onchange = isiOpsi;
 function daftar() {
   const k = $("cari").value.toLowerCase();
   $("daftar").textContent = "";
@@ -137,13 +153,16 @@ $("simpan").onclick = async () => {
   $("simpan").disabled = false;
 };
 
-$("aktif").onclick = async () => {
-  const email = $("email").value.trim().toLowerCase(), hari = Number($("hari").value);
-  if (!email.includes("@") || !(hari > 0)) return info("Isi email dan jumlah hari");
-  const sampai = new Date(Date.now() + hari * 86400000);
-  try { await setDoc(doc(db, "members", email), { aktifSampai: Timestamp.fromDate(sampai) }); info(email + " aktif sampai " + sampai.toLocaleDateString("id-ID")); }
-  catch (e) { info("Gagal: " + e.code); }
-};
+async function kirim(tombol, path, data, pesan) {
+  tombol.disabled = true; info("Menyimpan...");
+  try { info(pesan(await api(auth.currentUser, path, data))); }
+  catch (e) { info("Gagal: " + e.message); }
+  tombol.disabled = false;
+}
+$("aktif").onclick = () => kirim($("aktif"), "/admin/aktif", { email: $("email").value.trim(), paket: $("paket").value },
+  h => h.email + " aktif sampai " + new Date(h.aktifSampai).toLocaleDateString("id-ID") + ", kuota " + h.kuota);
+$("catat").onclick = () => kirim($("catat"), "/admin/satuan", { email: $("pembeli").value.trim(), id: $("spost").value, opsi: $("sopsi").value },
+  h => "Tercatat untuk " + h.email);
 
 $("impor").onclick = async () => {
   const f = $("berkas").files[0];
