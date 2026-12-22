@@ -19,7 +19,7 @@
 <body>
   <main>
     <div class="top">
-      <a href="index.html">DOZCA<span class="brand-dot">22</span></a>
+      <a href="index.html">Dozca<span class="brand-dot">22</span></a>
       <div id="akun"></div>
     </div>
 
@@ -153,7 +153,12 @@
         const m = d.member;
         const aktif = m && new Date(m.aktifSampai) > new Date();
         const kuota = m?.kuota || 0;
-        const maxKuota = m?.paket?.toLowerCase() === "weekly" ? 5 : 15;
+        const pkt = (m?.paket || "").toLowerCase();
+        const maxKuota = pkt.includes("week") && !pkt.includes("bi") || pkt.includes("1 minggu")
+          ? 5
+          : pkt.includes("bi") || pkt.includes("2 minggu")
+            ? 10
+            : 15;
 
         $("profil").textContent = "";
         if (u.photoURL) {

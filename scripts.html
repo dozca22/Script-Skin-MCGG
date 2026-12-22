@@ -19,7 +19,7 @@
 <body>
   <main>
     <div class="top">
-      <a href="index.html">DOZCA<span class="brand-dot">22</span></a>
+      <a href="index.html">Dozca<span class="brand-dot">22</span></a>
       <div id="akun"></div>
     </div>
 
@@ -31,7 +31,7 @@
     <section class="banner-slim" id="banner">
       <div>
         <b>👑 Join Membership mulai Rp15.000</b>
-        <span>Download instan tanpa tunggu admin • ulang tanpa potong kuota</span>
+        <span>5–15 kuota • mulai Rp2.000/script, download instan tanpa tunggu admin</span>
       </div>
       <a class="btn-hot" href="membership.html">Lihat paket</a>
     </section>
@@ -76,6 +76,9 @@
     const auth = getAuth(app), db = getFirestore(app);
     const $ = id => document.getElementById(id);
     const aman = u => /^https:\/\//.test(u || "") ? u : "";
+
+    const ICO_FREE = `<span class="ico-badge free" title="Tersedia Gratis" aria-label="Tersedia Gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></span>`;
+    const ICO_VIP  = `<span class="ico-badge vip" title="Tersedia Premium" aria-label="Tersedia Premium"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11 5.5 4L12 5l3.5 6L21 7l-1.6 9H4.6L3 7z"/></svg></span>`;
 
     let semua = [], kat = "Semua", siap = false;
 
@@ -140,32 +143,13 @@
         img.alt = p.judul;
         if (aman(p.thumb)) img.src = p.thumb;
 
-        const badges = document.createElement("div");
-        badges.className = "card-badges";
-        const left = document.createElement("div");
-        left.className = "card-badges-left";
         const opsi = Array.isArray(p.opsi) ? p.opsi : [];
         const adaGratis = opsi.some(o => aman(o.gratis));
 
-        if (adaGratis) {
-          const t = document.createElement("span");
-          t.className = "tag free";
-          t.textContent = "Gratis";
-          left.append(t);
-        }
-        if (opsi.length) {
-          const t2 = document.createElement("span");
-          t2.className = "tag vip";
-          t2.textContent = "Premium";
-          left.append(t2);
-        }
-        badges.append(left);
-        if (aman(p.review)) {
-          const r = document.createElement("span");
-          r.className = "tag kat";
-          r.textContent = "▶ Video";
-          badges.append(r);
-        }
+        const badges = document.createElement("div");
+        badges.className = "card-badges";
+        if (adaGratis) badges.insertAdjacentHTML("beforeend", ICO_FREE);
+        if (opsi.length) badges.insertAdjacentHTML("beforeend", ICO_VIP);
         media.append(img, badges);
 
         const body = document.createElement("div");

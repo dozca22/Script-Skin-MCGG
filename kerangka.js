@@ -20,7 +20,7 @@
   akun.insertAdjacentHTML("beforebegin", nav("atas", false));
   document.querySelector("main").insertAdjacentHTML(
     "beforeend",
-    `<footer><b>DOZCA<span class="brand-dot">22</span></b><p>Koleksi script skin MCGG, versi gratis &amp; premium.</p>${nav("kaki", false)}<a href="https://wa.me/6285604017578?text=Halo%20atmin">Hubungi atmin (WhatsApp)</a><p><small>© ${new Date().getFullYear()} Dozca22</small></p></footer>`
+    `<footer><b>Dozca<span class="brand-dot">22</span></b><p>Koleksi script skin MCGG, versi gratis &amp; premium.</p>${nav("kaki", false)}<a href="https://wa.me/6285604017578?text=Halo%20atmin">Hubungi atmin (WhatsApp)</a><p><small>© ${new Date().getFullYear()} Dozca22</small></p></footer>`
   );
 
   // Menu samping (HP)
@@ -28,7 +28,7 @@
   laci.className = "laci";
   laci.inert = true;
   laci.innerHTML = `<div class="tirai"></div><aside aria-label="Menu">
-    <div class="kepala"><b>DOZCA<span class="brand-dot">22</span></b><button class="tutup" aria-label="Tutup menu">✕</button></div>
+    <div class="kepala"><b>Dozca<span class="brand-dot">22</span></b><button class="tutup" aria-label="Tutup menu">✕</button></div>
     <form action="scripts.html"><input name="q" aria-label="Cari script" placeholder="Cari nama hero..."></form>
     <button class="google"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Masuk dengan Google</button>
     ${nav("daftarmenu", true)}
@@ -55,7 +55,6 @@
   addEventListener("keydown", e => e.key === "Escape" && atur(false));
   addEventListener("pageshow", () => atur(false));
 
-  // Bottom bar HP di semua halaman utama
   if (["index.html", "scripts.html", "post.html", "membership.html", "dashboard.html"].includes(hal)) {
     document.body.insertAdjacentHTML("beforeend", nav("bawah", true));
   }

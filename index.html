@@ -19,7 +19,7 @@
 <body class="home">
   <main>
     <div class="top">
-      <a href="index.html">DOZCA<span class="brand-dot">22</span></a>
+      <a href="index.html">Dozca<span class="brand-dot">22</span></a>
       <div id="akun"></div>
     </div>
 
@@ -46,14 +46,19 @@
         <h2>Download instan langsung dari website</h2>
         <div class="promo-prices">
           <div class="promo-mini">
-            <b>Weekly (7 hari)</b>
-            <strong>Rp15.000</strong>
-            <small>5 script • Rp3.000/script</small>
+            <b>1 Minggu</b>
+            <strong>15k</strong>
+            <small>5 kuota • Rp3k/script</small>
           </div>
           <div class="promo-mini">
-            <b>Monthly (30 hari)</b>
-            <strong>Rp25.000</strong>
-            <small>15 script • ±Rp1.667/script</small>
+            <b>2 Minggu</b>
+            <strong>25k</strong>
+            <small>10 kuota • Rp2,5k/script</small>
+          </div>
+          <div class="promo-mini best">
+            <b>1 Bulan</b>
+            <strong>30k</strong>
+            <small>15 kuota • Rp2k/script</small>
           </div>
         </div>
         <ul class="promo-list">
@@ -76,7 +81,7 @@
       </div>
       <div class="step">
         <i>3</i>
-        <div><b>Download / Join Member</b><span>Pakai gratis, beli satuan WA, atau aktifkan membership.</span></div>
+        <div><b>Download / Join Member</b><span>Pakai gratis, beli satuan WA/instan, atau aktifkan membership.</span></div>
       </div>
     </div>
 
@@ -108,8 +113,8 @@
 
     <h2 class="sub">FAQ</h2>
     <div class="faq-list">
-      <details><summary>Gimana cara download?</summary><p>Buka postingan, pilih replace, lalu pilih cara download yang tersedia (gratis, paywall, WA, atau instan jika member aktif).</p></details>
-      <details><summary>Berapa harga beli satuan?</summary><p>Rp5.000 lewat WhatsApp admin, tanpa biaya admin dan tercatat di dashboard. Bisa juga lewat paywall Move2link (ada biaya adminnya dan tidak tercatat di dashboard).</p></details>
+      <details><summary>Gimana cara download?</summary><p>Buka postingan, pilih replace, lalu pilih cara download yang tersedia (gratis, beli instan, WA, atau instan jika member aktif).</p></details>
+      <details><summary>Berapa harga beli satuan?</summary><p>Rp5.000 lewat WhatsApp admin tanpa biaya admin (tercatat di dashboard), atau beli instan lewat paywall Move2link Rp5.500 (termasuk biaya admin).</p></details>
       <details><summary>Kuota membership dihitung gimana?</summary><p>Tiap replace yang baru pertama kali diambil memakai 1 kuota, berlaku untuk semua kategori.</p></details>
       <details><summary>Download ulang kena kuota lagi?</summary><p>Tidak. Script yang sudah pernah diperoleh bisa didownload lagi tanpa kuota, termasuk setelah membership berakhir.</p></details>
       <details><summary>Kalau diperpanjang sebelum habis?</summary><p>Sisa hari dan sisa kuota ditambahkan ke paket baru. Kalau sudah expired, sisa kuota hangus.</p></details>
@@ -131,6 +136,9 @@
     const rail = document.getElementById("rail");
     const aman = u => /^https:\/\//.test(u || "") ? u : "";
 
+    const ICO_FREE = `<span class="ico-badge free" title="Tersedia Gratis" aria-label="Tersedia Gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></span>`;
+    const ICO_VIP  = `<span class="ico-badge vip" title="Tersedia Premium" aria-label="Tersedia Premium"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11 5.5 4L12 5l3.5 6L21 7l-1.6 9H4.6L3 7z"/></svg></span>`;
+
     function buatKartu(id, p) {
       const a = document.createElement("a");
       a.className = "card";
@@ -143,18 +151,13 @@
       img.loading = "lazy";
       if (aman(p.thumb)) img.src = p.thumb;
 
+      const opsi = Array.isArray(p.opsi) ? p.opsi : [];
+      const adaGratis = opsi.some(o => aman(o.gratis));
+
       const badges = document.createElement("div");
       badges.className = "card-badges";
-      const left = document.createElement("div");
-      left.className = "card-badges-left";
-      const kat = (p.kategori || []).filter(Boolean)[0];
-      if (kat) {
-        const t = document.createElement("span");
-        t.className = "tag kat";
-        t.textContent = kat;
-        left.append(t);
-      }
-      badges.append(left);
+      if (adaGratis) badges.insertAdjacentHTML("beforeend", ICO_FREE);
+      if (opsi.length) badges.insertAdjacentHTML("beforeend", ICO_VIP);
       media.append(img, badges);
 
       const body = document.createElement("div");
@@ -164,8 +167,6 @@
 
       const meta = document.createElement("div");
       meta.className = "card-meta";
-      const opsi = Array.isArray(p.opsi) ? p.opsi : [];
-      const adaGratis = opsi.some(o => aman(o.gratis));
       const st = document.createElement("span");
       st.className = adaGratis ? "status-free" : "status-vip";
       st.textContent = !opsi.length ? "Segera hadir" : adaGratis ? "Gratis & Premium" : "Premium only";
