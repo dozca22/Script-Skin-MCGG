@@ -10,7 +10,7 @@ if ("IntersectionObserver" in window) {
     lihat.unobserve(e.target);
   }));
   const sudah = new WeakSet();
-  const pasang = () => document.querySelectorAll(".card, .tile, .yt, table").forEach(el => {
+  const pasang = () => document.querySelectorAll(".card, .tile, .yt, table, h2.sub, .paket, details, .banner").forEach(el => {
     if (sudah.has(el)) return;
     sudah.add(el);
     el.classList.add("gulir");
