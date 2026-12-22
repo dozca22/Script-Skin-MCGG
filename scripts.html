@@ -38,8 +38,8 @@
   <button data-f="premium" aria-pressed="false">Premium</button>
 </div>
 <div class="chips" id="chips"></div>
-<p id="info">Memuat...</p>
-<div class="cards" id="grid"></div>
+<p id="info"></p>
+<div class="cards" id="grid"><i class="sk sk-foto"></i><i class="sk sk-teks"></i><i class="sk sk-foto"></i><i class="sk sk-teks"></i></div>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -49,7 +49,7 @@ const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",auth
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const aman = u => /^https:\/\//.test(u || "") ? u : "";
-let semua = [], tab = "semua", kat = "Semua";
+let semua = [], tab = "semua", kat = "Semua", siap = false;
 
 onAuthStateChanged(auth, async u => {
   $("login").textContent = u ? "Logout" : "Login Google";
@@ -63,6 +63,7 @@ onAuthStateChanged(auth, async u => {
 $("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("info").textContent = "Gagal: " + e.code);
 
 function gambar() {
+  if (!siap) return;
   const k = $("cari").value.toLowerCase();
   const hasil = semua.filter(p => {
     const ada = p.opsi.some(o => o.gratis);
@@ -97,6 +98,6 @@ function buatChip() {
 }
 $("cari").oninput = gambar;
 getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")))
-  .then(s => { semua = s.docs.map(d => ({ id: d.id, ...d.data() })); buatChip(); gambar(); })
-  .catch(e => $("info").textContent = "Gagal memuat: " + e.code);
+  .then(s => { semua = s.docs.map(d => ({ id: d.id, ...d.data() })); siap = true; buatChip(); gambar(); })
+  .catch(e => { $("grid").textContent = ""; $("info").textContent = "Gagal memuat: " + e.code; });
 </script></body></html>

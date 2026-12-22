@@ -3,14 +3,21 @@
 <title>Dozca22</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+#rep{display:grid;grid-template-columns:1fr 1fr}
+#rep[hidden]{display:none}
+#rep button{border-radius:12px}
+.aksi button{border-radius:12px;padding:14px}
+</style>
 </head><body><main>
 <div class="top"><a href="scripts.html">&larr; DAFTAR</a><button id="login">Login Google</button></div>
-<p id="info" style="margin-top:14px">Memuat...</p>
+<div id="kerangka"><i class="sk sk-foto" style="margin-top:16px"></i><i class="sk sk-teks" style="width:70%"></i><i class="sk sk-teks" style="width:45%"></i><i class="sk sk-teks" style="height:52px"></i></div>
+<p id="info" style="margin-top:14px"></p>
 <div id="isi" hidden>
   <img id="foto" class="full" alt="">
   <h1 class="judul" id="judul"></h1>
   <div class="chips" id="kat"></div>
-  <p>Pilih skin yang mau di-replace</p>
+  <p id="judulPilih">Pilih skin yang mau di-replace</p>
   <div id="rep"></div>
   <p id="pilih" style="margin-top:8px">Pilih dulu salah satu untuk download.</p>
   <div class="aksi"><button id="g" class="btn-free" disabled>Download gratis</button><button id="p" class="btn-hot" disabled>Premium 5k</button></div>
@@ -36,11 +43,22 @@ onAuthStateChanged(auth, async u => {
     const m = await getDoc(doc(db, "members", u.email.toLowerCase()));
     member = m.exists() && m.data().aktifSampai.toDate() > new Date();
   } catch (e) {}
-  $("p").textContent = member ? "Download premium" : "Premium 5k";
+  atur();
 });
+// Member: satu tombol ke MediaFire. Bukan member: dua tombol ke Move2link.
+function atur() {
+  $("g").hidden = member;
+  $("p").textContent = member ? "Download (MediaFire)" : "Premium 5k";
+  $("p").style.gridColumn = member ? "1 / -1" : "";
+}
+const teksAsli = t => new DOMParser().parseFromString(t || "", "text/html").documentElement.textContent;
 $("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("info").textContent = e.code);
-$("g").onclick = () => { const u = aman(pilihan.gratis); if (u) location.href = u; };
+const sibuk = (b, ya) => b.classList.toggle("muat", ya);
+// Matikan spinner kalau user balik pakai tombol back
+addEventListener("pageshow", () => { sibuk($("g"), false); sibuk($("p"), false); });
+$("g").onclick = () => { const u = aman(pilihan.gratis); if (u) { sibuk($("g"), true); location.href = u; } };
 $("p").onclick = async () => {
+  sibuk($("p"), true);
   if (!member) {
     const u = aman(pilihan.premium);
     return location.href = u || "https://wa.me/" + WA + "?text=" + encodeURIComponent("Halo atmin, mau beli premium " + post.judul + ", replace " + pilihan.nama);
@@ -50,6 +68,7 @@ $("p").onclick = async () => {
     const u = aman(d.data().links[pilihan.nama]);
     if (u) return location.href = u;
   } catch (e) {}
+  sibuk($("p"), false);
   alert("Link MediaFire untuk replace ini belum tersedia. Hubungi atmin.");
 };
 function pilih(o, b) {
@@ -60,7 +79,7 @@ function pilih(o, b) {
   $("p").disabled = false;
 }
 getDoc(doc(db, "posts", id || "x")).then(d => {
-  if (!d.exists()) return $("info").textContent = "Postingan tidak ditemukan.";
+  if (!d.exists()) return $("kerangka").hidden = true, $("info").textContent = "Postingan tidak ditemukan.";
   post = d.data();
   document.title = post.judul + " - Dozca22";
   $("judul").textContent = post.judul;
@@ -72,11 +91,17 @@ getDoc(doc(db, "posts", id || "x")).then(d => {
     const s = document.createElement("span"); s.textContent = o.nama; b.append(s);
     b.onclick = () => pilih(o, b); $("rep").append(b);
   });
+  // Kalau cuma satu opsi, langsung dipilih
+  if (post.opsi.length === 1) {
+    pilih(post.opsi[0], $("rep").firstElementChild);
+    $("judulPilih").hidden = $("rep").hidden = true;
+    $("pilih").hidden = true;
+  }
   const t = $("tabel");
   if (post.fitur && post.fitur.length) {
     t.innerHTML = "<tr><th>Yang diubah</th><th>Gratis</th><th>VIP</th></tr>";
     post.fitur.forEach(f => {
-      const r = t.insertRow(); r.insertCell().textContent = f.nama;
+      const r = t.insertRow(); r.insertCell().textContent = teksAsli(f.nama);
       [f.gratis, true].forEach(v => { const c = r.insertCell(); c.textContent = v ? "✓" : "✗"; c.className = v ? "y" : "n"; });
     });
   }
@@ -84,6 +109,6 @@ getDoc(doc(db, "posts", id || "x")).then(d => {
     if (!aman(post[k])) return;
     const a = document.createElement("a"); a.className = "yt"; a.href = post[k]; a.textContent = teks; $("yt").append(a);
   });
-  $("info").hidden = true; $("isi").hidden = false;
-}).catch(e => $("info").textContent = "Gagal memuat: " + e.code);
+  $("kerangka").hidden = true; $("info").hidden = true; $("isi").hidden = false;
+}).catch(e => { $("kerangka").hidden = true; $("info").textContent = "Gagal memuat: " + e.code; });
 </script></body></html>
