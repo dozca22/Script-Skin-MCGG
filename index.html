@@ -3,19 +3,20 @@
 <title>Dozca22 - Script Skin MCGG</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="efek.js" defer></script>
 </head><body><main>
 <div class="top"><span>DOZCA22</span><button id="login">Login Google</button></div>
 <h1 class="hero">Script skin<br><em>MCGG</em></h1>
-<p>File baru tiap 2 hari. Ada yang gratis, ada yang premium.</p>
 <p id="status"></p>
 <nav class="menu">
-  <!-- Menu baru: copy satu blok <a>...</a>, ganti nomor, link, dan teksnya -->
-  <a href="scripts.html"><i>01</i><div><b>Cari script</b><span>Commander, chessboard, efek hero</span></div><u>→</u></a>
-  <a href="https://wa.me/6285604017578?text=Halo%20atmin%2C%20saya%20mau%20join%20membership"><i>02</i><div><b>Join membership</b><span>Semua premium, tanpa iklan</span></div><u>→</u></a>
-  <a href="https://wa.me/6285604017578?text=Halo%20atmin"><i>03</i><div><b>Hubungi atmin</b><span>Tanya-tanya atau lapor masalah</span></div><u>→</u></a>
+  <!-- Menu baru: copy satu blok <a>...</a>, ganti link dan teksnya -->
+  <a href="scripts.html"><div><b>Cari script</b><span>Commander, chessboard, efek hero</span></div><u>→</u></a>
+  <a href="https://wa.me/6285604017578?text=Halo%20atmin%2C%20saya%20mau%20join%20membership"><div><b>Join membership</b><span>Semua premium, tanpa iklan</span></div><u>→</u></a>
+  <a href="https://wa.me/6285604017578?text=Halo%20atmin"><div><b>Hubungi atmin</b><span>Tanya-tanya atau lapor masalah</span></div><u>→</u></a>
 </nav>
-<h2 class="sub">Terbaru</h2>
-<div class="rail" id="rail"><i class="sk sk-foto"></i><i class="sk sk-foto"></i></div>
+<h2 class="sub">Postingan Terbaru</h2>
+<div class="daftar" id="rail"><i class="sk sk-foto"></i><i class="sk sk-foto"></i><i class="sk sk-foto"></i></div>
+<a class="semua" href="scripts.html">Lihat Semua Postingan</a>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -30,7 +31,7 @@ onAuthStateChanged(auth, u => {
   $("status").textContent = u ? "Masuk sebagai " + u.email : "";
 });
 $("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("status").textContent = "Gagal: " + e.code);
-getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(6))).then(s => { $("rail").textContent = ""; s.docs.forEach(d => {
+getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(3))).then(s => { $("rail").textContent = ""; s.docs.forEach(d => {
   const p = d.data(), a = document.createElement("a");
   a.className = "tile"; a.href = "post.html?id=" + d.id;
   const img = document.createElement("img"); img.alt = p.judul; img.loading = "lazy"; if (aman(p.thumb)) img.src = p.thumb;

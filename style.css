@@ -57,8 +57,6 @@ button:not(:disabled):active,.card:active,.tile:active,.banner a:active{transfor
 .menu a:active,.yt:active{transform:translateX(2px)}
 .menu u{transition:transform .35s ease}
 .menu a:hover u{transform:translateX(2px)}
-.card,.tile{animation:muncul .6s ease both}
-@keyframes muncul{from{opacity:0}}
 /* Tombol loading */
 button.muat{pointer-events:none}
 button.muat::after{content:"";display:inline-block;width:1em;height:1em;margin-left:8px;vertical-align:-.15em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:putar 1s linear infinite}
@@ -69,6 +67,16 @@ button.muat::after{content:"";display:inline-block;width:1em;height:1em;margin-l
 .sk-teks{height:20px;margin:12px 0;border-radius:6px}
 .rail .sk{flex:0 0 72%}
 @keyframes kilau{to{background-position:-200% 0}}
+/* Header melayang */
+main>.top,main>.head{position:sticky;top:0;z-index:20;margin:0 -8px;padding:12px 8px;border:1px solid transparent;border-bottom-color:var(--line);transition:transform .35s,background-color .35s,border-color .35s,border-radius .35s,padding .35s}
+main>.top.melayang,main>.head.melayang{transform:translateY(10px);padding:10px 14px;border-color:var(--line);border-radius:16px;background:rgba(26,22,29,.65);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+/* Fade + blur saat di-scroll */
+.gulir{opacity:0;filter:blur(8px);transition:opacity .7s,filter .7s,transform .35s}
+.gulir.tampil{opacity:1;filter:none}
+/* Postingan terbaru */
+.daftar{display:grid;gap:12px}
+.daftar .tile b{font-size:18px;left:12px;right:12px;bottom:10px}
+.semua{display:block;margin-top:14px;padding:14px;text-align:center;font-weight:800;text-decoration:none;border:1px solid var(--hot);color:var(--hot);border-radius:12px}
 /* Smooth scroll */
 html{scroll-behavior:smooth}
 .rail,.chips,#rep{scroll-behavior:smooth;overscroll-behavior-x:contain}
