@@ -143,3 +143,32 @@ main .cards img,main .cards .sk-foto{aspect-ratio:4/3}
 main .card div{padding:10px 12px 12px}
 main .card b{font-size:15px;overflow-wrap:anywhere}
 main .card small{font-size:12px}
+
+/* Kerangka web */
+.atas{display:none}
+.cariutama{display:flex;gap:8px;margin:16px 0 0}
+.cariutama input{margin:0;min-width:0;border-radius:12px}
+.cariutama button{border-radius:12px}
+.kategori{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.kategori a{padding:6px 14px;border:1px solid var(--line);border-radius:99px;font-size:14px;text-decoration:none}
+footer>a{display:inline-block;margin-bottom:14px}
+body:has(.bawah) main{padding-bottom:100px}
+@media(min-width:900px){
+ main{max-width:1080px;padding:0 32px 48px}
+ body:has(.bawah) main{padding-bottom:48px}
+ .bawah{display:none}
+ .atas{display:flex;gap:28px;margin-left:auto;margin-right:28px;font-size:15px}
+ .atas a{text-decoration:none;color:var(--mute)}
+ .atas a:hover,.atas a[aria-current]{color:var(--hot)}
+ main>.top #akun,main>.head #akun{margin-left:0}
+ .hero{font-size:88px;margin-top:64px}
+ .cariutama{max-width:560px}
+ .daftar,main .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dua{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ #cari{top:72px}
+ #kerangka,#isi,#info+#isi,body:has(#profil) #isi,details,main>ul,main>h1~p{max-width:760px}
+ #kerangka,#isi{margin-inline:auto}
+ .banner{display:grid;grid-template-columns:1fr auto;column-gap:32px;align-items:center}
+ .banner>b{grid-column:1/-1}
+ footer nav{display:flex;gap:24px}
+}
