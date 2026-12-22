@@ -38,7 +38,7 @@
         <div style="display:grid; gap:18px;">
           <div>
             <div class="cover-wrap">
-              <img id="foto" class="full" alt="">
+              <img id="foto" class="full" decoding="async" alt="">
             </div>
             <h1 class="judul" id="judul"></h1>
             <div class="post-meta-row" id="kat"></div>
@@ -106,7 +106,7 @@
       </div>
 
       <div class="sheet-product">
-        <img id="sheetImg" src="" alt="">
+        <img id="sheetImg" src="" decoding="async" alt="">
         <div class="sheet-prod-info">
           <div class="sheet-prod-label">Premium</div>
           <div class="sheet-prod-title" id="sheetTitle"></div>
@@ -231,7 +231,6 @@
         : "";
     }
 
-    // Bottom sheet controls
     function pilihMetode(m) {
       metode = m;
       $("optInstan").setAttribute("aria-checked", m === "instan");
@@ -279,8 +278,7 @@
 
     $("sheetCta").onclick = () => {
       if (!pilihan) return;
-      const target = metode === "wa" ? linkWa() : (aman(pilihan.premium) || linkWa());
-      location.href = target;
+      location.href = metode === "wa" ? linkWa() : (aman(pilihan.premium) || linkWa());
     };
 
     addEventListener("pageshow", () => { sibuk($("g"), false); sibuk($("p"), false); tutupSheet(); });
@@ -320,8 +318,9 @@
       atur();
     }
 
+    // Diringankan: cukup ambil 8 postingan terbaru lalu tampilkan 4 rekomendasi
     function muatTerkait(kategoriUtama) {
-      getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(30)))
+      getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(8)))
         .then(s => {
           const lainnya = s.docs.filter(d => d.id !== id);
           let list = kategoriUtama
@@ -345,6 +344,7 @@
             media.className = "card-media";
             const img = document.createElement("img");
             img.loading = "lazy";
+            img.decoding = "async";
             img.alt = p.judul;
             if (aman(p.thumb)) img.src = p.thumb;
 
@@ -437,6 +437,7 @@
             if (aman(o.foto)) {
               const i = document.createElement("img");
               i.src = o.foto;
+              i.decoding = "async";
               i.alt = "";
               b.append(i);
             }
@@ -499,7 +500,7 @@
             }
             const card = document.createElement("div");
             card.className = "yt-card";
-            card.innerHTML = `<div class="yt-head"><span>${label}</span><a href="${url}" target="_blank" rel="noopener noreferrer">Buka di YouTube ↗</a></div><div class="yt-player"><img src="https://i.ytimg.com/vi/${vid}/hqdefault.jpg" alt="${label}" loading="lazy"><div class="yt-play"><span>▶</span></div></div>`;
+            card.innerHTML = `<div class="yt-head"><span>${label}</span><a href="${url}" target="_blank" rel="noopener noreferrer">Buka di YouTube ↗</a></div><div class="yt-player"><img src="https://i.ytimg.com/vi/${vid}/hqdefault.jpg" alt="${label}" loading="lazy" decoding="async"><div class="yt-play"><span>▶</span></div></div>`;
             const player = card.querySelector(".yt-player");
             player.onclick = () => {
               player.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
