@@ -5,19 +5,28 @@
 <link rel="stylesheet" href="style.css">
 <script src="efek.js" defer></script>
 </head><body><main>
-<div class="top"><span>DOZCA22</span><div class="kanan"><a class="akun" href="dashboard.html">Dashboard</a><button id="login">Login Google</button></div></div>
+<div class="top"><span>DOZCA22</span><div id="akun"></div></div>
 <h1 class="hero">Script skin<br><em>MCGG</em></h1>
 <p id="status"></p>
-<nav class="menu">
-  <!-- Menu baru: copy satu blok <a>...</a>, ganti link dan teksnya -->
-  <a href="scripts.html"><div><b>Cari script</b><span>Commander, chessboard, efek hero</span></div><u>→</u></a>
-  <a href="membership.html"><div><b>Join membership</b><span>Semua premium, tanpa iklan</span></div><u>→</u></a>
-  <a href="dashboard.html"><div><b>Dashboard member</b><span>Status, kuota, dan riwayat</span></div><u>→</u></a>
-  <a href="https://wa.me/6285604017578?text=Halo%20atmin"><div><b>Hubungi atmin</b><span>Tanya-tanya atau lapor masalah</span></div><u>→</u></a>
-</nav>
+<div class="cta"><a class="utama" href="scripts.html">Cari script</a><a href="#membership">Join membership</a></div>
+<div class="fitur"><a href="scripts.html"><b>Script</b><span>Commander, chessboard, efek hero</span></a><a href="https://wa.me/6285604017578?text=Halo%20atmin"><b>Hubungi atmin</b><span>Tanya-tanya atau lapor masalah</span></a></div>
 <h2 class="sub">Postingan Terbaru</h2>
 <div class="daftar" id="rail"><i class="sk sk-foto"></i><i class="sk sk-foto"></i><i class="sk sk-foto"></i></div>
 <a class="semua" href="scripts.html">Lihat Semua Postingan</a>
+<h2 class="sub" id="membership">Membership</h2>
+<div class="paket"><b>Weekly</b><strong>Rp15.000</strong><p>5 script unik, aktif 7 hari</p><a href="https://wa.me/6285604017578?text=Halo%20atmin%2C%20saya%20mau%20beli%20membership%20Weekly%20Rp15.000.%20Email%20Google%20saya%3A%20">Pilih Weekly</a></div>
+<div class="paket utama"><b>Monthly</b><strong>Rp25.000</strong><p>15 script unik, aktif 30 hari</p><a href="https://wa.me/6285604017578?text=Halo%20atmin%2C%20saya%20mau%20beli%20membership%20Monthly%20Rp25.000.%20Email%20Google%20saya%3A%20">Pilih Monthly</a></div>
+<a class="semua" href="membership.html">Lihat semua benefit</a>
+<h2 class="sub">FAQ</h2>
+<details><summary>Gimana cara download?</summary><p>Buka postingan, pilih replace, lalu pilih cara download yang tersedia.</p></details>
+<details><summary>Berapa harga beli satuan?</summary><p>Rp5.000 lewat WhatsApp admin, tanpa biaya admin. Bisa juga lewat paywall Move2link, yang ada biaya adminnya dan tidak tercatat di dashboard.</p></details>
+<details><summary>Kuota membership dihitung gimana?</summary><p>Tiap replace yang baru pertama kali diambil memakai 1 kuota, untuk semua kategori.</p></details>
+<details><summary>Download ulang kena kuota lagi?</summary><p>Tidak. Script yang sudah pernah diperoleh bisa didownload lagi tanpa kuota, termasuk setelah membership berakhir.</p></details>
+<details><summary>Kalau diperpanjang sebelum habis?</summary><p>Sisa hari dan sisa kuota ditambahkan ke paket baru. Kalau sudah expired, sisa kuota hangus.</p></details>
+<details><summary>Gimana cara aktivasi?</summary><p>Pilih paket, kirim email Google lewat WhatsApp, bayar, lalu admin verifikasi dan mengaktifkan.</p></details>
+<footer><b>DOZCA22</b><p>Script skin MCGG</p>
+<nav><a href="scripts.html">Cari script</a><a href="membership.html">Membership</a><a href="dashboard.html">Dashboard</a><a href="https://wa.me/6285604017578?text=Halo%20atmin">Hubungi atmin</a></nav>
+<small>© 2026 Dozca22</small></footer>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -28,10 +37,8 @@ const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const aman = u => /^https:\/\//.test(u || "") ? u : "";
 onAuthStateChanged(auth, u => {
-  $("login").textContent = u ? "Logout" : "Login Google";
   $("status").textContent = u ? "Masuk sebagai " + u.email : "";
 });
-$("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("status").textContent = "Gagal: " + e.code);
 getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(3))).then(s => { $("rail").textContent = ""; s.docs.forEach(d => {
   const p = d.data(), a = document.createElement("a");
   a.className = "tile"; a.href = "post.html?id=" + d.id;
@@ -39,4 +46,5 @@ getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(3))).the
   const b = document.createElement("b"); b.textContent = p.judul;
   a.append(img, b); $("rail").append(a);
 }); }).catch(() => $("rail").remove());
-</script></body></html>
+</script><script type="module" src="akun.js"></script>
+</body></html>

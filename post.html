@@ -11,7 +11,7 @@
 </style>
 <script src="efek.js" defer></script>
 </head><body><main>
-<div class="top"><a href="scripts.html">&larr; DAFTAR</a><button id="login">Login Google</button></div>
+<div class="top"><a href="scripts.html">&larr; DAFTAR</a><div id="akun"></div></div>
 <div id="kerangka"><i class="sk sk-foto" style="margin-top:16px"></i><i class="sk sk-teks" style="width:70%"></i><i class="sk sk-teks" style="width:45%"></i><i class="sk sk-teks" style="height:52px"></i></div>
 <p id="info" style="margin-top:14px"></p>
 <div id="isi" hidden>
@@ -27,7 +27,8 @@
   <table id="tabel"></table>
   <div id="yt"></div>
 </div>
-<a class="semua" href="dashboard.html">Dashboard member</a></main>
+</main>
+<nav class="bawah"><a href="index.html">Home</a><a href="scripts.html">Script</a><a href="membership.html">Membership</a><a href="dashboard.html">Dashboard</a></nav>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -42,7 +43,6 @@ const id = new URLSearchParams(location.search).get("id");
 let post, pilihan = null, akun = null;
 
 onAuthStateChanged(auth, async u => {
-  $("login").textContent = u ? "Logout" : "Login Google";
   akun = null;
   if (u) {
     $("p").classList.add("muat");
@@ -65,7 +65,6 @@ function atur() {
   if (pilihan) $("wa").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Halo atmin, mau beli premium " + post.judul + ", replace " + pilihan.nama + (auth.currentUser ? ". Email: " + auth.currentUser.email : ""));
 }
 const teksAsli = t => new DOMParser().parseFromString(t || "", "text/html").documentElement.textContent;
-$("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("info").textContent = e.code);
 const sibuk = (b, ya) => b.classList.toggle("muat", ya);
 // Matikan spinner kalau user balik pakai tombol back
 addEventListener("pageshow", () => { sibuk($("g"), false); sibuk($("p"), false); });
@@ -124,4 +123,5 @@ getDoc(doc(db, "posts", id || "x")).then(d => {
   });
   $("kerangka").hidden = true; $("info").hidden = true; $("isi").hidden = false;
 }).catch(e => { $("kerangka").hidden = true; $("info").textContent = "Gagal memuat: " + e.code; });
-</script></body></html>
+</script><script type="module" src="akun.js"></script>
+</body></html>

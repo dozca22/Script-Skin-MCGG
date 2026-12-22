@@ -24,7 +24,7 @@
 .card small.vip{color:var(--hot)}
 </style><script src="efek.js" defer></script>
 </head><body><main>
-<div class="head"><a href="index.html">Dozca22</a><button id="login">Login Google</button></div>
+<div class="head"><a href="index.html">Dozca22</a><div id="akun"></div></div>
 <h1 class="judulbesar">Script skin MCGG</h1>
 <p>File baru tiap 2 hari.</p>
 <section class="banner" id="banner">
@@ -53,7 +53,6 @@ const aman = u => /^https:\/\//.test(u || "") ? u : "";
 let semua = [], tab = "semua", kat = "Semua", siap = false;
 
 onAuthStateChanged(auth, async u => {
-  $("login").textContent = u ? "Logout" : "Login Google";
   let member = false;
   if (u) try {
     const m = await getDoc(doc(db, "members", u.email.toLowerCase()));
@@ -61,7 +60,6 @@ onAuthStateChanged(auth, async u => {
   } catch (e) {}
   $("banner").hidden = member;
 });
-$("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("info").textContent = "Gagal: " + e.code);
 
 function gambar() {
   if (!siap) return;
@@ -101,4 +99,5 @@ $("cari").oninput = gambar;
 getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")))
   .then(s => { semua = s.docs.map(d => ({ id: d.id, ...d.data() })); siap = true; buatChip(); gambar(); })
   .catch(e => { $("grid").textContent = ""; $("info").textContent = "Gagal memuat: " + e.code; });
-</script></body></html>
+</script><script type="module" src="akun.js"></script>
+</body></html>

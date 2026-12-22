@@ -13,7 +13,7 @@ h2{font-size:20px;margin:28px 0 8px}
 #profil img{width:44px;height:44px;border-radius:50%;float:left;margin-right:12px}
 </style>
 </head><body><main>
-<div class="top"><a href="index.html">DOZCA22</a><button id="login">Login Google</button></div>
+<div class="top"><a href="index.html">DOZCA22</a><div id="akun"></div></div>
 <p id="info" style="margin-top:16px">Memuat...</p>
 <div id="isi" hidden>
   <div class="kotak" id="profil"></div>
@@ -43,9 +43,7 @@ function daftar(id, data, isi) {
     el.append(buat("span", judul), buat("small", ket)); $(id).append(el);
   });
 }
-$("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("info").textContent = e.code);
 onAuthStateChanged(auth, async u => {
-  $("login").textContent = u ? "Logout" : "Login Google";
   $("isi").hidden = true; $("info").hidden = false;
   if (!u) return $("info").textContent = "Login dulu buat lihat dashboard.";
   $("info").textContent = "Memuat...";
@@ -68,4 +66,5 @@ onAuthStateChanged(auth, async u => {
     $("info").hidden = true; $("isi").hidden = false;
   } catch (e) { $("info").textContent = "Gagal memuat: " + e.message; }
 });
-</script></body></html>
+</script><script type="module" src="akun.js"></script>
+</body></html>
