@@ -130,6 +130,16 @@ body:has(.bawah) main{padding-bottom:100px}
 .avatar.masuk img{width:18px;height:18px}
 /* Search bar nempel di bawah header */
 #cari{position:sticky;top:calc(66px + env(safe-area-inset-top,0px));z-index:19;box-shadow:0 8px 20px rgba(0,0,0,.45)}
-/* Search bar lebih kontras */
-input#cari{background:#2c2634 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8a1f' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 14px center/20px;border:2px solid var(--hot);border-radius:14px;padding:13px 14px 13px 44px;color:var(--ink);box-shadow:0 10px 26px rgba(0,0,0,.7)}
+/* Search bar */
+input#cari{background:rgba(52,45,62,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9c2d1' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 16px center/18px;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:12px 16px 12px 44px;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+input#cari:focus{outline:none;border-color:var(--hot)}
 input#cari::placeholder{color:#c9c2d1}
+/* Top bar dan bottom bar semi transparan tanpa blur */
+main>.top.melayang,main>.head.melayang{background:rgba(36,31,42,.78);-webkit-backdrop-filter:none;backdrop-filter:none}
+.bawah{background:rgba(36,31,42,.78);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Postingan 2 kolom */
+main .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+main .cards img,main .cards .sk-foto{aspect-ratio:4/3}
+main .card div{padding:10px 12px 12px}
+main .card b{font-size:15px;overflow-wrap:anywhere}
+main .card small{font-size:12px}
