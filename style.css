@@ -198,3 +198,22 @@ body:has(.bawah) main{padding-bottom:100px}
  .home .hero{font-size:80px}
  .home .daftar{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Kartu membership */
+#paket{max-width:520px;margin:auto}
+#paket .tab{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border:1px solid var(--line);border-radius:14px;margin-bottom:24px}
+#paket .tab button{border:0;background:none;border-radius:10px;font-weight:800;color:var(--mute)}
+#paket .tab button[aria-pressed=true]{background:var(--hot);color:#1a0e00}
+#paket .paket{position:relative;border-radius:18px;padding:24px 20px 20px;margin:0}
+#paket .lencana{position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--hot);color:#1a0e00;font-size:12px;font-weight:800;padding:4px 16px;border-radius:99px}
+#paket .paket>b{font-size:24px}
+#paket strong{font-size:40px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#paket ul{list-style:none;padding:0;margin:14px 0 18px}
+#paket li{position:relative;padding:7px 0 7px 28px}
+#paket li::before{content:"✓";position:absolute;left:2px;color:var(--hot);font-weight:800;font-size:16px}
+#paket .paket a{border-radius:12px;padding:15px}
+.kunci{border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.kunci>b{display:block;font-size:18px;margin-bottom:4px}
+.google{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;background:#fff;color:#111;border-radius:12px;font-weight:800}
+.google img{width:18px}
+.ket{font-size:13px;text-align:center;margin:10px 0 0;overflow-wrap:anywhere}
