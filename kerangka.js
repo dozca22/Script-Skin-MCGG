@@ -6,5 +6,11 @@ const link = ([h, n, d], ikon) => `<a href="${h}"${h === hal ? ' aria-current="p
 const nav = (kelas, ikon) => `<nav class="${kelas}">${menu.map(m => link(m, ikon)).join("")}</nav>`;
 document.getElementById("akun").insertAdjacentHTML("beforebegin", nav("atas", false));
 document.querySelector("main").insertAdjacentHTML("beforeend", `<footer><b>DOZCA22</b><p>Script skin MCGG</p>${nav("kaki", false)}<a href="https://wa.me/6285604017578?text=Halo%20atmin">Hubungi atmin</a><p><small>© ${new Date().getFullYear()} Dozca22</small></p></footer>`);
-document.body.insertAdjacentHTML("beforeend", nav("bawah", true));
+const atas = document.querySelector("nav.atas"), buka = document.createElement("button");
+buka.className = "garis"; buka.textContent = "☰"; buka.setAttribute("aria-label", "Menu");
+const atur = ya => { atas.classList.toggle("buka", ya); buka.textContent = ya ? "✕" : "☰"; buka.setAttribute("aria-expanded", ya); };
+buka.onclick = () => atur(!atas.classList.contains("buka"));
+atas.onclick = () => atur(false);
+addEventListener("keydown", e => e.key === "Escape" && atur(false));
+document.getElementById("akun").after(buka);
 })();

@@ -172,3 +172,29 @@ body:has(.bawah) main{padding-bottom:100px}
  .banner>b{grid-column:1/-1}
  footer nav{display:flex;gap:24px}
 }
+
+/* Menu garis tiga */
+.garis{margin-left:8px;width:40px;height:38px;padding:0;background:none;border-radius:0}
+@media(max-width:899px){
+ .atas.buka{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:100%;padding:8px 20px 16px;background:var(--bg);border-bottom:1px solid var(--line);z-index:25}
+ .atas a{padding:16px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:20px}
+ .atas a[aria-current]{color:var(--hot)}
+}
+@media(min-width:900px){.garis{display:none}}
+/* Home gaya landing */
+.home{background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/100% 64px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/64px 100%,var(--bg)}
+.home .hero{font-size:clamp(44px,13vw,64px);line-height:1;margin:40px 0 20px}
+.tombol{display:block;margin-top:12px;padding:18px;text-align:center;border:1px solid var(--line);text-decoration:none;font:700 13px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase}
+.tombol.isi{background:var(--hot);border-color:var(--hot);color:#1a0e00}
+.sorot{display:block;margin-top:36px;border:1px solid var(--hot);background:var(--panel);text-decoration:none}
+.sorot img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.sorot span{display:block;padding:14px;color:var(--mute)}
+.sorot b{display:block;color:var(--ink);font-size:20px}
+.home .daftar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.home .daftar .tile b{font-size:13px;left:8px;right:8px;bottom:6px}
+.home .semua,.home .paket,.home .paket a,.home .tile,.home .cariutama input,.home .cariutama button{border-radius:0}
+@media(min-width:900px){
+ .pembuka{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;min-height:70vh}
+ .home .hero{font-size:80px}
+ .home .daftar{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
