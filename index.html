@@ -1,53 +1,193 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="favicon.svg"><meta name="theme-color" content="#0f0d12"><meta name="description" content="Download script skin MCGG, gratis dan premium."><meta property="og:title" content="Dozca22 - Script Skin MCGG"><meta property="og:description" content="Download script skin MCGG, gratis dan premium."><meta property="og:image" content="https://dozca22.github.io/og.png"><meta name="twitter:card" content="summary_large_image">
-<title>Dozca22 - Script Skin MCGG</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<script src="kerangka.js" defer></script><script src="efek.js" defer></script>
-</head><body class="home"><main>
-<div class="top"><span>DOZCA22</span><div id="akun"></div></div>
-<section class="pembuka">
-<div><h1 class="hero">Script skin<br>MCGG ada<br><em>di sini.</em></h1>
-<p>Temukan script skin terbaru. Ambil gratis, beli satuan, atau jadi member.</p>
-<p id="status"></p>
-<a class="tombol isi" href="scripts.html">Jelajahi script ↗︎</a><a class="tombol" href="#membership">Lihat membership</a></div>
-<a class="sorot" href="#membership"><img id="sorot" alt=""><span><b>Membership mulai Rp15.000</b>Script premium langsung dari web</span></a>
-</section>
-<form class="cariutama" action="scripts.html"><input name="q" aria-label="Cari script" placeholder="Cari nama hero..."><button class="btn-hot">Cari</button></form>
-<h2 class="sub">Postingan Terbaru</h2>
-<div class="daftar" id="rail"><i class="sk sk-foto"></i><i class="sk sk-foto"></i><i class="sk sk-foto"></i><i class="sk sk-foto"></i></div>
-<a class="semua" href="scripts.html">Lihat Semua Postingan</a>
-<h2 class="sub" id="membership">Membership</h2>
-<div id="paket"></div>
-<a class="semua" href="membership.html">Lihat semua benefit</a>
-<h2 class="sub">FAQ</h2>
-<details><summary>Gimana cara download?</summary><p>Buka postingan, pilih replace, lalu pilih cara download yang tersedia.</p></details>
-<details><summary>Berapa harga beli satuan?</summary><p>Rp5.000 lewat WhatsApp admin, tanpa biaya admin. Bisa juga lewat paywall Move2link, yang ada biaya adminnya dan tidak tercatat di dashboard.</p></details>
-<details><summary>Kuota membership dihitung gimana?</summary><p>Tiap replace yang baru pertama kali diambil memakai 1 kuota, untuk semua kategori.</p></details>
-<details><summary>Download ulang kena kuota lagi?</summary><p>Tidak. Script yang sudah pernah diperoleh bisa didownload lagi tanpa kuota, termasuk setelah membership berakhir.</p></details>
-<details><summary>Kalau diperpanjang sebelum habis?</summary><p>Sisa hari dan sisa kuota ditambahkan ke paket baru. Kalau sudah expired, sisa kuota hangus.</p></details>
-<details><summary>Gimana cara aktivasi?</summary><p>Pilih paket, login Google, lanjut ke WhatsApp, bayar, lalu admin verifikasi dan mengaktifkan.</p></details>
-</main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"});
-const auth = getAuth(app), db = getFirestore(app);
-const $ = id => document.getElementById(id);
-const aman = u => /^https:\/\//.test(u || "") ? u : "";
-onAuthStateChanged(auth, u => {
-  $("status").textContent = u ? "Masuk sebagai " + u.email : "";
-});
-getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(6))).then(s => { $("rail").textContent = ""; s.docs.forEach(d => {
-  const p = d.data(), a = document.createElement("a");
-  a.className = "tile"; a.href = "post.html?id=" + d.id;
-  const img = document.createElement("img"); img.alt = p.judul; img.loading = "lazy"; if (aman(p.thumb)) img.src = p.thumb;
-  if (aman(p.thumb) && !$("sorot").src) $("sorot").src = p.thumb;
-  const b = document.createElement("b"); b.textContent = p.judul;
-  a.append(img, b); $("rail").append(a);
-}); }).catch(() => $("rail").remove());
-</script><script type="module" src="akun.js"></script>
-<script type="module" src="paket.js"></script>
-</body></html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.svg">
+  <meta name="theme-color" content="#0c0a0f">
+  <meta name="description" content="Download script skin MCGG, gratis dan premium.">
+  <meta property="og:title" content="Dozca22 - Script Skin MCGG">
+  <meta property="og:description" content="Download script skin MCGG, gratis dan premium.">
+  <meta property="og:image" content="https://dozca22.github.io/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Dozca22 - Script Skin MCGG</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="kerangka.js" defer></script>
+  <script src="efek.js" defer></script>
+</head>
+<body class="home">
+  <main>
+    <div class="top">
+      <a href="index.html">DOZCA<span class="brand-dot">22</span></a>
+      <div id="akun"></div>
+    </div>
+
+    <section class="pembuka">
+      <div>
+        <div class="hero-pill">⚡ Update rutin • Gratis &amp; Premium</div>
+        <h1 class="hero">Script skin<br>MCGG ada<br><em>di sini.</em></h1>
+        <p class="hero-desc">
+          Temukan script skin Commander, Chessboard, &amp; Efek Hero terbaru. Pilih target replace
+          (Default, Basic, dll.), cek perbandingan fitur, lalu download versi gratis atau premium.
+        </p>
+        <div class="hero-cta">
+          <a class="btn-hot" href="scripts.html">Lihat Semua Postingan ↗</a>
+          <a class="btn-ghost" href="#membership">Lihat Membership</a>
+        </div>
+        <form class="cariutama" action="scripts.html">
+          <input name="q" aria-label="Cari script" placeholder="Cari nama hero atau chessboard...">
+          <button class="btn-hot">Cari</button>
+        </form>
+      </div>
+
+      <a class="promo-card" href="#membership">
+        <span class="promo-eyebrow">👑 Dozca22 Premium</span>
+        <h2>Download instan langsung dari website</h2>
+        <div class="promo-prices">
+          <div class="promo-mini">
+            <b>Weekly (7 hari)</b>
+            <strong>Rp15.000</strong>
+            <small>5 script • Rp3.000/script</small>
+          </div>
+          <div class="promo-mini">
+            <b>Monthly (30 hari)</b>
+            <strong>Rp25.000</strong>
+            <small>15 script • ±Rp1.667/script</small>
+          </div>
+        </div>
+        <ul class="promo-list">
+          <li>Tanpa tunggu admin kirim file</li>
+          <li>Download ulang tanpa potong kuota</li>
+          <li>Efek &amp; audio lengkap</li>
+        </ul>
+      </a>
+    </section>
+
+    <h2 class="sub">Cara Download</h2>
+    <div class="steps">
+      <div class="step">
+        <i>1</i>
+        <div><b>Pilih Script &amp; Replace</b><span>Buka postingan lalu pilih skin target (Default, Basic, dll.).</span></div>
+      </div>
+      <div class="step">
+        <i>2</i>
+        <div><b>Cek Perbandingan</b><span>Lihat tabel fitur gratis vs premium sebelum download.</span></div>
+      </div>
+      <div class="step">
+        <i>3</i>
+        <div><b>Download / Join Member</b><span>Pakai gratis, beli satuan WA, atau aktifkan membership.</span></div>
+      </div>
+    </div>
+
+    <div class="section-top">
+      <div>
+        <div class="sub">Terbaru</div>
+        <h2>Postingan Terbaru</h2>
+      </div>
+      <a href="scripts.html">Lihat semua →</a>
+    </div>
+    <div class="daftar" id="rail">
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+    </div>
+    <a class="semua" href="scripts.html">Lihat Semua Postingan</a>
+
+    <div class="section-top" id="membership">
+      <div>
+        <div class="sub">Membership</div>
+        <h2>Pilih Paket Premium</h2>
+      </div>
+      <a href="membership.html">Benefit lengkap →</a>
+    </div>
+    <div id="paket"></div>
+
+    <h2 class="sub">FAQ</h2>
+    <div class="faq-list">
+      <details><summary>Gimana cara download?</summary><p>Buka postingan, pilih replace, lalu pilih cara download yang tersedia (gratis, paywall, WA, atau instan jika member aktif).</p></details>
+      <details><summary>Berapa harga beli satuan?</summary><p>Rp5.000 lewat WhatsApp admin, tanpa biaya admin dan tercatat di dashboard. Bisa juga lewat paywall Move2link (ada biaya adminnya dan tidak tercatat di dashboard).</p></details>
+      <details><summary>Kuota membership dihitung gimana?</summary><p>Tiap replace yang baru pertama kali diambil memakai 1 kuota, berlaku untuk semua kategori.</p></details>
+      <details><summary>Download ulang kena kuota lagi?</summary><p>Tidak. Script yang sudah pernah diperoleh bisa didownload lagi tanpa kuota, termasuk setelah membership berakhir.</p></details>
+      <details><summary>Kalau diperpanjang sebelum habis?</summary><p>Sisa hari dan sisa kuota ditambahkan ke paket baru. Kalau sudah expired, sisa kuota hangus.</p></details>
+      <details><summary>Gimana cara aktivasi?</summary><p>Pilih paket, login Google, lanjut ke WhatsApp, bayar, lalu admin verifikasi dan mengaktifkan.</p></details>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
+      authDomain: "dozca22-155f2.firebaseapp.com",
+      projectId: "dozca22-155f2",
+      appId: "1:826878749908:web:6603948b92f93ac54d1f41"
+    });
+    const db = getFirestore(app);
+    const rail = document.getElementById("rail");
+    const aman = u => /^https:\/\//.test(u || "") ? u : "";
+
+    function buatKartu(id, p) {
+      const a = document.createElement("a");
+      a.className = "card";
+      a.href = "post.html?id=" + encodeURIComponent(id);
+
+      const media = document.createElement("div");
+      media.className = "card-media";
+      const img = document.createElement("img");
+      img.alt = p.judul;
+      img.loading = "lazy";
+      if (aman(p.thumb)) img.src = p.thumb;
+
+      const badges = document.createElement("div");
+      badges.className = "card-badges";
+      const left = document.createElement("div");
+      left.className = "card-badges-left";
+      const kat = (p.kategori || []).filter(Boolean)[0];
+      if (kat) {
+        const t = document.createElement("span");
+        t.className = "tag kat";
+        t.textContent = kat;
+        left.append(t);
+      }
+      badges.append(left);
+      media.append(img, badges);
+
+      const body = document.createElement("div");
+      body.className = "card-body";
+      const b = document.createElement("b");
+      b.textContent = p.judul;
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+      const opsi = Array.isArray(p.opsi) ? p.opsi : [];
+      const adaGratis = opsi.some(o => aman(o.gratis));
+      const st = document.createElement("span");
+      st.className = adaGratis ? "status-free" : "status-vip";
+      st.textContent = !opsi.length ? "Segera hadir" : adaGratis ? "Gratis & Premium" : "Premium only";
+      const cnt = document.createElement("span");
+      cnt.textContent = opsi.length ? `${opsi.length} replace` : "";
+      meta.append(st, cnt);
+
+      body.append(b, meta);
+      a.append(media, body);
+      return a;
+    }
+
+    getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(6)))
+      .then(s => {
+        rail.textContent = "";
+        s.docs.forEach(d => rail.append(buatKartu(d.id, d.data())));
+      })
+      .catch(() => {
+        rail.innerHTML = '<div class="empty-box">Gagal memuat postingan terbaru. Coba muat ulang halaman.</div>';
+      });
+  </script>
+  <script type="module" src="akun.js"></script>
+  <script type="module" src="paket.js"></script>
+</body>
+</html>

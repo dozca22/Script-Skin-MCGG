@@ -1,187 +1,545 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin Dozca22</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<style>
-h3{margin:28px 0 8px}
-button,select{width:100%;margin:4px 0}
-select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px}
-fieldset{border:1px solid var(--line);border-radius:4px;margin:10px 0;padding:8px}
-label{display:block;color:var(--mute);font-size:13px;margin-top:8px}
-.baris{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.baris span{flex:1;font-weight:700}
-.baris button{width:auto;margin:0;padding:8px 12px}
-#status{position:sticky;bottom:0;background:var(--bg);padding:10px 0;color:var(--free);margin:0}
-</style></head><body><main>
-<div class="top"><span>ADMIN</span><span id="akun"></span></div>
-<button id="login" class="btn-hot" style="margin-top:16px">Login dengan Google</button>
-<div id="panel" hidden>
-  <h3 id="formjudul">Postingan baru</h3>
-  <input id="judul" placeholder="Judul">
-  <input id="thumb" placeholder="Link foto thumbnail (https://...)">
-  <input id="kategori" placeholder="Kategori, pisah koma. Contoh: Commander, KOF">
-  <input id="review" placeholder="Link YouTube review">
-  <input id="pasang" placeholder="Link YouTube cara pasang">
-  <textarea id="fitur" rows="5" placeholder="Fitur, satu per baris. Tambah * di akhir kalau ada di versi gratis"></textarea>
-  <div id="opsi"></div>
-  <button id="tambah">+ Tambah opsi replace</button>
-  <button id="simpan" class="btn-hot">Publish</button>
-  <button id="batal" hidden>Batal edit</button>
-
-  <h3>Semua postingan</h3>
-  <input id="cari" placeholder="Cari judul...">
-  <div id="daftar"></div>
-
-  <h3>Aktifkan member</h3>
-  <input id="email" type="email" placeholder="Email member">
-  <select id="paket"><option value="weekly">Weekly Rp15.000</option><option value="monthly">Monthly Rp25.000</option></select>
-  <button id="aktif">Aktifkan</button>
-
-  <h3>Catat beli satuan (WA)</h3>
-  <input id="pembeli" type="email" placeholder="Email Google pembeli">
-  <select id="spost"></select>
-  <select id="sopsi"></select>
-  <button id="catat">Catat pembelian</button>
-
-  <h3>Import dari Blogger</h3>
-  <input id="berkas" type="file" accept=".json">
-  <button id="impor">Import postingan</button>
-</div>
-<p id="status"></p>
-</main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, setDoc, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"});
-import { api } from "./api.js";
-const auth = getAuth(app), db = getFirestore(app);
-const $ = id => document.getElementById(id);
-const info = t => $("status").textContent = t;
-let editId = null, semua = [];
-
-$("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => info(e.code));
-onAuthStateChanged(auth, u => {
-  const ok = u?.email === "dozca222@gmail.com";
-  $("panel").hidden = !ok; $("login").hidden = ok;
-  $("akun").textContent = ok ? u.email : "";
-  if (u) info(ok ? "Masuk sebagai admin" : u.email + " bukan admin");
-  if (ok) muat();
-});
-
-async function muat() {
-  const s = await getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")));
-  semua = s.docs.map(d => ({ id: d.id, ...d.data() }));
-  daftar();
-  $("spost").textContent = "";
-  semua.forEach(p => $("spost").add(new Option(p.judul, p.id)));
-  isiOpsi();
-}
-function isiOpsi() {
-  $("sopsi").textContent = "";
-  semua.find(p => p.id === $("spost").value)?.opsi.forEach(o => $("sopsi").add(new Option(o.nama)));
-}
-$("spost").onchange = isiOpsi;
-function daftar() {
-  const k = $("cari").value.toLowerCase();
-  $("daftar").textContent = "";
-  semua.filter(p => p.judul.toLowerCase().includes(k)).forEach(p => {
-    const r = document.createElement("div"); r.className = "baris";
-    const n = document.createElement("span"); n.textContent = p.judul;
-    const e = document.createElement("button"); e.textContent = "Edit"; e.onclick = () => edit(p);
-    const h = document.createElement("button"); h.textContent = "Hapus"; h.onclick = () => hapus(p);
-    r.append(n, e, h); $("daftar").append(r);
-  });
-}
-$("cari").oninput = daftar;
-
-function tambahOpsi(v = {}, mediafire = "") {
-  const f = document.createElement("fieldset");
-  f.innerHTML = '<label>Nama replace<input></label><label>Link foto<input></label><label>Link gratis (Move2link, boleh kosong)<input></label><label>Link premium Move2link (untuk non-member)<input></label><label>Link premium MediaFire (untuk member)<input></label>';
-  const i = f.querySelectorAll("input");
-  i[0].value = v.nama || ""; i[1].value = v.foto || ""; i[2].value = v.gratis || ""; i[3].value = v.premium || ""; i[4].value = mediafire;
-  $("opsi").append(f);
-}
-function reset() {
-  editId = null;
-  ["judul", "thumb", "kategori", "review", "pasang", "fitur"].forEach(i => $(i).value = "");
-  $("opsi").textContent = ""; tambahOpsi({ nama: "Default" }); tambahOpsi({ nama: "Basic" });
-  $("formjudul").textContent = "Postingan baru"; $("simpan").textContent = "Publish"; $("batal").hidden = true;
-}
-reset();
-$("tambah").onclick = () => tambahOpsi();
-$("batal").onclick = () => { reset(); info("Edit dibatalkan"); };
-
-async function edit(p) {
-  let links = {};
-  try { links = (await getDoc(doc(db, "premium", p.id))).data()?.links || {}; } catch (e) {}
-  reset(); editId = p.id;
-  $("judul").value = p.judul; $("thumb").value = p.thumb || ""; $("review").value = p.review || ""; $("pasang").value = p.pasang || "";
-  $("kategori").value = (p.kategori || []).join(", ");
-  $("fitur").value = (p.fitur || []).map(f => f.nama + (f.gratis ? "*" : "")).join("\n");
-  $("opsi").textContent = ""; p.opsi.forEach(o => tambahOpsi(o, links[o.nama] || ""));
-  $("formjudul").textContent = "Edit: " + p.judul; $("simpan").textContent = "Simpan perubahan"; $("batal").hidden = false;
-  scrollTo({ top: 0, behavior: "smooth" });
-}
-async function hapus(p) {
-  if (!confirm('Hapus "' + p.judul + '"? Tidak bisa dibatalkan.')) return;
-  const b = writeBatch(db); b.delete(doc(db, "posts", p.id)); b.delete(doc(db, "premium", p.id));
-  try { await b.commit(); info("Terhapus: " + p.judul); await muat(); } catch (e) { info("Gagal: " + e.code); }
-}
-
-$("simpan").onclick = async () => {
-  const opsi = [], links = {};
-  for (const f of $("opsi").children) {
-    const [nama, foto, gratis, premium, mediafire] = [...f.querySelectorAll("input")].map(i => i.value.trim());
-    if (!nama || (!gratis && !premium && !mediafire)) continue;
-    opsi.push({ nama, foto, gratis, premium });
-    if (mediafire) links[nama] = mediafire;
-  }
-  const judul = $("judul").value.trim();
-  if (!judul || !opsi.length) return info("Isi judul dan minimal satu link");
-  const fitur = $("fitur").value.split("\n").map(s => s.trim()).filter(Boolean).map(s => ({ nama: s.replace(/\*$/, "").trim(), gratis: s.endsWith("*") }));
-  const kategori = $("kategori").value.split(",").map(s => s.trim()).filter(Boolean);
-  const isi = { judul, thumb: $("thumb").value.trim(), review: $("review").value.trim(), pasang: $("pasang").value.trim(), kategori, fitur, opsi };
-  const id = editId || doc(collection(db, "posts")).id;
-  const batch = writeBatch(db);
-  batch.set(doc(db, "posts", id), editId ? isi : { ...isi, dibuat: serverTimestamp() }, { merge: true });
-  batch.set(doc(db, "premium", id), { links });
-  $("simpan").disabled = true; info("Menyimpan...");
-  try { await batch.commit(); info((editId ? "Tersimpan: " : "Terbit: ") + judul); reset(); await muat(); }
-  catch (e) { info("Gagal: " + e.code); }
-  $("simpan").disabled = false;
-};
-
-async function kirim(tombol, path, data, pesan) {
-  tombol.disabled = true; info("Menyimpan...");
-  try { info(pesan(await api(auth.currentUser, path, data))); }
-  catch (e) { info("Gagal: " + e.message); }
-  tombol.disabled = false;
-}
-$("aktif").onclick = () => kirim($("aktif"), "/admin/aktif", { email: $("email").value.trim(), paket: $("paket").value },
-  h => h.email + " aktif sampai " + new Date(h.aktifSampai).toLocaleDateString("id-ID") + ", kuota " + h.kuota);
-$("catat").onclick = () => kirim($("catat"), "/admin/satuan", { email: $("pembeli").value.trim(), id: $("spost").value, opsi: $("sopsi").value },
-  h => "Tercatat untuk " + h.email);
-
-$("impor").onclick = async () => {
-  const f = $("berkas").files[0];
-  if (!f) return info("Pilih file data-blogger.json dulu");
-  let data; try { data = JSON.parse(await f.text()); } catch (e) { return info("File bukan JSON yang benar"); }
-  $("impor").disabled = true;
-  try {
-    for (let i = 0; i < data.length; i += 100) {
-      const batch = writeBatch(db);
-      data.slice(i, i + 100).forEach((p, j) => {
-        const id = "blogger-" + String(i + j + 1).padStart(3, "0");
-        const { links, dibuat, ...isi } = p;
-        batch.set(doc(db, "posts", id), { ...isi, dibuat: Timestamp.fromDate(new Date(dibuat)) });
-        batch.set(doc(db, "premium", id), { links });
-      });
-      await batch.commit(); info("Terimpor " + Math.min(i + 100, data.length) + " dari " + data.length);
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dozca22</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { max-width: 760px; }
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 14px 0 6px;
+      scrollbar-width: none;
     }
-    info("Selesai: " + data.length + " postingan terimpor"); await muat();
-  } catch (e) { info("Gagal: " + e.code); }
-  $("impor").disabled = false;
-};
-</script></body></html>
+    .admin-tabs button {
+      flex: none;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--mute);
+      background: var(--panel);
+    }
+    .admin-tabs button[aria-selected="true"] {
+      background: var(--hot);
+      color: #1a0d00;
+      border-color: var(--hot);
+    }
+    .admin-sec { margin-top: 14px; }
+    .admin-sec[hidden] { display: none; }
+    .card-form {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+    }
+    .card-form h3 { font-size: 18px; margin-bottom: 4px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--mute); margin-top: 4px; }
+    .thumb-preview {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: block;
+    }
+    .thumb-preview[hidden] { display: none; }
+    .opsi-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--bg);
+      padding: 14px;
+      margin: 8px 0;
+    }
+    .opsi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .opsi-head b { font-size: 14px; color: var(--hot); }
+    .btn-del {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+    .preset-row button { width: auto; padding: 6px 12px; font-size: 12px; border-radius: 999px; }
+    .fitur-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 5px 0;
+    }
+    .fitur-row input[type="text"] { flex: 1; margin: 0; }
+    .fitur-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      font-size: 12px;
+      color: var(--free);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .fitur-check input { width: auto; margin: 0; }
+    .post-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .post-row:last-child { border-bottom: none; }
+    .post-row img {
+      width: 72px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--bg);
+      flex: none;
+    }
+    .post-row-info { flex: 1; min-width: 0; }
+    .post-row-info b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .post-row-info small { color: var(--mute); font-size: 12px; }
+    .post-row-actions { display: flex; gap: 6px; }
+    .post-row-actions button { width: auto; padding: 7px 11px; font-size: 12px; }
+    #statusBar {
+      position: sticky;
+      bottom: 12px;
+      margin-top: 18px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--free);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    #statusBar:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <a href="index.html">ADMIN <span class="brand-dot">DOZCA22</span></a>
+      <span id="akun" style="font-size:12px; color:var(--mute); font-weight:600;"></span>
+    </div>
+
+    <div style="margin-top:18px;">
+      <button id="login" class="btn-hot" style="width:100%;">Login Admin dengan Google</button>
+    </div>
+
+    <div id="panel" hidden>
+      <div class="admin-tabs" role="tablist">
+        <button type="button" data-sec="sec-form" aria-selected="true">+ Postingan</button>
+        <button type="button" data-sec="sec-list" aria-selected="false">Daftar (<span id="jmlPost">0</span>)</button>
+        <button type="button" data-sec="sec-member" aria-selected="false">Aktifkan Member</button>
+        <button type="button" data-sec="sec-satuan" aria-selected="false">Beli Satuan (WA)</button>
+        <button type="button" data-sec="sec-import" aria-selected="false">Import Blogger</button>
+      </div>
+
+      <section id="sec-form" class="admin-sec">
+        <div class="card-form">
+          <h3 id="formjudul">Postingan baru</h3>
+          <label>Judul postingan<input id="judul" placeholder="Contoh: Aurora KOF Kula"></label>
+          <label>Link foto thumbnail (https://...)<input id="thumb" placeholder="https://..."></label>
+          <img id="thumbPrev" class="thumb-preview" alt="Preview thumbnail" hidden>
+          <label>Kategori (pisah koma)<input id="kategori" placeholder="Commander, KOF"></label>
+          <label>Link YouTube review<input id="review" placeholder="https://youtu.be/..."></label>
+          <label>Link YouTube cara pasang<input id="pasang" placeholder="https://youtu.be/..."></label>
+
+          <div>
+            <label>Fitur (centang "Gratis" jika tersedia di versi gratis)</label>
+            <div class="preset-row">
+              <button type="button" data-preset="commander">Preset Commander</button>
+              <button type="button" data-preset="chessboard">Preset Chessboard</button>
+              <button type="button" data-preset="efek">Preset Efek Hero</button>
+              <button type="button" id="tambahFitur">+ Tambah baris</button>
+            </div>
+            <div id="fiturList"></div>
+          </div>
+
+          <div>
+            <label>Opsi Replace &amp; Link Download</label>
+            <div id="opsi"></div>
+            <button type="button" id="tambah" class="btn-ghost" style="width:100%;">+ Tambah opsi replace</button>
+          </div>
+
+          <button type="button" id="simpan" class="btn-hot" style="width:100%; padding:14px;">Publish</button>
+          <button type="button" id="batal" class="btn-ghost" style="width:100%;" hidden>Batal edit</button>
+        </div>
+      </section>
+
+      <section id="sec-list" class="admin-sec" hidden>
+        <div class="card-form">
+          <h3>Semua postingan</h3>
+          <input id="cari" placeholder="Cari judul postingan...">
+          <div id="daftar"></div>
+        </div>
+      </section>
+
+      <section id="sec-member" class="admin-sec" hidden>
+        <div class="card-form">
+          <h3>Aktifkan membership</h3>
+          <label>Email Google member<input id="email" type="email" placeholder="nama@gmail.com"></label>
+          <label>Pilih paket
+            <select id="paket">
+              <option value="weekly">Weekly — Rp15.000 (7 hari, 5 kuota)</option>
+              <option value="monthly">Monthly — Rp25.000 (30 hari, 15 kuota)</option>
+            </select>
+          </label>
+          <button type="button" id="aktif" class="btn-hot">Aktifkan Member</button>
+        </div>
+      </section>
+
+      <section id="sec-satuan" class="admin-sec" hidden>
+        <div class="card-form">
+          <h3>Catat beli satuan (WA)</h3>
+          <label>Email Google pembeli<input id="pembeli" type="email" placeholder="nama@gmail.com"></label>
+          <label>Pilih postingan<select id="spost"></select></label>
+          <label>Pilih opsi replace<select id="sopsi"></select></label>
+          <button type="button" id="catat" class="btn-hot">Catat Pembelian</button>
+        </div>
+      </section>
+
+      <section id="sec-import" class="admin-sec" hidden>
+        <div class="card-form">
+          <h3>Import dari Blogger</h3>
+          <p style="font-size:13px; margin:0;">Pilih file <code>data-blogger.json</code>. Kategori kosong/null akan otomatis dibersihkan.</p>
+          <input id="berkas" type="file" accept=".json">
+          <button type="button" id="impor" class="btn-hot">Import Postingan</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="statusBar"></div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { api } from "./api.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
+      authDomain: "dozca22-155f2.firebaseapp.com",
+      projectId: "dozca22-155f2",
+      appId: "1:826878749908:web:6603948b92f93ac54d1f41"
+    });
+    const auth = getAuth(app), db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    const info = t => ($("statusBar").textContent = t);
+    const aman = u => /^https:\/\//.test(u || "");
+
+    const PRESET_FITUR = {
+      commander: [
+        { nama: "Download instan", gratis: false },
+        { nama: "Audio", gratis: false },
+        { nama: "Efek lobby", gratis: false },
+        { nama: "Efek hit", gratis: true },
+        { nama: "Skin karakter", gratis: true },
+        { nama: "Background entrance", gratis: false }
+      ],
+      chessboard: [
+        { nama: "Download instan", gratis: false },
+        { nama: "Tekstur arena HD", gratis: true },
+        { nama: "Full efek & partikel", gratis: false }
+      ],
+      efek: [
+        { nama: "Download instan", gratis: false },
+        { nama: "Audio", gratis: false },
+        { nama: "Efek penempatan", gratis: true },
+        { nama: "Efek teleportasi", gratis: false },
+        { nama: "Efek naik bintang", gratis: false }
+      ]
+    };
+
+    let editId = null, semua = [];
+
+    function bukaTab(secId) {
+      document.querySelectorAll(".admin-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.sec === secId));
+      document.querySelectorAll(".admin-sec").forEach(s => (s.hidden = s.id !== secId));
+    }
+    document.querySelectorAll(".admin-tabs button").forEach(b => (b.onclick = () => bukaTab(b.dataset.sec)));
+
+    $("thumb").oninput = () => {
+      const u = $("thumb").value.trim();
+      $("thumbPrev").hidden = !aman(u);
+      if (aman(u)) $("thumbPrev").src = u;
+    };
+
+    $("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => info(e.code));
+    onAuthStateChanged(auth, u => {
+      const ok = u?.email === "dozca222@gmail.com";
+      $("panel").hidden = !ok;
+      $("login").hidden = ok;
+      $("akun").textContent = ok ? u.email : "";
+      if (u) info(ok ? "Masuk sebagai admin" : u.email + " bukan admin");
+      if (ok) muat();
+    });
+
+    function tambahBarisFitur(nama = "", gratis = false) {
+      const row = document.createElement("div");
+      row.className = "fitur-row";
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.placeholder = "Nama fitur...";
+      inp.value = nama;
+
+      const lbl = document.createElement("label");
+      lbl.className = "fitur-check";
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = !!gratis;
+      lbl.append(chk, "Gratis");
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn-del";
+      del.textContent = "✕";
+      del.onclick = () => row.remove();
+
+      row.append(inp, lbl, del);
+      $("fiturList").append(row);
+    }
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.onclick = () => {
+        $("fiturList").textContent = "";
+        PRESET_FITUR[btn.dataset.preset].forEach(f => tambahBarisFitur(f.nama, f.gratis));
+      };
+    });
+    $("tambahFitur").onclick = () => tambahBarisFitur();
+
+    function tambahOpsi(v = {}, mediafire = "") {
+      const box = document.createElement("div");
+      box.className = "opsi-box";
+      box.innerHTML = `
+        <div class="opsi-head">
+          <b>Opsi replace</b>
+          <button type="button" class="btn-del">Hapus</button>
+        </div>
+        <label>Nama replace<input placeholder="Default / Basic / Elite"></label>
+        <label>Link foto khusus (opsional)<input placeholder="https://..."></label>
+        <label>Link gratis (Move2link, boleh kosong)<input placeholder="https://..."></label>
+        <label>Link premium Move2link (non-member)<input placeholder="https://..."></label>
+        <label>Link premium MediaFire (member)<input placeholder="https://..."></label>`;
+      const i = box.querySelectorAll("input");
+      i[0].value = v.nama || "";
+      i[1].value = v.foto || "";
+      i[2].value = v.gratis || "";
+      i[3].value = v.premium || "";
+      i[4].value = mediafire;
+      box.querySelector(".btn-del").onclick = () => box.remove();
+      $("opsi").append(box);
+    }
+
+    function reset() {
+      editId = null;
+      ["judul", "thumb", "kategori", "review", "pasang"].forEach(i => ($(i).value = ""));
+      $("thumbPrev").hidden = true;
+      $("fiturList").textContent = "";
+      $("opsi").textContent = "";
+      tambahOpsi({ nama: "Default" });
+      tambahOpsi({ nama: "Basic" });
+      $("formjudul").textContent = "Postingan baru";
+      $("simpan").textContent = "Publish";
+      $("batal").hidden = true;
+    }
+    reset();
+    $("tambah").onclick = () => tambahOpsi();
+    $("batal").onclick = () => { reset(); info("Edit dibatalkan"); };
+
+    async function muat() {
+      const s = await getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")));
+      semua = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      $("jmlPost").textContent = semua.length;
+      daftar();
+      $("spost").textContent = "";
+      semua.forEach(p => $("spost").add(new Option(p.judul, p.id)));
+      isiOpsi();
+    }
+
+    function isiOpsi() {
+      $("sopsi").textContent = "";
+      (semua.find(p => p.id === $("spost").value)?.opsi || []).forEach(o => $("sopsi").add(new Option(o.nama)));
+    }
+    $("spost").onchange = isiOpsi;
+
+    function daftar() {
+      const k = $("cari").value.toLowerCase();
+      $("daftar").textContent = "";
+      semua
+        .filter(p => p.judul.toLowerCase().includes(k))
+        .forEach(p => {
+          const r = document.createElement("div");
+          r.className = "post-row";
+          const img = document.createElement("img");
+          img.alt = "";
+          if (aman(p.thumb)) img.src = p.thumb;
+          const mid = document.createElement("div");
+          mid.className = "post-row-info";
+          const b = document.createElement("b");
+          b.textContent = p.judul;
+          const sm = document.createElement("small");
+          const kat = (p.kategori || []).filter(Boolean).join(", ") || "Tanpa kategori";
+          sm.textContent = `${kat} • ${(p.opsi || []).length} replace`;
+          mid.append(b, sm);
+
+          const acts = document.createElement("div");
+          acts.className = "post-row-actions";
+          const e = document.createElement("button");
+          e.type = "button";
+          e.textContent = "Edit";
+          e.onclick = () => edit(p);
+          const h = document.createElement("button");
+          h.type = "button";
+          h.className = "btn-del";
+          h.textContent = "Hapus";
+          h.onclick = () => hapus(p);
+          acts.append(e, h);
+
+          r.append(img, mid, acts);
+          $("daftar").append(r);
+        });
+    }
+    $("cari").oninput = daftar;
+
+    async function edit(p) {
+      let links = {};
+      try { links = (await getDoc(doc(db, "premium", p.id))).data()?.links || {}; } catch {}
+      reset();
+      editId = p.id;
+      $("judul").value = p.judul;
+      $("thumb").value = p.thumb || "";
+      $("thumb").oninput();
+      $("review").value = p.review || "";
+      $("pasang").value = p.pasang || "";
+      $("kategori").value = (p.kategori || []).filter(Boolean).join(", ");
+      $("fiturList").textContent = "";
+      (p.fitur || []).forEach(f => tambahBarisFitur(f.nama, f.gratis));
+      $("opsi").textContent = "";
+      (p.opsi || []).forEach(o => tambahOpsi(o, links[o.nama] || ""));
+      if (!p.opsi?.length) tambahOpsi({ nama: "Default" });
+      $("formjudul").textContent = "Edit: " + p.judul;
+      $("simpan").textContent = "Simpan perubahan";
+      $("batal").hidden = false;
+      bukaTab("sec-form");
+      scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function hapus(p) {
+      if (!confirm('Hapus "' + p.judul + '"? Tidak bisa dibatalkan.')) return;
+      const b = writeBatch(db);
+      b.delete(doc(db, "posts", p.id));
+      b.delete(doc(db, "premium", p.id));
+      try { await b.commit(); info("Terhapus: " + p.judul); await muat(); }
+      catch (e) { info("Gagal: " + e.code); }
+    }
+
+    $("simpan").onclick = async () => {
+      const opsi = [], links = {};
+      for (const box of $("opsi").children) {
+        const [nama, foto, gratis, premium, mediafire] = [...box.querySelectorAll("input")].map(i => i.value.trim());
+        if (!nama || (!gratis && !premium && !mediafire)) continue;
+        opsi.push({ nama, foto, gratis, premium });
+        if (mediafire) links[nama] = mediafire;
+      }
+      const judul = $("judul").value.trim();
+      if (!judul || !opsi.length) return info("Isi judul dan minimal satu link opsi replace.");
+
+      const fitur = [...$("fiturList").children]
+        .map(row => ({
+          nama: row.querySelector('input[type="text"]').value.trim(),
+          gratis: row.querySelector('input[type="checkbox"]').checked
+        }))
+        .filter(f => f.nama);
+
+      const kategori = $("kategori").value.split(",").map(s => s.trim()).filter(Boolean);
+      const isi = {
+        judul,
+        thumb: $("thumb").value.trim(),
+        review: $("review").value.trim(),
+        pasang: $("pasang").value.trim(),
+        kategori,
+        fitur,
+        opsi
+      };
+      const id = editId || doc(collection(db, "posts")).id;
+      const batch = writeBatch(db);
+      batch.set(doc(db, "posts", id), editId ? isi : { ...isi, dibuat: serverTimestamp() }, { merge: true });
+      batch.set(doc(db, "premium", id), { links });
+
+      $("simpan").disabled = true;
+      info("Menyimpan...");
+      try {
+        await batch.commit();
+        info((editId ? "Tersimpan: " : "Terbit: ") + judul);
+        reset();
+        await muat();
+      } catch (e) {
+        info("Gagal: " + e.code);
+      }
+      $("simpan").disabled = false;
+    };
+
+    async function kirim(tombol, path, data, pesan) {
+      tombol.disabled = true;
+      info("Menyimpan...");
+      try { info(pesan(await api(auth.currentUser, path, data))); }
+      catch (e) { info("Gagal: " + e.message); }
+      tombol.disabled = false;
+    }
+
+    $("aktif").onclick = () =>
+      kirim($("aktif"), "/admin/aktif", { email: $("email").value.trim(), paket: $("paket").value },
+        h => `${h.email} aktif sampai ${new Date(h.aktifSampai).toLocaleDateString("id-ID")}, kuota ${h.kuota}`);
+
+    $("catat").onclick = () =>
+      kirim($("catat"), "/admin/satuan", { email: $("pembeli").value.trim(), id: $("spost").value, opsi: $("sopsi").value },
+        h => "Tercatat untuk " + h.email);
+
+    $("impor").onclick = async () => {
+      const f = $("berkas").files[0];
+      if (!f) return info("Pilih file data-blogger.json dulu");
+      let data;
+      try { data = JSON.parse(await f.text()); } catch { return info("File bukan JSON yang benar"); }
+      $("impor").disabled = true;
+      try {
+        for (let i = 0; i < data.length; i += 100) {
+          const batch = writeBatch(db);
+          data.slice(i, i + 100).forEach((p, j) => {
+            const id = "blogger-" + String(i + j + 1).padStart(3, "0");
+            const { links, dibuat, kategori, ...isi } = p;
+            batch.set(doc(db, "posts", id), {
+              ...isi,
+              kategori: (kategori || []).filter(Boolean),
+              dibuat: Timestamp.fromDate(new Date(dibuat))
+            });
+            batch.set(doc(db, "premium", id), { links: links || {} });
+          });
+          await batch.commit();
+          info(`Terimpor ${Math.min(i + 100, data.length)} dari ${data.length}`);
+        }
+        info(`Selesai: ${data.length} postingan terimpor`);
+        await muat();
+      } catch (e) {
+        info("Gagal: " + e.code);
+      }
+      $("impor").disabled = false;
+    };
+  </script>
+</body>
+</html>

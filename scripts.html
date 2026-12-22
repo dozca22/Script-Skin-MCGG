@@ -1,98 +1,233 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="favicon.svg"><meta name="theme-color" content="#0f0d12"><meta name="description" content="Download script skin MCGG, gratis dan premium."><meta property="og:title" content="Dozca22 - Script Skin MCGG"><meta property="og:description" content="Download script skin MCGG, gratis dan premium."><meta property="og:image" content="https://dozca22.github.io/og.png"><meta name="twitter:card" content="summary_large_image">
-<title>Dozca22 - Script Skin MCGG</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<style>
-.head{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:800;font-size:22px}
-.head a{text-decoration:none}
-.head button{border-radius:12px;font-weight:700}
-.judulbesar{font-size:clamp(30px,10.5vw,46px);line-height:1;margin:18px 0 8px;letter-spacing:-.02em;font-weight:800}
-.banner{background:var(--panel);border:1px solid var(--hot);border-radius:18px;overflow:hidden;padding:0 18px 18px;margin:18px 0 22px}
-.banner>b{display:block;margin:0 -18px;padding:14px 18px;background:var(--hot);color:#1a0e00;font-size:22px}
-.banner p{margin:14px 0 8px}
-.banner ul{list-style:none;padding:0;margin:0 0 14px}
-.banner li{padding:4px 0;font-size:15px}
-.banner li::before{content:"✓";color:var(--hot);font-weight:800;margin-right:10px}
-.harga{border-top:1px dashed var(--line);padding:12px 0;color:var(--mute)}
-.harga strong{color:var(--ink);font-size:26px}
-.banner a{display:block;background:var(--hot);color:#1a0e00;text-align:center;font-weight:800;padding:14px;border-radius:12px;text-decoration:none}
-.cards{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
-.card{display:block;background:var(--panel);border-radius:14px;overflow:hidden;text-decoration:none}
-.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#2a2230}
-.card div{padding:12px 14px 14px}
-.card b{display:block;font-size:18px;line-height:1.25}
-.card small{display:block;margin-top:6px;color:var(--mute);font-size:14px}
-.card small.vip{color:var(--hot)}
-</style><script src="kerangka.js" defer></script><script src="efek.js" defer></script>
-</head><body><main>
-<div class="head"><a href="index.html">Dozca22</a><div id="akun"></div></div>
-<h1 class="judulbesar">Script skin MCGG</h1>
-<section class="banner" id="banner">
-  <b>Join Membership</b>
-  <p>Ambil script premium langsung dari website.</p>
-  <ul><li>Download langsung tanpa nunggu atmin</li><li>Download ulang tanpa potong kuota</li><li>5 sampai 15 script per paket</li></ul>
-  <div class="harga">Mulai <strong>Rp15.000</strong> / 7 hari</div>
-  <a href="membership.html">Lihat paket</a>
-</section>
-<input id="cari" placeholder="Cari nama script atau skin...">
-<div class="chips" id="chips"></div>
-<p id="info"></p>
-<div class="cards" id="grid"><i class="sk sk-foto"></i><i class="sk sk-foto"></i><i class="sk sk-foto"></i><i class="sk sk-foto"></i></div>
-</main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"});
-const auth = getAuth(app), db = getFirestore(app);
-const $ = id => document.getElementById(id);
-const aman = u => /^https:\/\//.test(u || "") ? u : "";
-let semua = [], kat = "Semua", siap = false;
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.svg">
+  <meta name="theme-color" content="#0c0a0f">
+  <meta name="description" content="Download script skin MCGG, gratis dan premium.">
+  <meta property="og:title" content="Semua Script - Dozca22">
+  <meta property="og:description" content="Download script skin MCGG, gratis dan premium.">
+  <meta property="og:image" content="https://dozca22.github.io/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Semua Script - Dozca22</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="kerangka.js" defer></script>
+  <script src="efek.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <a href="index.html">DOZCA<span class="brand-dot">22</span></a>
+      <div id="akun"></div>
+    </div>
 
-onAuthStateChanged(auth, async u => {
-  let member = false;
-  if (u) try {
-    const m = await getDoc(doc(db, "members", u.email.toLowerCase()));
-    member = m.exists() && m.data().aktifSampai.toDate() > new Date();
-  } catch (e) {}
-  $("banner").hidden = member;
-});
+    <div class="page-head">
+      <h1>Semua Script MCGG</h1>
+      <p>Pilih script favoritmu untuk melihat opsi replace &amp; perbandingan gratis vs premium.</p>
+    </div>
 
-function gambar() {
-  if (!siap) return;
-  const k = $("cari").value.toLowerCase();
-  const hasil = semua.filter(p => {
-    return p.judul.toLowerCase().includes(k)
-      && (kat === "Semua" || (p.kategori || []).includes(kat));
-  });
-  $("grid").textContent = "";
-  $("info").textContent = hasil.length ? "" : "Tidak ada hasil.";
-  hasil.forEach(p => {
-    const a = document.createElement("a"); a.className = "card"; a.href = "post.html?id=" + p.id;
-    const img = document.createElement("img"); img.loading = "lazy"; img.alt = p.judul; if (aman(p.thumb)) img.src = p.thumb;
-    const d = document.createElement("div");
-    const b = document.createElement("b"); b.textContent = p.judul;
-    const ada = p.opsi.some(o => o.gratis);
-    const s = document.createElement("small"); s.textContent = ada ? "Gratis & Premium" : "Premium"; if (!ada) s.className = "vip";
-    d.append(b, s); a.append(img, d); $("grid").append(a);
-  });
-}
-function buatChip() {
-  const hit = {}; semua.forEach(p => (p.kategori || []).forEach(k => hit[k] = (hit[k] || 0) + 1));
-  ["Semua", ...Object.keys(hit).sort((a, b) => hit[b] - hit[a])].forEach(n => {
-    const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-pressed", n === kat);
-    b.onclick = () => { kat = n; document.querySelectorAll("#chips button").forEach(x => x.setAttribute("aria-pressed", x === b)); gambar(); };
-    $("chips").append(b);
-  });
-}
-const param = new URLSearchParams(location.search);
-$("cari").value = param.get("q") || "";
-kat = param.get("k") || "Semua";
-$("cari").oninput = gambar;
-getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")))
-  .then(s => { semua = s.docs.map(d => ({ id: d.id, ...d.data() })); siap = true; buatChip(); gambar(); })
-  .catch(e => { $("grid").textContent = ""; $("info").textContent = "Gagal memuat: " + e.code; });
-</script><script type="module" src="akun.js"></script>
-</body></html>
+    <section class="banner-slim" id="banner">
+      <div>
+        <b>👑 Join Membership mulai Rp15.000</b>
+        <span>Download instan tanpa tunggu admin • ulang tanpa potong kuota</span>
+      </div>
+      <a class="btn-hot" href="membership.html">Lihat paket</a>
+    </section>
+
+    <div class="toolbar">
+      <div class="search-row">
+        <div class="search-wrap">
+          <input id="cari" placeholder="Cari nama script atau skin...">
+          <button type="button" id="clearCari" class="clear-btn" aria-label="Hapus pencarian" hidden>✕</button>
+        </div>
+        <select id="urut" class="sort-select" aria-label="Urutkan">
+          <option value="terbaru">Terbaru</option>
+          <option value="az">A–Z</option>
+          <option value="gratis">Ada Gratis</option>
+        </select>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <p class="result-info" id="info"></p>
+    <div class="cards" id="grid">
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
+      authDomain: "dozca22-155f2.firebaseapp.com",
+      projectId: "dozca22-155f2",
+      appId: "1:826878749908:web:6603948b92f93ac54d1f41"
+    });
+    const auth = getAuth(app), db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    const aman = u => /^https:\/\//.test(u || "") ? u : "";
+
+    let semua = [], kat = "Semua", siap = false;
+
+    onAuthStateChanged(auth, async u => {
+      let member = false;
+      if (u) {
+        try {
+          const m = await getDoc(doc(db, "members", u.email.toLowerCase()));
+          member = m.exists() && m.data().aktifSampai.toDate() > new Date();
+        } catch {}
+      }
+      $("banner").hidden = member;
+    });
+
+    function sinkronUrl() {
+      const p = new URLSearchParams();
+      const q = $("cari").value.trim();
+      if (q) p.set("q", q);
+      if (kat !== "Semua") p.set("k", kat);
+      if ($("urut").value !== "terbaru") p.set("sort", $("urut").value);
+      const qs = p.toString();
+      history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
+    }
+
+    function gambar() {
+      if (!siap) return;
+      const k = $("cari").value.trim().toLowerCase();
+      $("clearCari").hidden = !k;
+      sinkronUrl();
+
+      let hasil = semua.filter(p => {
+        const kategori = (p.kategori || []).filter(Boolean);
+        return p.judul.toLowerCase().includes(k) && (kat === "Semua" || kategori.includes(kat));
+      });
+
+      const urut = $("urut").value;
+      if (urut === "az") {
+        hasil = [...hasil].sort((a, b) => a.judul.localeCompare(b.judul, "id"));
+      } else if (urut === "gratis") {
+        hasil = hasil.filter(p => (p.opsi || []).some(o => aman(o.gratis)));
+      }
+
+      $("grid").textContent = "";
+      $("info").textContent = hasil.length
+        ? `Menampilkan ${hasil.length} postingan${kat !== "Semua" ? " di " + kat : ""}`
+        : "";
+
+      if (!hasil.length) {
+        $("grid").innerHTML = '<div class="empty-box">Tidak ada script yang cocok. Coba kata kunci atau kategori lain.</div>';
+        return;
+      }
+
+      hasil.forEach(p => {
+        const a = document.createElement("a");
+        a.className = "card";
+        a.href = "post.html?id=" + encodeURIComponent(p.id);
+
+        const media = document.createElement("div");
+        media.className = "card-media";
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        img.alt = p.judul;
+        if (aman(p.thumb)) img.src = p.thumb;
+
+        const badges = document.createElement("div");
+        badges.className = "card-badges";
+        const left = document.createElement("div");
+        left.className = "card-badges-left";
+        const opsi = Array.isArray(p.opsi) ? p.opsi : [];
+        const adaGratis = opsi.some(o => aman(o.gratis));
+
+        if (adaGratis) {
+          const t = document.createElement("span");
+          t.className = "tag free";
+          t.textContent = "Gratis";
+          left.append(t);
+        }
+        if (opsi.length) {
+          const t2 = document.createElement("span");
+          t2.className = "tag vip";
+          t2.textContent = "Premium";
+          left.append(t2);
+        }
+        badges.append(left);
+        if (aman(p.review)) {
+          const r = document.createElement("span");
+          r.className = "tag kat";
+          r.textContent = "▶ Video";
+          badges.append(r);
+        }
+        media.append(img, badges);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+        const b = document.createElement("b");
+        b.textContent = p.judul;
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        const s1 = document.createElement("span");
+        s1.textContent = (p.kategori || []).filter(Boolean)[0] || "Umum";
+        const s2 = document.createElement("span");
+        s2.textContent = opsi.length ? `${opsi.length} replace` : "Segera";
+        meta.append(s1, s2);
+
+        body.append(b, meta);
+        a.append(media, body);
+        $("grid").append(a);
+      });
+    }
+
+    function buatChip() {
+      const hit = {};
+      semua.forEach(p => (p.kategori || []).filter(Boolean).forEach(k => hit[k] = (hit[k] || 0) + 1));
+      const daftarKat = ["Semua", ...Object.keys(hit).sort((a, b) => hit[b] - hit[a])];
+      if (!daftarKat.includes(kat)) kat = "Semua";
+
+      $("chips").textContent = "";
+      daftarKat.forEach(n => {
+        const b = document.createElement("button");
+        b.textContent = n === "Semua" ? "Semua" : `${n} (${hit[n]})`;
+        b.setAttribute("aria-pressed", n === kat);
+        b.onclick = () => {
+          kat = n;
+          document.querySelectorAll("#chips button").forEach(x => x.setAttribute("aria-pressed", x === b));
+          gambar();
+        };
+        $("chips").append(b);
+      });
+    }
+
+    const param = new URLSearchParams(location.search);
+    $("cari").value = param.get("q") || "";
+    kat = param.get("k") || "Semua";
+    if (["terbaru", "az", "gratis"].includes(param.get("sort"))) $("urut").value = param.get("sort");
+
+    $("cari").oninput = gambar;
+    $("urut").onchange = gambar;
+    $("clearCari").onclick = () => { $("cari").value = ""; $("cari").focus(); gambar(); };
+
+    getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")))
+      .then(s => {
+        semua = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        siap = true;
+        buatChip();
+        gambar();
+      })
+      .catch(e => {
+        $("grid").innerHTML = "";
+        $("info").textContent = "Gagal memuat: " + e.code;
+      });
+  </script>
+  <script type="module" src="akun.js"></script>
+</body>
+</html>
