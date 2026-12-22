@@ -22,6 +22,7 @@
   <div id="rep"></div>
   <p id="pilih" style="margin-top:8px">Pilih dulu salah satu untuk download.</p>
   <div class="aksi"><button id="g" class="btn-free" disabled>Download gratis</button><button id="p" class="btn-hot" disabled>Premium 5k</button></div>
+  <a id="wa" class="yt" hidden>Beli via WA Rp5.000 (tanpa biaya admin)</a>
   <table id="tabel"></table>
   <div id="yt"></div>
 </div></main>
@@ -49,8 +50,10 @@ onAuthStateChanged(auth, async u => {
 // Member: satu tombol ke MediaFire. Bukan member: dua tombol ke Move2link.
 function atur() {
   $("g").hidden = member;
-  $("p").textContent = member ? "Download (MediaFire)" : "Premium 5k";
+  $("p").textContent = member ? "Download (MediaFire)" : "Premium 5k (paywall)";
   $("p").style.gridColumn = member ? "1 / -1" : "";
+  $("wa").hidden = member || !pilihan;
+  if (pilihan) $("wa").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Halo atmin, mau beli premium " + post.judul + ", replace " + pilihan.nama);
 }
 const teksAsli = t => new DOMParser().parseFromString(t || "", "text/html").documentElement.textContent;
 $("login").onclick = () => auth.currentUser ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("info").textContent = e.code);
@@ -62,7 +65,7 @@ $("p").onclick = async () => {
   sibuk($("p"), true);
   if (!member) {
     const u = aman(pilihan.premium);
-    return location.href = u || "https://wa.me/" + WA + "?text=" + encodeURIComponent("Halo atmin, mau beli premium " + post.judul + ", replace " + pilihan.nama);
+    return location.href = u || $("wa").href;
   }
   try {
     const d = await getDoc(doc(db, "premium", id));
@@ -78,6 +81,7 @@ function pilih(o, b) {
   $("pilih").textContent = "File dipilih: replace " + o.nama;
   $("g").disabled = !aman(o.gratis);
   $("p").disabled = false;
+  atur();
 }
 getDoc(doc(db, "posts", id || "x")).then(d => {
   if (!d.exists()) return $("kerangka").hidden = true, $("info").textContent = "Postingan tidak ditemukan.";
