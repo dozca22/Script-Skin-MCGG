@@ -8,13 +8,15 @@
 .head a{text-decoration:none}
 .head button{border-radius:12px;font-weight:700}
 .judulbesar{font-size:clamp(30px,10.5vw,46px);line-height:1;margin:18px 0 8px;letter-spacing:-.02em;font-weight:800}
-.banner{background:var(--hot);color:#1a0e00;border-radius:18px;padding:18px;margin:18px 0 22px}
-.banner b{font-size:22px}
-.banner p{color:#3d2200;margin:4px 0 14px}
-.banner a{display:block;background:#1a0e00;color:var(--ink);text-align:center;font-weight:800;padding:14px;border-radius:12px;text-decoration:none}
-.tabs{display:flex;gap:8px;margin:14px 0 4px}
-.tabs button{border-radius:12px;padding:10px 18px;font-size:16px}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.banner{background:var(--panel);border:1px solid var(--hot);border-radius:18px;overflow:hidden;padding:0 18px 18px;margin:18px 0 22px}
+.banner>b{display:block;margin:0 -18px;padding:14px 18px;background:var(--hot);color:#1a0e00;font-size:22px}
+.banner p{margin:14px 0 8px}
+.banner ul{list-style:none;padding:0;margin:0 0 14px}
+.banner li{padding:4px 0;font-size:15px}
+.banner li::before{content:"✓";color:var(--hot);font-weight:800;margin-right:10px}
+.harga{border-top:1px dashed var(--line);padding:12px 0;color:var(--mute)}
+.harga strong{color:var(--ink);font-size:26px}
+.banner a{display:block;background:var(--hot);color:#1a0e00;text-align:center;font-weight:800;padding:14px;border-radius:12px;text-decoration:none}
 .cards{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
 .card{display:block;background:var(--panel);border-radius:14px;overflow:hidden;text-decoration:none}
 .card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#2a2230}
@@ -26,18 +28,14 @@
 </head><body><main>
 <div class="head"><a href="index.html">Dozca22</a><div id="akun"></div></div>
 <h1 class="judulbesar">Script skin MCGG</h1>
-<p>File baru tiap 2 hari.</p>
 <section class="banner" id="banner">
-  <b>Membership</b>
-  <p>Semua file premium, tanpa iklan.</p>
+  <b>Join Membership</b>
+  <p>Ambil script premium langsung dari website.</p>
+  <ul><li>Download langsung tanpa nunggu atmin</li><li>Download ulang tanpa potong kuota</li><li>5 sampai 15 script per paket</li></ul>
+  <div class="harga">Mulai <strong>Rp15.000</strong> / 7 hari</div>
   <a href="membership.html">Lihat paket</a>
 </section>
 <input id="cari" placeholder="Cari nama script atau skin...">
-<div class="tabs" id="tabs">
-  <button data-f="semua" aria-pressed="true">Semua</button>
-  <button data-f="gratis" aria-pressed="false">Gratis</button>
-  <button data-f="premium" aria-pressed="false">Premium</button>
-</div>
 <div class="chips" id="chips"></div>
 <p id="info"></p>
 <div class="cards" id="grid"><i class="sk sk-foto"></i><i class="sk sk-teks"></i><i class="sk sk-foto"></i><i class="sk sk-teks"></i></div>
@@ -50,7 +48,7 @@ const app = initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",auth
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const aman = u => /^https:\/\//.test(u || "") ? u : "";
-let semua = [], tab = "semua", kat = "Semua", siap = false;
+let semua = [], kat = "Semua", siap = false;
 
 onAuthStateChanged(auth, async u => {
   let member = false;
@@ -65,9 +63,7 @@ function gambar() {
   if (!siap) return;
   const k = $("cari").value.toLowerCase();
   const hasil = semua.filter(p => {
-    const ada = p.opsi.some(o => o.gratis);
     return p.judul.toLowerCase().includes(k)
-      && (tab === "semua" || (tab === "gratis" ? ada : !ada))
       && (kat === "Semua" || (p.kategori || []).includes(kat));
   });
   $("grid").textContent = "";
@@ -82,11 +78,6 @@ function gambar() {
     d.append(b, s); a.append(img, d); $("grid").append(a);
   });
 }
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
-  tab = b.dataset.f;
-  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
-  gambar();
-});
 function buatChip() {
   const hit = {}; semua.forEach(p => (p.kategori || []).forEach(k => hit[k] = (hit[k] || 0) + 1));
   ["Semua", ...Object.keys(hit).sort((a, b) => hit[b] - hit[a])].forEach(n => {
