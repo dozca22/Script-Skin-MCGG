@@ -95,7 +95,7 @@
     </div>
   </main>
 
-  <!-- Popup Pilih Cara Beli Premium -->
+  <!-- Popup Beli Premium -->
   <div class="sheet-backdrop" id="paySheet" aria-hidden="true">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetHeading">
       <div class="sheet-handle"></div>
@@ -139,7 +139,6 @@
         </button>
       </div>
 
-      <!-- Tawaran Membership -->
       <a href="membership.html" class="sheet-upsell">
         <span class="sheet-upsell-ico">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11 5.5 4L12 5l3.5 6L21 7l-1.6 9H4.6L3 7z"/></svg>
@@ -162,21 +161,23 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { api } from "./api.js";
 
-    const app = initializeApp({
+    const firebaseConfig = {
       apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
       authDomain: "dozca22-155f2.firebaseapp.com",
       projectId: "dozca22-155f2",
       appId: "1:826878749908:web:6603948b92f93ac54d1f41"
-    });
+    };
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const auth = getAuth(app), db = getFirestore(app);
     const $ = id => document.getElementById(id);
     const aman = u => /^https:\/\//.test(u || "") ? u : "";
     const WA = "6285604017578";
+    const LINK_PASANG_GLOBAL = "https://youtu.be/CTdfR_I-BEI"; // LINK CARA PASANG DEFAULT UNTUK SEMUA POST
     const id = new URLSearchParams(location.search).get("id");
     const teksAsli = t => new DOMParser().parseFromString(t || "", "text/html").documentElement.textContent;
     const sibuk = (b, ya) => b.classList.toggle("muat", ya);
@@ -318,7 +319,6 @@
       atur();
     }
 
-    // Diringankan: cukup ambil 8 postingan terbaru lalu tampilkan 4 rekomendasi
     function muatTerkait(kategoriUtama) {
       getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(8)))
         .then(s => {
@@ -387,6 +387,14 @@
         const opsi = Array.isArray(post.opsi) ? post.opsi : [];
         document.title = post.judul + " - Dozca22";
         $("judul").textContent = post.judul;
+
+        // CEK APAKAH EFEK HERO: JIKA IYA, FOTO DALAM POSTINGAN JADI 16:9
+        const isEfekHero = kategori.some(k => k.toLowerCase().includes("efek")) || (post.judul || "").toLowerCase().includes("efek hero");
+        if (isEfekHero) {
+          $("foto").classList.add("rasio-16-9");
+        } else {
+          $("foto").classList.remove("rasio-16-9");
+        }
 
         [["index.html", "⌂ Home"], ["scripts.html", "Script"], kategori[0] && ["scripts.html?k=" + encodeURIComponent(kategori[0]), kategori[0]], [null, post.judul]]
           .filter(Boolean)
@@ -481,33 +489,40 @@
           $("tabelKosong").hidden = false;
         }
 
-        const videos = [["review", "Review script"], ["pasang", "Cara pasang"]].filter(([k]) => aman(post[k]));
-        if (videos.length) {
-          $("ytPanel").hidden = false;
-          if (videos.length > 1) $("yt").classList.add("two");
-          videos.forEach(([k, label]) => {
-            const url = post[k];
-            const vid = parseYtId(url);
-            if (!vid) {
-              const a = document.createElement("a");
-              a.className = "yt";
-              a.href = url;
-              a.target = "_blank";
-              a.rel = "noopener noreferrer";
-              a.textContent = "Tonton " + label.toLowerCase();
-              $("yt").append(a);
-              return;
-            }
-            const card = document.createElement("div");
-            card.className = "yt-card";
-            card.innerHTML = `<div class="yt-head"><span>${label}</span><a href="${url}" target="_blank" rel="noopener noreferrer">Buka di YouTube ↗</a></div><div class="yt-player"><img src="https://i.ytimg.com/vi/${vid}/hqdefault.jpg" alt="${label}" loading="lazy" decoding="async"><div class="yt-play"><span>▶</span></div></div>`;
-            const player = card.querySelector(".yt-player");
-            player.onclick = () => {
-              player.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-            };
-            $("yt").append(card);
-          });
+        // VIDEO REVIEW & TUTORIAL PASANG (CARA PASANG SELALU ADA DENGAN LINK GLOBAL)
+        const linkPasang = aman(post.pasang) || LINK_PASANG_GLOBAL;
+        const videos = [];
+        if (aman(post.review)) {
+          videos.push(["review", "Review Script", post.review]);
         }
+        videos.push(["pasang", "Cara Pasang Script", linkPasang]);
+
+        $("ytPanel").hidden = false;
+        if (videos.length > 1) $("yt").classList.add("two");
+        else $("yt").classList.remove("two");
+        $("yt").textContent = "";
+
+        videos.forEach(([k, label, url]) => {
+          const vid = parseYtId(url);
+          if (!vid) {
+            const a = document.createElement("a");
+            a.className = "yt";
+            a.href = url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = "Tonton " + label.toLowerCase();
+            $("yt").append(a);
+            return;
+          }
+          const card = document.createElement("div");
+          card.className = "yt-card";
+          card.innerHTML = `<div class="yt-head"><span>${label}</span><a href="${url}" target="_blank" rel="noopener noreferrer">Buka di YouTube ↗</a></div><div class="yt-player"><img src="https://i.ytimg.com/vi/${vid}/hqdefault.jpg" alt="${label}" loading="lazy" decoding="async"><div class="yt-play"><span>▶</span></div></div>`;
+          const player = card.querySelector(".yt-player");
+          player.onclick = () => {
+            player.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+          };
+          $("yt").append(card);
+        });
 
         muatTerkait(kategori[0]);
         $("kerangka").hidden = true;

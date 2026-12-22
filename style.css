@@ -448,7 +448,7 @@ main > .top > span:first-child {
   overflow: hidden;
   text-decoration: none;
 }
-/* Thumbnail Kartu: 4:3 */
+/* Thumbnail Kartu: Tetap 4:3 */
 .card-media {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -874,13 +874,19 @@ footer > a {
   border: 1px solid var(--line);
   background: var(--panel);
 }
-/* Gambar Cover Utama: 4:3 */
+
+/* GAMBAR COVER DEFAULT 4:3 */
 .full {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   display: block;
 }
+/* KHUSUS EFEK HERO DI DALAM POSTINGAN JADI 16:9 */
+.full.rasio-16-9 {
+  aspect-ratio: 16 / 9;
+}
+
 h1.judul {
   font-size: clamp(24px, 6.2vw, 34px);
   line-height: 1.15;
@@ -925,7 +931,6 @@ h1.judul {
   border-color: var(--hot);
   background: var(--hot-soft);
 }
-/* Thumbnail Opsi Replace: 4:3 */
 #rep img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 #rep .rep-label {
   display: flex;
@@ -1204,7 +1209,7 @@ th.col-prem { color: var(--gold); }
 .y { color: var(--free); font-weight: 800; font-size: 16px; }
 .n { color: var(--danger); font-weight: 800; font-size: 15px; }
 
-/* YouTube embed (16:9 dipertahankan) */
+/* YouTube embed (16:9) */
 .yt-grid { display: grid; gap: 12px; margin-top: 12px; }
 .yt-card {
   border-radius: 14px;
@@ -1536,7 +1541,7 @@ th.col-prem { color: var(--gold); }
 }
 .login-gate p { margin: 0; font-size: 13px; }
 
-/* MODAL POPUP KONFIRMASI LOGOUT */
+/* MODAL KONFIRMASI LOGOUT */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1599,6 +1604,37 @@ th.col-prem { color: var(--gold); }
   font-size: 14px;
   border: 1px solid var(--danger);
   cursor: pointer;
+}
+
+/* HALAMAN PRIVASI */
+.privasi-body {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.privasi-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+}
+.privasi-card h2 {
+  font-size: 17px;
+  color: var(--ink);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.privasi-card h2 span { color: var(--hot); }
+.privasi-card p, .privasi-card li {
+  font-size: 14px;
+  color: #b5bece;
+  line-height: 1.6;
+}
+.privasi-card ul {
+  padding-left: 20px;
+  margin: 8px 0;
 }
 
 @media (min-width: 640px) {

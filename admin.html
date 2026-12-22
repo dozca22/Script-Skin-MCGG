@@ -385,7 +385,8 @@
 
     function reset() {
       editId = null;
-      ["judul", "thumb", "kategori", "review", "pasang"].forEach(i => ($(i).value = ""));
+      ["judul", "thumb", "kategori", "review"].forEach(i => ($(i).value = ""));
+      $("pasang").value = "https://youtu.be/CTdfR_I-BEI"; // OTOMATIS TERISI LINK CARA PASANG GLOBAL
       $("thumbPrev").hidden = true;
       $("fiturList").textContent = "";
       $("opsi").textContent = "";
@@ -509,7 +510,7 @@
         judul,
         thumb: $("thumb").value.trim(),
         review: $("review").value.trim(),
-        pasang: $("pasang").value.trim(),
+        pasang: $("pasang").value.trim() || "https://youtu.be/CTdfR_I-BEI",
         kategori,
         fitur,
         opsi

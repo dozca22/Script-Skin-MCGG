@@ -34,9 +34,13 @@
 
       <div id="loginGate" class="login-gate">
         <p>Login Google dulu untuk mengirim request atau ikut vote.</p>
-        <button type="button" id="btnLogin" class="google" style="max-width:260px;">
+        <a href="login.html?ref=request.html" class="google" style="max-width:260px; text-decoration:none; display:inline-flex;">
           <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Masuk dengan Google
-        </button>
+        </a>
+      </div>
+
+      <div id="userStatus" style="font-size:12px; color:var(--mute); margin-bottom:4px;" hidden>
+        Mengirim sebagai: <b id="userEmailTxt" style="color:var(--ink);"></b>
       </div>
 
       <form id="reqForm" hidden>
@@ -81,16 +85,17 @@
   </main>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { API, api } from "./api.js";
 
-    const app = initializeApp({
+    const firebaseConfig = {
       apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
       authDomain: "dozca22-155f2.firebaseapp.com",
       projectId: "dozca22-155f2",
       appId: "1:826878749908:web:6603948b92f93ac54d1f41"
-    });
+    };
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const $ = id => document.getElementById(id);
     const amanLink = u => /^(https:\/\/|post\.html\?id=)/.test(u || "") ? u : "";
@@ -98,13 +103,10 @@
 
     let items = [], kat = "Commander", filterSt = "Semua", user = null;
 
-    // Auto-isi judul jika datang dari pencarian kosong scripts.html?q=...
     const q = new URLSearchParams(location.search).get("q");
     if (q) $("judul").value = q.slice(0, 80);
 
     $("catatan").oninput = () => ($("hitung").textContent = $("catatan").value.length);
-    $("btnLogin").onclick = () =>
-      signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert("Gagal login: " + e.code));
 
     $("katChips").onclick = e => {
       const b = e.target.closest("[data-kat]");
@@ -130,7 +132,8 @@
     async function muat() {
       try {
         const headers = {};
-        if (user) headers.Authorization = "Bearer " + await user.getIdToken();
+        const u = auth.currentUser || user;
+        if (u) headers.Authorization = "Bearer " + await u.getIdToken();
         const r = await fetch(API + "/requests", { headers });
         const d = await r.json();
         if (!r.ok) throw new Error(d.pesan || "Gagal memuat");
@@ -218,14 +221,14 @@
     }
 
     async function toggleVote(item, btn) {
-      if (!user) {
-        try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-        catch { return; }
+      const u = auth.currentUser || user;
+      if (!u) {
+        location.href = "login.html?ref=request.html";
         return;
       }
       btn.disabled = true;
       try {
-        const res = await api(auth.currentUser, "/request/vote", { id: item.id });
+        const res = await api(u, "/request/vote", { id: item.id });
         item.votes = res.votes;
         item.sudahVote = res.sudahVote;
         gambar();
@@ -237,20 +240,35 @@
 
     $("reqForm").onsubmit = async e => {
       e.preventDefault();
-      if (!user) return;
+      const u = auth.currentUser || user;
+      if (!u) {
+        setPesan("Silakan login Google terlebih dahulu.", true);
+        return;
+      }
       const judul = $("judul").value.trim();
       if (judul.length < 3) return setPesan("Nama hero & skin minimal 3 huruf.", true);
 
       $("kirim").disabled = true;
       setPesan("Mengirim...");
       try {
-        const baru = await api(auth.currentUser, "/request", {
+        const payload = {
           judul,
           kategori: kat,
           replace: $("replace").value.trim() || "Bebas",
           catatan: $("catatan").value.trim()
-        });
-        items.unshift(baru);
+        };
+        let baru;
+        try {
+          baru = await api(u, "/request", payload);
+        } catch (err1) {
+          // Fallback coba endpoint /requests bila /request menghasilkan not found
+          if (err1.message && (err1.message.includes("Tidak ada") || err1.message.includes("404"))) {
+            baru = await api(u, "/requests", payload);
+          } else {
+            throw err1;
+          }
+        }
+        if (baru) items.unshift(baru);
         $("judul").value = "";
         $("replace").value = "";
         $("catatan").value = "";
@@ -258,15 +276,20 @@
         setPesan("✓ Request berhasil dikirim!");
         gambar();
       } catch (err) {
-        setPesan(err.message, true);
+        setPesan(err.message || "Gagal mengirim request.", true);
       }
       $("kirim").disabled = false;
     };
 
     onAuthStateChanged(auth, u => {
       user = u;
-      $("loginGate").hidden = !!u;
-      $("reqForm").hidden = !u;
+      const logged = !!u;
+      $("loginGate").hidden = logged;
+      $("reqForm").hidden = !logged;
+      $("userStatus").hidden = !logged;
+      if (logged) {
+        $("userEmailTxt").textContent = u.displayName ? `${u.displayName} (${u.email})` : u.email;
+      }
       muat();
     });
   </script>
