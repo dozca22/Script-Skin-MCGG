@@ -127,7 +127,16 @@
         : "";
 
       if (!hasil.length) {
-        $("grid").innerHTML = '<div class="empty-box">Tidak ada script yang cocok. Coba kata kunci atau kategori lain.</div>';
+        const box = document.createElement("div");
+        box.className = "empty-box";
+        const p = document.createElement("p");
+        p.textContent = "Tidak ada script yang cocok. Mau request script ini?";
+        const a = document.createElement("a");
+        a.className = "btn-hot";
+        a.href = "request.html" + (k ? "?q=" + encodeURIComponent($("cari").value.trim()) : "");
+        a.textContent = "Request script ini →";
+        box.append(p, a);
+        $("grid").append(box);
         return;
       }
 

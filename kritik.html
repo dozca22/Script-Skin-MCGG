@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.svg">
+  <meta name="theme-color" content="#0c0a0f">
+  <meta name="description" content="Kirim kritik, saran, atau laporan link rusak untuk Dozca22.">
+  <meta property="og:title" content="Kritik & Saran - Dozca22">
+  <meta property="og:description" content="Bantu Dozca22 jadi lebih baik dengan kritik, saran, atau laporan link rusak.">
+  <meta property="og:image" content="https://dozca22.github.io/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Kritik &amp; Saran - Dozca22</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="kerangka.js" defer></script>
+  <script src="efek.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <a href="index.html">Dozca<span class="brand-dot">22</span></a>
+      <div id="akun"></div>
+    </div>
+
+    <div class="page-head">
+      <h1>Kritik &amp; Saran</h1>
+      <p>Ada link rusak, bug, atau ide biar web makin enak dipakai? Pesan akan langsung diteruskan ke WhatsApp atmin.</p>
+    </div>
+
+    <section class="form-card">
+      <form id="kritikForm">
+        <label>Jenis pesan</label>
+        <div class="type-chips" id="jenisChips">
+          <button type="button" data-j="Lapor link rusak / error" aria-pressed="true">Lapor link rusak</button>
+          <button type="button" data-j="Saran fitur web" aria-pressed="false">Saran fitur web</button>
+          <button type="button" data-j="Kritik & masukan" aria-pressed="false">Kritik &amp; masukan</button>
+          <button type="button" data-j="Lainnya" aria-pressed="false">Lainnya</button>
+        </div>
+
+        <div id="targetWrap">
+          <label>Nama postingan / link bermasalah<input id="target" maxlength="140" placeholder="Contoh: Aurora KOF Kula (replace Default)"></label>
+        </div>
+
+        <label>Isi pesan<textarea id="isiPesan" rows="5" maxlength="500" placeholder="Ceritain detailnya di sini..." required></textarea></label>
+        <div class="char-count"><span id="hitung">0</span>/500</div>
+
+        <button type="submit" class="btn-hot" style="width:100%;">Kirim via WhatsApp ↗</button>
+        <p id="pesan" class="form-msg"></p>
+      </form>
+    </section>
+
+    <section class="form-card" style="gap:8px;">
+      <h2>Mau request skin baru?</h2>
+      <p style="font-size:13px; margin:0;">Biar request kamu masuk daftar antrean dan bisa di-vote user lain, kirim lewat halaman Request Script.</p>
+      <a href="request.html" class="btn-ghost" style="width:100%;">Buka Halaman Request Script →</a>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const auth = getAuth(initializeApp({
+      apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
+      authDomain: "dozca22-155f2.firebaseapp.com",
+      projectId: "dozca22-155f2",
+      appId: "1:826878749908:web:6603948b92f93ac54d1f41"
+    }));
+
+    const WA = "6285604017578";
+    const $ = id => document.getElementById(id);
+    let jenis = "Lapor link rusak / error", userEmail = "";
+
+    const postParam = new URLSearchParams(location.search).get("post");
+    if (postParam) $("target").value = postParam.slice(0, 140);
+
+    onAuthStateChanged(auth, u => { userEmail = u?.email || ""; });
+
+    $("isiPesan").oninput = () => ($("hitung").textContent = $("isiPesan").value.length);
+
+    $("jenisChips").onclick = e => {
+      const b = e.target.closest("[data-j]");
+      if (!b) return;
+      jenis = b.dataset.j;
+      $("jenisChips").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      $("targetWrap").hidden = jenis !== "Lapor link rusak / error";
+    };
+
+    $("kritikForm").onsubmit = e => {
+      e.preventDefault();
+      const isi = $("isiPesan").value.trim();
+      const target = $("target").value.trim();
+      if (isi.length < 5) {
+        $("pesan").textContent = "Isi pesan minimal 5 karakter.";
+        $("pesan").className = "form-msg err";
+        return;
+      }
+
+      const baris = [
+        `*[${jenis}]*`,
+        target && !$("targetWrap").hidden ? `Postingan: ${target}` : "",
+        "",
+        isi,
+        userEmail ? `\nEmail akun: ${userEmail}` : ""
+      ].filter(x => x !== null && x !== undefined).join("\n").trim();
+
+      $("pesan").textContent = "Membuka WhatsApp...";
+      $("pesan").className = "form-msg";
+      location.href = `https://wa.me/${WA}?text=${encodeURIComponent(baris)}`;
+    };
+  </script>
+  <script type="module" src="akun.js"></script>
+</body>
+</html>

@@ -147,6 +147,7 @@
         <button type="button" data-sec="sec-member" aria-selected="false">Aktifkan Member</button>
         <button type="button" data-sec="sec-satuan" aria-selected="false">Beli Satuan (WA)</button>
         <button type="button" data-sec="sec-import" aria-selected="false">Import Blogger</button>
+<button type="button" data-sec="sec-request" aria-selected="false">Request</button>
       </div>
 
       <section id="sec-form" class="admin-sec">
@@ -220,6 +221,15 @@
           <p style="font-size:13px; margin:0;">Pilih file <code>data-blogger.json</code>. Kategori kosong/null akan otomatis dibersihkan.</p>
           <input id="berkas" type="file" accept=".json">
           <button type="button" id="impor" class="btn-hot">Import Postingan</button>
+        </div>
+      </section>
+<section id="sec-request" class="admin-sec" hidden>
+        <div class="card-form">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3>Daftar Request Script</h3>
+            <button type="button" id="muatReq" style="width:auto; padding:7px 12px; font-size:12px;">Refresh</button>
+          </div>
+          <div id="daftarReq"><p style="font-size:13px; margin:0;">Klik Refresh atau buka tab ini untuk memuat.</p></div>
         </div>
       </section>
     </div>
@@ -541,6 +551,79 @@
       }
       $("impor").disabled = false;
     };
+async function muatRequests() {
+      const box = $("daftarReq");
+      box.textContent = "Memuat...";
+      try {
+        const d = await api(auth.currentUser, "/admin/requests");
+        const list = d.items || [];
+        box.textContent = "";
+        if (!list.length) {
+          box.innerHTML = '<p style="font-size:13px; margin:0;">Belum ada request masuk.</p>';
+          return;
+        }
+        list.forEach(r => {
+          const card = document.createElement("div");
+          card.className = "opsi-box";
+          card.style.margin = "8px 0";
+
+          const head = document.createElement("div");
+          head.className = "opsi-head";
+          const title = document.createElement("b");
+          title.textContent = `▲ ${r.votes || 0} • ${r.judul}`;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn-del";
+          del.textContent = "Hapus";
+          del.onclick = async () => {
+            if (!confirm(`Hapus request "${r.judul}"?`)) return;
+            try {
+              await api(auth.currentUser, "/admin/request", { id: r.id, hapus: true });
+              info("Request dihapus: " + r.judul);
+              muatRequests();
+            } catch (e) { info("Gagal: " + e.message); }
+          };
+          head.append(title, del);
+
+          const meta = document.createElement("small");
+          meta.style.cssText = "display:block; color:var(--mute); font-size:12px; margin-bottom:6px;";
+          meta.textContent = `${r.kategori} • Replace: ${r.replace} • Oleh: ${r.peminta}${r.catatan ? ' • "' + r.catatan + '"' : ""}`;
+
+          const row = document.createElement("div");
+          row.style.cssText = "display:grid; gap:6px;";
+          const sel = document.createElement("select");
+          ["Menunggu", "Diproses", "Selesai"].forEach(st => {
+            const opt = new Option(st, st);
+            if (r.status === st) opt.selected = true;
+            sel.add(opt);
+          });
+          const lnk = document.createElement("input");
+          lnk.placeholder = "Link postingan (opsional, misal: post.html?id=...)";
+          lnk.value = r.linkPost || "";
+          const save = document.createElement("button");
+          save.type = "button";
+          save.className = "btn-hot";
+          save.textContent = "Simpan Status";
+          save.onclick = async () => {
+            save.disabled = true;
+            try {
+              await api(auth.currentUser, "/admin/request", { id: r.id, status: sel.value, linkPost: lnk.value.trim() });
+              info(`Status "${r.judul}" disimpan: ${sel.value}`);
+            } catch (e) { info("Gagal: " + e.message); }
+            save.disabled = false;
+          };
+          row.append(sel, lnk, save);
+
+          card.append(head, meta, row);
+          box.append(card);
+        });
+      } catch (e) {
+        box.textContent = "Gagal memuat: " + e.message;
+      }
+    }
+
+    $("muatReq").onclick = muatRequests;
+    document.querySelector('[data-sec="sec-request"]').addEventListener("click", muatRequests);
   </script>
 </body>
 </html>

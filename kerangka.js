@@ -6,6 +6,10 @@
     ["membership.html", "Member", "M4 16L3 7l5 4 4-6 4 6 5-4-1 9zM5 20h14"],
     ["dashboard.html", "Akun", "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-4 4-6 8-6s7 2 8 6"]
   ];
+  const ekstra = [
+    ["request.html", "Request Script", "M12 5v14M5 12h14"],
+    ["kritik.html", "Kritik & Saran", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"]
+  ];
   const hal = location.pathname.split("/").pop() || "index.html";
   const aktif = h => h === hal || (hal === "post.html" && h === "scripts.html");
   const link = ([h, n, d], ikon) =>
@@ -14,13 +18,13 @@
         ? `<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></i>`
         : ""
     }${n}</a>`;
-  const nav = (kelas, ikon) => `<nav class="${kelas}">${menu.map(m => link(m, ikon)).join("")}</nav>`;
+  const nav = (kelas, ikon, items = menu) => `<nav class="${kelas}">${items.map(m => link(m, ikon)).join("")}</nav>`;
 
   const akun = document.getElementById("akun");
   akun.insertAdjacentHTML("beforebegin", nav("atas", false));
   document.querySelector("main").insertAdjacentHTML(
     "beforeend",
-    `<footer><b>Dozca<span class="brand-dot">22</span></b><p>Koleksi script skin MCGG, versi gratis &amp; premium.</p>${nav("kaki", false)}<a href="https://wa.me/6285604017578?text=Halo%20atmin">Hubungi atmin (WhatsApp)</a><p><small>© ${new Date().getFullYear()} Dozca22</small></p></footer>`
+    `<footer><b>Dozca<span class="brand-dot">22</span></b><p>Koleksi script skin MCGG, versi gratis &amp; premium.</p>${nav("kaki", false, [...menu, ...ekstra])}<a href="https://wa.me/6285604017578?text=Halo%20atmin">Hubungi atmin (WhatsApp)</a><p><small>© ${new Date().getFullYear()} Dozca22</small></p></footer>`
   );
 
   // Menu samping (HP)
@@ -31,7 +35,7 @@
     <div class="kepala"><b>Dozca<span class="brand-dot">22</span></b><button class="tutup" aria-label="Tutup menu">✕</button></div>
     <form action="scripts.html"><input name="q" aria-label="Cari script" placeholder="Cari nama hero..."></form>
     <button class="google"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Masuk dengan Google</button>
-    ${nav("daftarmenu", true)}
+    ${nav("daftarmenu", true, [...menu, ...ekstra])}
     <a class="wa" href="https://wa.me/6285604017578?text=Halo%20atmin">Chat atmin di WhatsApp</a>
   </aside>`;
   document.body.append(laci);
@@ -55,7 +59,7 @@
   addEventListener("keydown", e => e.key === "Escape" && atur(false));
   addEventListener("pageshow", () => atur(false));
 
-  if (["index.html", "scripts.html", "post.html", "membership.html", "dashboard.html"].includes(hal)) {
+  if (["index.html", "scripts.html", "post.html", "membership.html", "dashboard.html", "request.html", "kritik.html"].includes(hal)) {
     document.body.insertAdjacentHTML("beforeend", nav("bawah", true));
   }
 })();
