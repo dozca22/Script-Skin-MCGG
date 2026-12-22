@@ -35,9 +35,9 @@
     <div id="belumLogin" class="dash-login" hidden>
       <h2>Masuk ke Akun Dozca22</h2>
       <p>Login dengan akun Google untuk melihat status membership, sisa kuota, dan script yang sudah kamu miliki.</p>
-      <button type="button" id="btnLogin" class="google" style="max-width:280px; margin:0 auto;">
+      <a href="login.html?ref=dashboard.html" class="google" style="max-width:280px; margin:0 auto; text-decoration:none; display:inline-flex;">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Masuk dengan Google
-      </button>
+      </a>
     </div>
 
     <p id="info" style="margin-top:16px" hidden></p>
@@ -78,7 +78,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { api } from "./api.js";
 
     const app = initializeApp({
@@ -91,9 +91,6 @@
     const $ = id => document.getElementById(id);
     const buat = (tag, teks) => { const e = document.createElement(tag); e.textContent = teks; return e; };
     const tgl = t => new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-
-    $("btnLogin").onclick = () =>
-      signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert("Gagal login: " + e.code));
 
     document.querySelectorAll(".dash-tabs button").forEach(btn => {
       btn.onclick = () => {

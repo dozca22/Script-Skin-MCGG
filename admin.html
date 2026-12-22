@@ -40,10 +40,12 @@
     }
     .card-form h3 { font-size: 18px; margin-bottom: 4px; }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--mute); margin-top: 4px; }
+    
+    /* Thumbnail preview rasio 4:3 */
     .thumb-preview {
       width: 100%;
-      max-width: 320px;
-      aspect-ratio: 16 / 9;
+      max-width: 280px;
+      aspect-ratio: 4 / 3;
       object-fit: cover;
       border-radius: 12px;
       border: 1px solid var(--line);
@@ -101,9 +103,10 @@
       border-bottom: 1px solid var(--line);
     }
     .post-row:last-child { border-bottom: none; }
+    /* Thumbnail list admin 4:3 */
     .post-row img {
-      width: 72px;
-      aspect-ratio: 16 / 9;
+      width: 64px;
+      aspect-ratio: 4 / 3;
       object-fit: cover;
       border-radius: 8px;
       background: var(--bg);
@@ -144,10 +147,10 @@
       <div class="admin-tabs" role="tablist">
         <button type="button" data-sec="sec-form" aria-selected="true">+ Postingan</button>
         <button type="button" data-sec="sec-list" aria-selected="false">Daftar (<span id="jmlPost">0</span>)</button>
-        <button type="button" data-sec="sec-member" aria-selected="false">Aktifkan Member</button>
+        <button type="button" data-sec="sec-member" aria-selected="false">Member (<span id="jmlMember">0</span>)</button>
         <button type="button" data-sec="sec-satuan" aria-selected="false">Beli Satuan (WA)</button>
         <button type="button" data-sec="sec-import" aria-selected="false">Import Blogger</button>
-<button type="button" data-sec="sec-request" aria-selected="false">Request</button>
+        <button type="button" data-sec="sec-request" aria-selected="false">Request</button>
       </div>
 
       <section id="sec-form" class="admin-sec">
@@ -192,7 +195,7 @@
 
       <section id="sec-member" class="admin-sec" hidden>
         <div class="card-form">
-          <h3>Aktifkan membership</h3>
+          <h3>Aktifkan / Perpanjang Membership</h3>
           <label>Email Google member<input id="email" type="email" placeholder="nama@gmail.com"></label>
           <label>Pilih paket
             <select id="paket">
@@ -202,6 +205,23 @@
             </select>
           </label>
           <button type="button" id="aktif" class="btn-hot">Aktifkan Member</button>
+        </div>
+
+        <!-- DAFTAR MEMBER -->
+        <div class="card-form" style="margin-top:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3>Daftar Member Aktif &amp; Terdaftar</h3>
+            <button type="button" id="muatMemberBtn" style="width:auto; padding:7px 12px; font-size:12px;">Refresh</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="cariMember" placeholder="Cari email member..." style="flex:1; min-width:180px; margin:0;">
+            <select id="filterMember" style="width:auto; margin:0;">
+              <option value="semua">Semua Status</option>
+              <option value="aktif">Hanya Aktif</option>
+              <option value="expired">Expired</option>
+            </select>
+          </div>
+          <div id="daftarMember"><p style="font-size:13px; margin:4px 0; color:var(--mute);">Memuat member...</p></div>
         </div>
       </section>
 
@@ -223,7 +243,8 @@
           <button type="button" id="impor" class="btn-hot">Import Postingan</button>
         </div>
       </section>
-<section id="sec-request" class="admin-sec" hidden>
+
+      <section id="sec-request" class="admin-sec" hidden>
         <div class="card-form">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <h3>Daftar Request Script</h3>
@@ -240,7 +261,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, deleteDoc, query, orderBy, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { api } from "./api.js";
 
     const app = initializeApp({
@@ -277,11 +298,13 @@
       ]
     };
 
-    let editId = null, semua = [];
+    let editId = null, semua = [], semuaMember = [];
 
     function bukaTab(secId) {
       document.querySelectorAll(".admin-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.sec === secId));
       document.querySelectorAll(".admin-sec").forEach(s => (s.hidden = s.id !== secId));
+      if (secId === "sec-member") muatMembers();
+      if (secId === "sec-request") muatRequests();
     }
     document.querySelectorAll(".admin-tabs button").forEach(b => (b.onclick = () => bukaTab(b.dataset.sec)));
 
@@ -298,7 +321,10 @@
       $("login").hidden = ok;
       $("akun").textContent = ok ? u.email : "";
       if (u) info(ok ? "Masuk sebagai admin" : u.email + " bukan admin");
-      if (ok) muat();
+      if (ok) {
+        muat();
+        muatMembers();
+      }
     });
 
     function tambahBarisFitur(nama = "", gratis = false) {
@@ -509,8 +535,13 @@
     async function kirim(tombol, path, data, pesan) {
       tombol.disabled = true;
       info("Menyimpan...");
-      try { info(pesan(await api(auth.currentUser, path, data))); }
-      catch (e) { info("Gagal: " + e.message); }
+      try {
+        const res = await api(auth.currentUser, path, data);
+        info(pesan(res));
+        await muatMembers();
+      } catch (e) {
+        info("Gagal: " + e.message);
+      }
       tombol.disabled = false;
     }
 
@@ -521,6 +552,118 @@
     $("catat").onclick = () =>
       kirim($("catat"), "/admin/satuan", { email: $("pembeli").value.trim(), id: $("spost").value, opsi: $("sopsi").value },
         h => "Tercatat untuk " + h.email);
+
+    // --- MANAJEMEN DAFTAR MEMBER ---
+    function tglWaktu(t) {
+      if (!t) return "—";
+      const d = t.toDate ? t.toDate() : new Date(t);
+      return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function cekAktif(t) {
+      if (!t) return false;
+      const d = t.toDate ? t.toDate() : new Date(t);
+      return !isNaN(d.getTime()) && d > new Date();
+    }
+
+    async function muatMembers() {
+      const box = $("daftarMember");
+      if (!box) return;
+      box.textContent = "Memuat data member...";
+      try {
+        const snap = await getDocs(collection(db, "members"));
+        semuaMember = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        semuaMember.sort((a, b) => {
+          const ta = a.aktifSampai?.toMillis ? a.aktifSampai.toMillis() : new Date(a.aktifSampai || 0).getTime();
+          const tb = b.aktifSampai?.toMillis ? b.aktifSampai.toMillis() : new Date(b.aktifSampai || 0).getTime();
+          return tb - ta;
+        });
+        $("jmlMember").textContent = semuaMember.length;
+        renderMembers();
+      } catch (e) {
+        box.textContent = "Gagal memuat member: " + e.message;
+      }
+    }
+
+    function renderMembers() {
+      const box = $("daftarMember");
+      const k = ($("cariMember")?.value || "").toLowerCase().trim();
+      const f = $("filterMember")?.value || "semua";
+
+      const hasil = semuaMember.filter(m => {
+        const email = (m.email || m.id || "").toLowerCase();
+        const aktif = cekAktif(m.aktifSampai);
+        const matchCari = email.includes(k);
+        const matchFilter = f === "semua" ? true : (f === "aktif" ? aktif : !aktif);
+        return matchCari && matchFilter;
+      });
+
+      box.textContent = "";
+      if (!hasil.length) {
+        box.innerHTML = '<p style="font-size:13px; margin:8px 0; color:var(--mute);">Tidak ada member yang cocok.</p>';
+        return;
+      }
+
+      hasil.forEach(m => {
+        const aktif = cekAktif(m.aktifSampai);
+        const card = document.createElement("div");
+        card.className = "opsi-box";
+        card.style.margin = "8px 0";
+
+        const head = document.createElement("div");
+        head.className = "opsi-head";
+
+        const emailTxt = document.createElement("b");
+        emailTxt.textContent = m.email || m.id;
+        emailTxt.style.color = "var(--ink)";
+
+        const badge = document.createElement("span");
+        badge.style.cssText = `font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:${aktif ? "var(--free-soft)" : "var(--danger-soft)"}; color:${aktif ? "var(--free)" : "var(--danger)"};`;
+        badge.textContent = aktif ? "AKTIF" : "EXPIRED";
+        head.append(emailTxt, badge);
+
+        const infoRow = document.createElement("div");
+        infoRow.style.cssText = "font-size:12px; color:var(--mute); margin:6px 0 10px; line-height:1.5;";
+        infoRow.innerHTML = `Paket: <strong style="color:var(--ink);">${m.paket || "—"}</strong> • Kuota: <strong style="color:var(--gold);">${m.kuota ?? 0} script</strong><br>Aktif sampai: <span style="color:var(--ink);">${tglWaktu(m.aktifSampai)}</span>`;
+
+        const acts = document.createElement("div");
+        acts.style.cssText = "display:flex; gap:6px;";
+
+        const btnPilih = document.createElement("button");
+        btnPilih.type = "button";
+        btnPilih.className = "btn-ghost";
+        btnPilih.style.cssText = "width:auto; padding:6px 12px; font-size:12px;";
+        btnPilih.textContent = "Pilih ke Form";
+        btnPilih.onclick = () => {
+          $("email").value = m.email || m.id;
+          $("email").focus();
+          scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        const btnHapus = document.createElement("button");
+        btnHapus.type = "button";
+        btnHapus.className = "btn-del";
+        btnHapus.textContent = "Hapus";
+        btnHapus.onclick = async () => {
+          if (!confirm(`Hapus status member "${m.email || m.id}"?`)) return;
+          try {
+            await deleteDoc(doc(db, "members", m.id));
+            info("Member dihapus: " + (m.email || m.id));
+            muatMembers();
+          } catch (err) {
+            info("Gagal hapus: " + err.message);
+          }
+        };
+
+        acts.append(btnPilih, btnHapus);
+        card.append(head, infoRow, acts);
+        box.append(card);
+      });
+    }
+
+    $("cariMember").oninput = renderMembers;
+    $("filterMember").onchange = renderMembers;
+    $("muatMemberBtn").onclick = muatMembers;
 
     $("impor").onclick = async () => {
       const f = $("berkas").files[0];
@@ -551,7 +694,8 @@
       }
       $("impor").disabled = false;
     };
-async function muatRequests() {
+
+    async function muatRequests() {
       const box = $("daftarReq");
       box.textContent = "Memuat...";
       try {
@@ -623,7 +767,6 @@ async function muatRequests() {
     }
 
     $("muatReq").onclick = muatRequests;
-    document.querySelector('[data-sec="sec-request"]').addEventListener("click", muatRequests);
   </script>
 </body>
 </html>

@@ -1,37 +1,122 @@
-// Tombol akun di navbar: belum login = tombol Google, sudah login = foto profil + popup
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const auth = getAuth(initializeApp({apiKey:"AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",authDomain:"dozca22-155f2.firebaseapp.com",projectId:"dozca22-155f2",appId:"1:826878749908:web:6603948b92f93ac54d1f41"}));
-const wadah = document.getElementById("akun");
-wadah.innerHTML = `<button class="avatar"></button>
-<div class="pop" hidden><div class="siapa"><b></b><small></small></div>
-<a href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z"/></svg>Dashboard</a>
-<a href="membership.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16 3 7l5 4 4-6 4 6 5-4-1 9zM5 20h14"/></svg>Membership</a>
-<a href="dashboard.html#profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Pengaturan akun</a>
-<button class="keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Logout</button></div>`;
-const tombol = wadah.querySelector(".avatar"), pop = wadah.querySelector(".pop");
-tombol.onclick = () => {
-  if (auth.currentUser) pop.hidden = !pop.hidden;
-  else signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert("Gagal login: " + e.code));
-};
-wadah.querySelector(".keluar").onclick = () => signOut(auth);
-addEventListener("click", e => { if (!wadah.contains(e.target)) pop.hidden = true; });
-// Logo Google resmi dimuat dari server Google
-const tampilMasuk = () => {
-  tombol.classList.add("masuk");
-  tombol.innerHTML = `<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Login Google`;
-};
-tampilMasuk();
-onAuthStateChanged(auth, u => {
-  pop.hidden = true;
-  if (!u) { tombol.removeAttribute("aria-label"); return tampilMasuk(); }
-  tombol.classList.remove("masuk");
-  tombol.setAttribute("aria-label", "Menu akun");
-  wadah.querySelector(".siapa b").textContent = u.displayName || "";
-  wadah.querySelector(".siapa small").textContent = u.email;
-  if (u.photoURL) {
-    const img = new Image();
-    img.referrerPolicy = "no-referrer"; img.alt = ""; img.src = u.photoURL;
-    tombol.textContent = ""; tombol.append(img);
-  } else tombol.textContent = u.email[0].toUpperCase();
+import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
+  authDomain: "dozca22-155f2.firebaseapp.com",
+  projectId: "dozca22-155f2",
+  appId: "1:826878749908:web:6603948b92f93ac54d1f41"
 });
+const auth = getAuth(app);
+
+// Injeksi modal konfirmasi logout sekali ke dalam body
+function pasangModalLogout() {
+  if (document.getElementById("modalKonfirmLogout")) return;
+  const wrap = document.createElement("div");
+  wrap.id = "modalKonfirmLogout";
+  wrap.className = "modal-backdrop";
+  wrap.hidden = true;
+  wrap.innerHTML = `
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalLogoutTitle">
+      <div class="modal-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+      <h3 id="modalLogoutTitle">Yakin mau logout?</h3>
+      <p>Sesi login kamu akan diakhiri dan kamu akan kembali ke halaman utama.</p>
+      <div class="modal-btns">
+        <button type="button" class="btn-ghost" id="btnBatalLogout">Batal</button>
+        <button type="button" class="btn-del-modal" id="btnYaLogout">Ya, Logout</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+
+  const tutup = () => (wrap.hidden = true);
+  wrap.addEventListener("click", e => { if (e.target === wrap) tutup(); });
+  wrap.querySelector("#btnBatalLogout").onclick = tutup;
+  window.addEventListener("keydown", e => { if (e.key === "Escape" && !wrap.hidden) tutup(); });
+
+  wrap.querySelector("#btnYaLogout").onclick = async () => {
+    try {
+      await signOut(auth);
+      location.href = "index.html";
+    } catch (err) {
+      alert("Gagal logout: " + err.message);
+    }
+  };
+}
+
+export function mintaLogout() {
+  pasangModalLogout();
+  document.getElementById("modalKonfirmLogout").hidden = false;
+  const pop = document.querySelector("#akun .pop");
+  if (pop) pop.hidden = true;
+}
+
+const akunEl = document.getElementById("akun");
+
+if (akunEl) {
+  onAuthStateChanged(auth, user => {
+    akunEl.innerHTML = "";
+    if (!user) {
+      // Belum login -> tombol mengarah ke halaman login.html (bukan langsung popup)
+      const ref = encodeURIComponent(location.pathname + location.search);
+      const a = document.createElement("a");
+      a.className = "avatar masuk";
+      a.href = `login.html?ref=${ref}`;
+      a.innerHTML = `<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Login`;
+      akunEl.appendChild(a);
+      return;
+    }
+
+    // Sudah login -> Tampilkan avatar dan dropdown menu
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "avatar";
+    btn.setAttribute("aria-label", "Menu Akun");
+    if (user.photoURL) {
+      btn.innerHTML = `<img src="${user.photoURL}" alt="" referrerpolicy="no-referrer">`;
+    } else {
+      btn.textContent = (user.displayName || user.email || "U")[0].toUpperCase();
+    }
+
+    const pop = document.createElement("div");
+    pop.className = "pop";
+    pop.hidden = true;
+    pop.innerHTML = `
+      <div class="siapa">
+        <b>${user.displayName || "Pengguna Dozca22"}</b>
+        <small>${user.email}</small>
+      </div>
+      <a href="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Dashboard
+      </a>
+      <a href="membership.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Membership
+      </a>
+      <button type="button" class="keluar" id="btnKeluarAkun">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    `;
+
+    btn.onclick = e => {
+      e.stopPropagation();
+      pop.hidden = !pop.hidden;
+    };
+
+    pop.querySelector("#btnKeluarAkun").onclick = e => {
+      e.stopPropagation();
+      mintaLogout();
+    };
+
+    document.addEventListener("click", e => {
+      if (!akunEl.contains(e.target)) pop.hidden = true;
+    });
+
+    akunEl.appendChild(btn);
+    akunEl.appendChild(pop);
+  });
+}
