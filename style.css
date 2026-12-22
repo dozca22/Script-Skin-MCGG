@@ -52,23 +52,26 @@ th:first-child,td:first-child{text-align:left}
 .yt::after{content:"↗";color:var(--hot)}
 
 /* Micro animation & feedback */
-button,.card,.tile,.menu a,.yt,.banner a{transition:transform .15s,border-color .2s,background-color .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
-button:not(:disabled):active,.card:active,.tile:active,.banner a:active{transform:scale(.96)}
-.menu a:active,.yt:active{transform:translateX(4px)}
-.menu u{transition:transform .2s}
-.menu a:hover u{transform:translateX(4px)}
-.card,.tile{animation:muncul .3s ease both}
-#rep button[aria-pressed=true]{animation:pop .25s}
-@keyframes muncul{from{opacity:0;transform:translateY(8px)}}
-@keyframes pop{50%{transform:scale(1.04)}}
+button,.card,.tile,.menu a,.yt,.banner a{transition:transform .35s ease,border-color .35s,background-color .35s,opacity .35s;-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active,.card:active,.tile:active,.banner a:active{transform:scale(.985)}
+.menu a:active,.yt:active{transform:translateX(2px)}
+.menu u{transition:transform .35s ease}
+.menu a:hover u{transform:translateX(2px)}
+.card,.tile{animation:muncul .6s ease both}
+@keyframes muncul{from{opacity:0}}
 /* Tombol loading */
 button.muat{pointer-events:none}
-button.muat::after{content:"";display:inline-block;width:1em;height:1em;margin-left:8px;vertical-align:-.15em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:putar .7s linear infinite}
+button.muat::after{content:"";display:inline-block;width:1em;height:1em;margin-left:8px;vertical-align:-.15em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:putar 1s linear infinite}
 @keyframes putar{to{transform:rotate(1turn)}}
 /* Skeleton */
-.sk{display:block;border-radius:14px;background:linear-gradient(90deg,var(--panel) 25%,var(--line) 50%,var(--panel) 75%) 0 0/200% 100%;animation:kilau 1.2s linear infinite}
+.sk{display:block;border-radius:14px;background:linear-gradient(90deg,var(--panel) 25%,var(--line) 50%,var(--panel) 75%) 0 0/200% 100%;animation:kilau 2s linear infinite}
 .sk-foto{aspect-ratio:16/9}
 .sk-teks{height:20px;margin:12px 0;border-radius:6px}
 .rail .sk{flex:0 0 72%}
 @keyframes kilau{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+/* Smooth scroll */
+html{scroll-behavior:smooth}
+.rail,.chips,#rep{scroll-behavior:smooth;overscroll-behavior-x:contain}
+.rail{scroll-snap-type:x proximity}
+.rail>*{scroll-snap-align:start}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
