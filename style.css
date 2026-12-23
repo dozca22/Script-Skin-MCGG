@@ -2138,3 +2138,28 @@ input, textarea { font-size: 16px; }
     border-color: #a84700;
   }
 }
+
+/* ===== POST: tukar kotak download & video (HP), tombol kanan-kiri ===== */
+@media (max-width: 899px) {
+  .post-layout > div:first-child { display: contents !important; }
+  .post-layout > div:first-child > :first-child { order: 1; }
+  #comparePanel { order: 2; }
+  .buy-sticky { order: 3; }
+  #ytPanel { order: 4; }
+}
+
+.dl-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dl-stack button {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 10px;
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+/* Kalau tombol gratis disembunyikan (member aktif / sudah punya), tombol premium otomatis full lebar */
+.dl-stack #g[hidden] { display: none; }
+.dl-stack #g[hidden] + #p { grid-column: 1 / -1; }
