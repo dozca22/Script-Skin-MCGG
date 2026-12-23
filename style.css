@@ -1794,3 +1794,100 @@ th.col-prem { color: var(--gold); }
     max-width: 460px;
   }
 }
+
+/* ===================================================
+   PENGAMAN LAYAR HP (Mencegah Zoom Out & Gambar Jebol)
+   =================================================== */
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* CONTAINER HERO */
+.hero-left {
+  position: relative;
+  overflow: visible;
+}
+
+.hero-left .hero-pill,
+.hero-left .hero,
+.hero-left .hero-desc,
+.hero-left .hero-cta,
+.hero-left .cariutama {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-left .hero {
+  text-shadow: 0 4px 18px rgba(12, 10, 15, 0.95);
+}
+
+.hero-left .hero-desc {
+  max-width: 320px;
+  text-shadow: 0 2px 10px rgba(12, 10, 15, 0.95);
+}
+
+/* POSISI CHOU KOF DI KANAN ATAS (PAS DAN TIDAK MERUSAK LAYAR) */
+.hero-mascot-box {
+  position: absolute;
+  top: -10px;
+  right: -12px;
+  width: clamp(160px, 48vw, 210px);
+  max-width: 215px;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mascot-img-safe {
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  object-fit: contain;
+  /* Bagian bawah memudar halus */
+  -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.5));
+  animation: floatSafe 3.8s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes floatSafe {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Aura Api Ungu di Belakang Karakter */
+.mascot-glow-safe {
+  position: absolute;
+  top: 15%;
+  right: 5%;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.4) 0%, rgba(255, 138, 31, 0.12) 55%, transparent 75%);
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+/* Di Layar Laptop/Desktop */
+@media (min-width: 900px) {
+  .hero-left .hero-desc {
+    max-width: 460px;
+  }
+  .hero-mascot-box {
+    width: 250px;
+    max-width: 260px;
+    right: -25px;
+    top: -20px;
+  }
+  .mascot-img-safe {
+    max-height: 290px;
+  }
+}
