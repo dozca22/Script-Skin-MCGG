@@ -161,6 +161,12 @@
     </div>
   </div>
 
+  <!-- Lightbox preview thumbnail -->
+  <div class="img-lightbox" id="imgLightbox" aria-hidden="true">
+    <button type="button" class="img-lightbox-close" id="imgLbClose" aria-label="Tutup preview">✕</button>
+    <img id="imgLbSrc" alt="">
+  </div>
+  
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -321,7 +327,13 @@
       $("pilih").innerHTML = "Target replace: <strong></strong>";
       $("pilih").querySelector("strong").textContent = o.nama;
       $("p").disabled = false;
-      $("foto").src = aman(o.foto) || aman(post.thumb) || "";
+      const nextSrc = aman(o.foto) || aman(post.thumb) || "";
+      if (nextSrc && $("foto").src !== nextSrc) {
+        $("foto").src = nextSrc;
+        $("foto").classList.remove("ganti-foto");
+        void $("foto").offsetWidth;
+        $("foto").classList.add("ganti-foto");
+      }
       atur();
     }
 
@@ -540,6 +552,25 @@
         $("info").textContent = "Gagal memuat: " + e.code;
       });
   </script>
-  <script type="module" src="akun.js"></script>
+  <script type="module" src="akun.js">
+    const lb = $("imgLightbox"), lbImg = $("imgLbSrc");
+    function bukaLb() {
+      if (!$("foto").getAttribute("src")) return;
+      lbImg.src = $("foto").src;
+      lbImg.alt = $("foto").alt || "";
+      lb.classList.add("open");
+      lb.setAttribute("aria-hidden", "false");
+    }
+    function tutupLb() {
+      lb.classList.remove("open");
+      lb.setAttribute("aria-hidden", "true");
+    }
+    $("foto").parentElement.onclick = bukaLb;
+    $("imgLbClose").onclick = e => { e.stopPropagation(); tutupLb(); };
+    lb.onclick = tutupLb;
+    addEventListener("keydown", e => {
+      if (e.key === "Escape" && lb.classList.contains("open")) tutupLb();
+    });
+  </script>
 </body>
 </html>
