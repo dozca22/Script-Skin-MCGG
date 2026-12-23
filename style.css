@@ -1707,79 +1707,90 @@ th.col-prem { color: var(--gold); }
 }
 
 /* ===================================================
-   HERO DENGAN KARAKTER CHOU KOF PROPORSI PAS
+   HERO SPLASH ART CHOU KOF (BESAR & FADE TO BACKGROUND)
    =================================================== */
-.hero-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.hero-text-side {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Judul dibuat pas proporsinya */
-.hero-text-side .hero {
-  font-size: clamp(30px, 8.5vw, 48px);
-  line-height: 1.05;
-  margin: 0;
-}
-
-/* Wrapper Karakter Chou di Sebelah Kanan */
-.hero-chou-wrap {
+.hero-left {
   position: relative;
-  flex: 0 0 135px; /* Lebar pas di HP, tidak raksasa */
-  width: 135px;
-  height: 155px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  overflow: visible;
 }
 
-/* Gambar Karakter Chou KOF */
-.chou-hero-img {
-  width: 100%;
-  height: 100%;
-  max-height: 160px;
-  object-fit: contain;
-  filter: drop-shadow(0 6px 16px rgba(168, 85, 247, 0.6)) drop-shadow(0 0 10px rgba(255, 138, 31, 0.3));
-  animation: floatChou 3.4s ease-in-out infinite;
-  transform-origin: center bottom;
+/* Memastikan teks, tombol, dan form berada di depan karakter */
+.hero-left .hero-pill,
+.hero-left .hero,
+.hero-left .hero-desc,
+.hero-left .hero-cta,
+.hero-left .cariutama {
   position: relative;
   z-index: 2;
 }
 
-@keyframes floatChou {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-5px) rotate(0.8deg); }
+/* Judul diberi shadow agar tetap sangat tajam & terbaca */
+.hero-left .hero {
+  text-shadow: 0 4px 20px rgba(12, 10, 15, 0.95), 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
-/* Cahaya Ambient Api Ungu di Belakang Karakter */
-.chou-ambient {
+.hero-left .hero-desc {
+  max-width: 330px; /* Supaya teks di HP tidak menutupi api ungu secara berlebihan */
+  text-shadow: 0 2px 10px rgba(12, 10, 15, 0.95);
+}
+
+/* Container Splash Karakter */
+.hero-splash-mascot {
   position: absolute;
-  top: 15%;
-  right: 5%;
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.4) 0%, rgba(255, 138, 31, 0.12) 60%, transparent 80%);
-  filter: blur(20px);
+  top: -15px;
+  right: -20px;
+  width: clamp(210px, 58vw, 310px);
+  height: clamp(260px, 72vw, 380px);
   pointer-events: none;
   z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
 }
 
-/* Tampilan di Layar Tablet & Desktop (Bisa sedikit lebih besar) */
+/* Gambar Karakter: Besar + Memudar Halus ke Bawah */
+.splash-character {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top right;
+  
+  /* Efek FADE GRADIENT di bawah badan (hilangkan potongan kaku) */
+  -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  
+  filter: drop-shadow(0 0 26px rgba(168, 85, 247, 0.55)) drop-shadow(0 0 12px rgba(255, 138, 31, 0.2));
+  animation: floatSplash 4s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes floatSplash {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(0.8deg); }
+}
+
+/* Cahaya Aura Api Ungu di Belakang Karakter */
+.splash-aura {
+  position: absolute;
+  top: 8%;
+  right: 5%;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.45) 0%, rgba(255, 138, 31, 0.15) 55%, transparent 75%);
+  filter: blur(35px);
+  pointer-events: none;
+}
+
+/* Penyesuaian di Layar Desktop/Laptop */
 @media (min-width: 900px) {
-  .hero-chou-wrap {
-    flex: 0 0 170px;
-    width: 170px;
-    height: 190px;
+  .hero-splash-mascot {
+    right: -30px;
+    top: -25px;
+    width: 320px;
+    height: 400px;
   }
-  .chou-hero-img {
-    max-height: 195px;
+  .hero-left .hero-desc {
+    max-width: 460px;
   }
 }
