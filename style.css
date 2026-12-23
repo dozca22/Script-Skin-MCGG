@@ -1707,75 +1707,79 @@ th.col-prem { color: var(--gold); }
 }
 
 /* ===================================================
-   HERO MASCOT DI SEBELAH KANAN TITLE "Script Skin MCGG"
+   HERO DENGAN KARAKTER CHOU KOF PROPORSI PAS
    =================================================== */
-.hero-head-wrap {
-  position: relative;
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 14px;
-  overflow: visible;
 }
 
-.hero-head-wrap .hero-pill {
-  position: relative;
-  z-index: 3;
+.hero-text-side {
+  flex: 1;
+  min-width: 0;
 }
 
-.hero-head-wrap .hero {
-  position: relative;
-  z-index: 3;
+/* Judul dibuat pas proporsinya */
+.hero-text-side .hero {
+  font-size: clamp(30px, 8.5vw, 48px);
+  line-height: 1.05;
   margin: 0;
-  /* Text shadow agar teks tetap terbaca tajam saat bersentuhan dengan karakter */
-  text-shadow: 0 2px 14px rgba(12, 10, 15, 0.9);
 }
 
-/* Posisi Karakter di Kanan Judul */
-.hero-mascot {
-  position: absolute;
-  right: -10px;
-  bottom: -15px;
-  width: clamp(145px, 44vw, 215px);
+/* Wrapper Karakter Chou di Sebelah Kanan */
+.hero-chou-wrap {
+  position: relative;
+  flex: 0 0 135px; /* Lebar pas di HP, tidak raksasa */
+  width: 135px;
+  height: 155px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  pointer-events: none;
+}
+
+/* Gambar Karakter Chou KOF */
+.chou-hero-img {
+  width: 100%;
+  height: 100%;
+  max-height: 160px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgba(168, 85, 247, 0.6)) drop-shadow(0 0 10px rgba(255, 138, 31, 0.3));
+  animation: floatChou 3.4s ease-in-out infinite;
+  transform-origin: center bottom;
+  position: relative;
   z-index: 2;
 }
 
-.hero-mascot-img {
-  width: 100%;
-  height: auto;
-  max-height: 235px;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 22px rgba(168, 85, 247, 0.55)) drop-shadow(0 0 12px rgba(255, 138, 31, 0.25));
-  animation: floatMascot 3.6s ease-in-out infinite;
-  transform-origin: center bottom;
-}
-
-@keyframes floatMascot {
+@keyframes floatChou {
   0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-7px) rotate(0.8deg); }
+  50% { transform: translateY(-5px) rotate(0.8deg); }
 }
 
-/* Pendaran Cahaya Api Ungu di Belakang Karakter */
-.mascot-glow {
+/* Cahaya Ambient Api Ungu di Belakang Karakter */
+.chou-ambient {
   position: absolute;
-  top: 5%;
-  right: 0%;
-  width: 140px;
-  height: 140px;
+  top: 15%;
+  right: 5%;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.45) 0%, rgba(255, 138, 31, 0.15) 50%, transparent 75%);
-  filter: blur(28px);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.4) 0%, rgba(255, 138, 31, 0.12) 60%, transparent 80%);
+  filter: blur(20px);
   pointer-events: none;
+  z-index: 1;
 }
 
+/* Tampilan di Layar Tablet & Desktop (Bisa sedikit lebih besar) */
 @media (min-width: 900px) {
-  .hero-mascot {
-    right: -25px;
-    bottom: -20px;
-    width: 250px;
+  .hero-chou-wrap {
+    flex: 0 0 170px;
+    width: 170px;
+    height: 190px;
   }
-  .hero-mascot-img {
-    max-height: 285px;
+  .chou-hero-img {
+    max-height: 195px;
   }
 }
