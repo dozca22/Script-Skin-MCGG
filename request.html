@@ -32,7 +32,7 @@
     <section class="form-card">
       <h2>Ajukan Request Baru</h2>
 
-      <!-- GATE LOGIN (Hanya tampil jika belum login) -->
+      <!-- GATE LOGIN (Tampil jika belum login) -->
       <div id="loginGate" class="login-gate">
         <p>Login Google dulu untuk mengirim request atau ikut vote.</p>
         <a href="login.html?ref=request.html" class="google" style="max-width:260px; text-decoration:none; display:inline-flex;">
@@ -40,10 +40,11 @@
         </a>
       </div>
 
-      <!-- FORM REQUEST (Hanya tampil jika sudah login) -->
+      <!-- FORM REQUEST (Tampil jika sudah login) -->
       <div id="reqFormWrap" hidden>
-        <div style="font-size:12px; color:var(--mute); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--line);">
-          Mengirim sebagai: <b id="userEmailTxt" style="color:var(--ink);"></b>
+        <div style="font-size:12px; color:var(--mute); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+          <span>Mengirim sebagai: <b id="userEmailTxt" style="color:var(--ink);"></b></span>
+          <span style="color:var(--hot); font-weight:700;">Batasan: 1 request aktif / 24 jam</span>
         </div>
 
         <form id="reqForm">
@@ -141,7 +142,7 @@
       $("pesan").className = error ? "form-msg err" : "form-msg";
     }
 
-    // Memuat data langsung dari Firestore (koleksi "requests")
+    // Ambil data langsung dari Firestore
     async function muat() {
       try {
         const snap = await getDocs(collection(db, "requests"));
@@ -157,7 +158,7 @@
         });
         gambar();
       } catch (e) {
-        $("list").innerHTML = '<div class="empty-box">Gagal memuat request. Pastikan aturan database Firestore mengizinkan akses.</div>';
+        $("list").innerHTML = '<div class="empty-box">Gagal memuat request. Pastikan aturan database Firestore sudah di-publish.</div>';
         $("info").textContent = "";
       }
     }
@@ -272,14 +273,46 @@
       btn.disabled = false;
     }
 
+    // --- LOGIKA ANTI-SPAM & LIMIT REQUEST ---
     $("reqForm").onsubmit = async e => {
       e.preventDefault();
       if (!user) {
         setPesan("Silakan login terlebih dahulu.", true);
         return;
       }
+
+      const emailUser = user.email.toLowerCase();
       const judul = $("judul").value.trim();
       if (judul.length < 3) return setPesan("Nama hero & skin minimal 3 huruf.", true);
+
+      // 1. CEK DUPLIKASI JUDUL (Biar gak ada request kembar)
+      const judulSama = items.find(x => x.judul.toLowerCase() === judul.toLowerCase());
+      if (judulSama) {
+        setPesan(`Script "${judulSama.judul}" sudah ada di antrean. Silakan berikan Vote pada antrean yang ada!`, true);
+        return;
+      }
+
+      // 2. CEK APAKAH USER MASIH PUNYA REQUEST AKTIF (Status "Menunggu")
+      const requestAktif = items.find(x => 
+        (x.pemintaEmail === emailUser || x.voters?.includes(emailUser)) &&
+        (x.status === "Menunggu")
+      );
+      if (requestAktif) {
+        setPesan(`Kamu masih punya 1 request aktif: "${requestAktif.judul}". Tunggu admin memprosesnya sebelum kirim baru ya!`, true);
+        return;
+      }
+
+      // 3. CEK COOLDOWN WAKTU (Maksimal 1 kali kirim dalam 24 jam)
+      const lastKey = "last_req_" + emailUser;
+      const lastTime = localStorage.getItem(lastKey);
+      const now = Date.now();
+      const ONE_DAY = 24 * 60 * 60 * 1000;
+
+      if (lastTime && (now - Number(lastTime)) < ONE_DAY) {
+        const sisaJam = Math.ceil((ONE_DAY - (now - Number(lastTime))) / (1000 * 60 * 60));
+        setPesan(`Kamu sudah mengirim request hari ini. Tunggu sekitar ${sisaJam} jam lagi untuk request berikutnya.`, true);
+        return;
+      }
 
       $("kirim").disabled = true;
       setPesan("Menyimpan request...");
@@ -290,12 +323,17 @@
           replace: $("replace").value.trim() || "Bebas",
           catatan: $("catatan").value.trim(),
           votes: 1,
-          voters: [user.email.toLowerCase()],
+          voters: [emailUser],
           peminta: user.displayName || user.email,
+          pemintaEmail: emailUser,
           status: "Menunggu",
           dibuat: serverTimestamp()
         };
         const docRef = await addDoc(collection(db, "requests"), payload);
+        
+        // Simpan waktu submit ke localStorage
+        localStorage.setItem(lastKey, String(now));
+
         items.unshift({ id: docRef.id, ...payload, dibuat: new Date(), sudahVote: true });
         $("judul").value = "";
         $("replace").value = "";
@@ -313,7 +351,6 @@
       user = u;
       const logged = !!u;
       
-      // Sembunyikan gate login dan tampilkan form jika sudah login
       $("loginGate").hidden = logged;
       $("loginGate").style.display = logged ? "none" : "flex";
 
