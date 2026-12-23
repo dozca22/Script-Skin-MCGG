@@ -1705,3 +1705,95 @@ th.col-prem { color: var(--gold); }
 #loginGate[hidden] {
   display: none !important;
 }
+
+/* VISUAL KARAKTER COMMANDER HERO */
+.hero-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hero-char-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 14px 12px;
+  border-radius: var(--r-lg);
+  background: radial-gradient(circle at 65% 35%, rgba(168, 85, 247, 0.22) 0%, rgba(255, 138, 31, 0.1) 50%, var(--panel) 85%);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+/* Cahaya Ambient Api Ungu & Tema Oranye */
+.char-glow-purple {
+  position: absolute;
+  top: -25px;
+  right: -25px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: rgba(168, 85, 247, 0.35);
+  filter: blur(45px);
+  pointer-events: none;
+}
+.char-glow-orange {
+  position: absolute;
+  bottom: -30px;
+  left: -20px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(255, 138, 31, 0.2);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+/* Gambar Karakter + Animasi Melayang Halus */
+.char-img {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(168, 85, 247, 0.45)) drop-shadow(0 0 14px rgba(255, 138, 31, 0.25));
+  animation: floatChar 3.6s ease-in-out infinite;
+  transform-origin: center bottom;
+  z-index: 2;
+}
+
+@keyframes floatChar {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(0.6deg); }
+}
+
+/* Label Badge Karakter */
+.char-info-pill {
+  position: relative;
+  z-index: 3;
+  margin-top: -6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(12, 10, 15, 0.88);
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  font-size: 11px;
+  color: var(--ink);
+}
+.char-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a855f7;
+  box-shadow: 0 0 8px #a855f7;
+  flex: none;
+}
+
+@media (min-width: 900px) {
+  .char-img {
+    max-width: 270px;
+  }
+}
