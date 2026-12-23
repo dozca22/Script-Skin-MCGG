@@ -584,6 +584,59 @@
       return !isNaN(d.getTime()) && d > new Date();
     }
 
+    async function tambahKuota(m, jumlah, btn) {
+      const n = Math.floor(Number(jumlah));
+      if (!Number.isFinite(n) || n < 1 || n > 100) {
+        info("Jumlah kuota harus angka 1 sampai 100.");
+        return false;
+      }
+      const email = m.email || m.id;
+      const aktif = cekAktif(m.aktifSampai);
+      const lama = Number(m.kuota) || 0;
+      const pesan = aktif
+        ? `Tambah +${n} kuota untuk "${email}"?\nKuota: ${lama} → ${lama + n}`
+        : `PERHATIAN: "${email}" sudah EXPIRED!\nTetap tambah +${n} kuota? (Masa aktif tidak berubah.)`;
+      if (!confirm(pesan)) return false;
+
+      if (btn) btn.disabled = true;
+      info(`Menambah +${n} kuota untuk ${email}...`);
+      try {
+        await updateDoc(doc(db, "members", m.id), { kuota: increment(n) });
+        info(`✓ +${n} kuota ditambahkan ke ${email} (total: ${lama + n})`);
+        await muatMembers();
+        return true;
+      } catch (err) {
+        info("Gagal tambah kuota: " + (err.message || err.code));
+        return false;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    $("btnTambahKuota").onclick = async () => {
+      const email = $("emailKuota").value.trim().toLowerCase();
+      const jml = $("jmlKuotaTambah").value;
+      if (!email) return info("Isi email member dulu.");
+      const btn = $("btnTambahKuota");
+      btn.disabled = true;
+      try {
+        const snap = await getDoc(doc(db, "members", email));
+        if (!snap.exists()) {
+          info(`Member "${email}" tidak ditemukan. Aktifkan membership dulu.`);
+          return;
+        }
+        const ok = await tambahKuota({ id: snap.id, ...snap.data() }, jml, btn);
+        if (ok) {
+          $("emailKuota").value = "";
+          $("jmlKuotaTambah").value = "1";
+        }
+      } catch (err) {
+        info("Gagal cek member: " + (err.message || err.code));
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    
     async function muatMembers() {
       const box = $("daftarMember");
       if (!box) return;
@@ -673,8 +726,42 @@
           }
         };
 
+        const kuotaRow = document.createElement("div");
+        kuotaRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px;";
+
+        [1, 2, 5].forEach(n => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.style.cssText = "width:auto; padding:6px 11px; font-size:12px; color:var(--free); background:var(--free-soft); border-color:rgba(94,224,176,0.35);";
+          b.textContent = `+${n}`;
+          b.title = `Tambah ${n} kuota`;
+          b.onclick = () => tambahKuota(m, n, b);
+          kuotaRow.append(b);
+        });
+
+        const inpCustom = document.createElement("input");
+        inpCustom.type = "number";
+        inpCustom.min = "1";
+        inpCustom.max = "100";
+        inpCustom.placeholder = "Custom";
+        inpCustom.style.cssText = "width:84px; margin:0; padding:6px 9px; font-size:12px;";
+
+        const btnCustom = document.createElement("button");
+        btnCustom.type = "button";
+        btnCustom.className = "btn-hot";
+        btnCustom.style.cssText = "width:auto; padding:6px 12px; font-size:12px;";
+        btnCustom.textContent = "+ Tambah";
+        btnCustom.onclick = () => {
+          if (!inpCustom.value.trim()) {
+            inpCustom.focus();
+            return info("Isi jumlah kuota dulu.");
+          }
+          tambahKuota(m, inpCustom.value, btnCustom);
+        };
+
+        kuotaRow.append(inpCustom, btnCustom);
         acts.append(btnPilih, btnHapus);
-        card.append(head, infoRow, acts);
+        card.append(head, infoRow, kuotaRow, acts);
         box.append(card);
       });
     }
