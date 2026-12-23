@@ -1926,3 +1926,8 @@ html, body { overflow-x: clip; }
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
+
+/* Kunci scroll background saat popup terbuka. Harus di html, karena
+   overflow-x: clip di atas membuat overflow pada body tidak berpengaruh. */
+html:has(.sheet-backdrop.open) { overflow: hidden; }
+.sheet { overscroll-behavior: contain; }
