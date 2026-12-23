@@ -1984,3 +1984,5 @@ input, textarea { font-size: 16px; }
 #tema { order: 1; margin-left: auto; width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 16px; flex: none; }
 #tema ~ #akun { margin-left: 0; }
 @media (min-width: 900px) { #tema { margin-left: 0; } }
+
+.form-card input, .form-card textarea { font-weight: 400; }
