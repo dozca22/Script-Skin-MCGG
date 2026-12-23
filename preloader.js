@@ -4,18 +4,24 @@
 
   const box = document.createElement("div");
   box.style.cssText = "position:fixed;inset:0;z-index:999;display:grid;place-items:center";
+  const huruf = [..."Dozca22"].map((h, i) =>
+    `<i style="display:inline-block;font-style:normal;opacity:0;color:${i < 5 ? "#f5f1ec" : "#ff8a1f"}">${h}</i>`).join("");
   box.innerHTML = '<div style="position:absolute;inset:0;background:#000"></div>' +
-    '<span style="position:relative;font-size:40px;font-weight:800;color:#f5f1ec">Dozca<span style="color:#ff8a1f">22</span></span>';
+    `<span style="position:relative;font-size:40px;font-weight:800">${huruf}</span>`;
   document.body.append(box);
   const [bg, teks] = box.children;
 
-    teks.style.cssText += ";-webkit-mask-image:linear-gradient(90deg,#000 33%,transparent 66%);-webkit-mask-size:300% 100%";
-  teks.animate(
-    { webkitMaskPosition: ["100% 0", "0% 0"] },
-    { duration: 900, easing: "ease-out", fill: "both" }
-  );
+  const siap = new Promise(ok => document.addEventListener("DOMContentLoaded", ok));
 
-  document.addEventListener("DOMContentLoaded", () => setTimeout(() => {
+  // tunggu layar benar-benar tampil, baru mulai, supaya animasinya kelihatan
+  const muncul = new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const anim = [...teks.children].map((el, i) => el.animate(
+      { opacity: [0, 1], transform: ["translateX(-14px)", "none"] },
+      { duration: 450, delay: 150 + i * 90, easing: "ease-out", fill: "both" }));
+    anim.at(-1).onfinish = ok;
+  })));
+
+  Promise.all([siap, muncul]).then(() => setTimeout(() => {
     const logo = document.querySelector("main > .top > a:first-child, main > .top > span:first-child, main > .head > a:first-child");
     const opsi = { duration: 800, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" };
     bg.animate({ opacity: [1, 0] }, opsi);
@@ -35,5 +41,5 @@
       if (logo) logo.style.visibility = "";
       box.remove();
     };
-  }, 1500));
+  }, 500));
 })();
