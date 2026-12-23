@@ -7,9 +7,10 @@
     ["dashboard.html", "Akun", "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-4 4-6 8-6s7 2 8 6"]
   ];
   const ekstra = [
-    ["request.html", "Request Script", "M12 5v14M5 12h14"],
-    ["kritik.html", "Kritik & Saran", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"]
-  ];
+  ["request.html", "Request Script", "M12 5v14M5 12h14"],
+  ["kritik.html", "Kritik & Saran", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
+  ["kebijakan-privasi.html", "Kebijakan Privasi", "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"]
+];
   const hal = location.pathname.split("/").pop() || "index.html";
   const aktif = h => h === hal || (hal === "post.html" && h === "scripts.html");
   const link = ([h, n, d], ikon) =>
