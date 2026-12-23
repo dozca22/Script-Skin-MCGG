@@ -2126,3 +2126,15 @@ input, textarea { font-size: 16px; }
 }
 #tema ~ #akun { margin-left: 0; }
 @media (min-width: 900px) { #tema { margin-left: 0; } }
+
+[data-tema="terang"] :is(.btn-hot, #paket .paket a) {
+  background: #c25200;
+  border-color: #c25200;
+  color: #fff;
+}
+@media (hover: hover) {
+  [data-tema="terang"] :is(.btn-hot, #paket .paket a):hover {
+    background: #a84700;
+    border-color: #a84700;
+  }
+}
