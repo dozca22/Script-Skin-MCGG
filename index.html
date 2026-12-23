@@ -13,7 +13,7 @@
   <title>Dozca22 - Script Skin MCGG</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="commander.webp" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="kerangka.js" defer></script>
   <script src="efek.js" defer></script>
 </head>
@@ -35,38 +35,37 @@
         <div class="hero-pill">⚡ Update rutin • Gratis &amp; Premium</div>
         <h1 class="hero">Script skin<br>MCGG ada<br><em>di sini.</em></h1>
         <p class="hero-desc">
-          Temukan script skin Commander, Chessboard, &amp; Efek Hero terbaru. Pilih target replace
+          Temukan script skin Commander, Chessboard, &amp; Efek Commander terbaru. Pilih target replace
           (Default, Basic, dll.), cek perbandingan fitur, lalu download versi gratis atau premium.
         </p>
         <div class="hero-cta">
           <a class="btn-hot" href="scripts.html">Lihat Semua Postingan ↗</a>
           <a class="btn-ghost" href="#membership">Lihat Membership</a>
         </div>
-        <form class="cariutama" action="scripts.html">
-          <input name="q" aria-label="Cari script" placeholder="Cari nama hero atau chessboard...">
-          <button class="btn-hot">Cari</button>
-        </form>
       </div>
 
-      <!-- KARTU PROMO MEMBERSHIP -->
+      <!-- KARTU PROMO MEMBERSHIP (DISKON 5K 7 HARI) -->
       <a class="promo-card" href="#membership">
-        <span class="promo-eyebrow">👑 Dozca22 Premium</span>
+        <div class="promo-top-row">
+          <span class="promo-eyebrow">👑 Dozca22 Premium</span>
+          <span class="promo-countdown" id="promoTimer">🔥 Diskon Rp5.000 • 7 hari</span>
+        </div>
         <h2>Download instan langsung dari website</h2>
-        <div class="promo-prices">
+        <div class="promo-prices" id="promoPrices">
           <div class="promo-mini">
             <b>1 Minggu</b>
-            <strong>20k</strong>
-            <small>5 kuota • Rp4k/script</small>
+            <strong><span class="harga-coret">20k</span>15k</strong>
+            <small>5 kuota • Rp3k/script</small>
           </div>
           <div class="promo-mini">
             <b>2 Minggu</b>
-            <strong>30k</strong>
-            <small>10 kuota • Rp3k/script</small>
+            <strong><span class="harga-coret">30k</span>25k</strong>
+            <small>10 kuota • Rp2,5k/script</small>
           </div>
           <div class="promo-mini best">
             <b>1 Bulan</b>
-            <strong>35k</strong>
-            <small>15 kuota • ±Rp2,3k/script</small>
+            <strong><span class="harga-coret">35k</span>30k</strong>
+            <small>15 kuota • Rp2k/script</small>
           </div>
         </div>
         <ul class="promo-list">
@@ -143,6 +142,26 @@
     const db = getFirestore(app);
     const rail = document.getElementById("rail");
     const aman = u => /^https:\/\//.test(u || "") ? u : "";
+    const gantiCommander = t => (t || "").replace(/\bhero\b/gi, m => m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander");
+
+    // Promo diskon 5k berlaku 7 hari (s/d 30 Des 2026)
+    const PROMO_AKHIR = new Date("2026-12-30T23:59:59+07:00").getTime();
+    const sisaMs = PROMO_AKHIR - Date.now();
+    const timerEl = document.getElementById("promoTimer");
+    const pricesEl = document.getElementById("promoPrices");
+    if (sisaMs <= 0) {
+      timerEl.hidden = true;
+      pricesEl.innerHTML = `
+        <div class="promo-mini"><b>1 Minggu</b><strong>20k</strong><small>5 kuota • Rp4k/script</small></div>
+        <div class="promo-mini"><b>2 Minggu</b><strong>30k</strong><small>10 kuota • Rp3k/script</small></div>
+        <div class="promo-mini best"><b>1 Bulan</b><strong>35k</strong><small>15 kuota • ±Rp2,3k/script</small></div>`;
+    } else {
+      const hari = Math.floor(sisaMs / 86400000);
+      const jam = Math.floor((sisaMs % 86400000) / 3600000);
+      timerEl.textContent = hari > 0
+        ? `🔥 Diskon Rp5.000 • Sisa ${hari} hari ${jam} jam`
+        : `🔥 Diskon Rp5.000 • Sisa ${jam} jam lagi`;
+    }
 
     const ICO_FREE = `<span class="ico-badge free" title="Tersedia Gratis" aria-label="Tersedia Gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></span>`;
     const ICO_VIP  = `<span class="ico-badge vip" title="Tersedia Premium" aria-label="Tersedia Premium"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11 5.5 4L12 5l3.5 6L21 7l-1.6 9H4.6L3 7z"/></svg></span>`;
@@ -155,7 +174,7 @@
       const media = document.createElement("div");
       media.className = "card-media";
       const img = document.createElement("img");
-      img.alt = p.judul;
+      img.alt = gantiCommander(p.judul);
       img.loading = "lazy";
       if (aman(p.thumb)) img.src = p.thumb;
 
@@ -171,7 +190,7 @@
       const body = document.createElement("div");
       body.className = "card-body";
       const b = document.createElement("b");
-      b.textContent = p.judul;
+      b.textContent = gantiCommander(p.judul);
 
       const meta = document.createElement("div");
       meta.className = "card-meta";
