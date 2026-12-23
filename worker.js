@@ -4,9 +4,9 @@ const PROYEK = "dozca22-155f2";
 const ADMIN = "dozca222@gmail.com";
 const ASAL = "https://dozca22.github.io";
 const PAKET = {
-  weekly:   { label: "1 Minggu", hari: 7,  kuota: 5,  harga: 15000 },
-  biweekly: { label: "2 Minggu", hari: 14, kuota: 10, harga: 25000 },
-  monthly:  { label: "1 Bulan",  hari: 30, kuota: 15, harga: 30000 }
+  weekly:   { label: "1 Minggu", hari: 7,  kuota: 5,  harga: 20000 },
+  biweekly: { label: "2 Minggu", hari: 14, kuota: 10, harga: 30000 },
+  monthly:  { label: "1 Bulan",  hari: 30, kuota: 15, harga: 35000 }
 };
 const KAT_REQ = ["Commander", "Chessboard", "Efek Hero", "Lainnya"];
 const STATUS_REQ = ["Menunggu", "Diproses", "Selesai"];

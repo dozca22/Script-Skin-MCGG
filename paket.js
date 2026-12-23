@@ -10,9 +10,9 @@ const auth = getAuth(initializeApp({
 }));
 
 const PAKET = {
-  "1 Minggu": { harga: "Rp15.000", nominal: 15000, script: 5, hari: 7 },
-  "2 Minggu": { harga: "Rp25.000", nominal: 25000, script: 10, hari: 14 },
-  "1 Bulan":  { harga: "Rp30.000", nominal: 30000, script: 15, hari: 30 }
+  "1 Minggu": { harga: "Rp20.000", nominal: 20000, script: 5, hari: 7 },
+  "2 Minggu": { harga: "Rp30.000", nominal: 30000, script: 10, hari: 14 },
+  "1 Bulan":  { harga: "Rp35.000", nominal: 35000, script: 15, hari: 30 }
 };
 
 const wadah = document.getElementById("paket");
