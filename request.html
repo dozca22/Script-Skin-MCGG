@@ -1,5 +1,54 @@
 <!DOCTYPE html>
 <html lang="id">
+  <style>
+  :root {
+    --bg: #000;
+    --panel: #1c1c1e;
+    --panel-2: #2c2c2e;
+    --line: #38383a;
+    --mute: #98989f;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Inter", Roboto, sans-serif; }
+
+  /* matikan blur */
+  main > .top, .bawah, .toolbar {
+    background: #000;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* judul besar ala iOS */
+  .page-head h1 { font-size: 34px; font-weight: 800; }
+
+  /* kartu */
+  .form-card, .req-card { border: 0; border-radius: 14px; }
+
+  /* kategori: segmented control */
+  .type-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    padding: 2px;
+    background: var(--panel-2);
+    border-radius: 10px;
+  }
+  .type-chips button {
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: #fff;
+  }
+  .type-chips button[aria-pressed="true"] { background: #636366; color: #fff; }
+
+  /* input dan tombol (16px supaya iPhone tidak auto-zoom) */
+  .form-card input, .form-card textarea {
+    background: var(--panel-2);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+  .form-card .btn-hot { min-height: 50px; border-radius: 14px; font-size: 17px; }
+  </style>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
