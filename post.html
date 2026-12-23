@@ -12,7 +12,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Dozca22</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="kerangka.js" defer></script>
   <script src="efek.js" defer></script>
 </head>
@@ -145,7 +145,7 @@
         </span>
         <span class="sheet-upsell-txt">
           <b>Lebih hemat pakai Membership!</b>
-          <small>Mulai ±Rp2.300/script • 5–15 kuota instan</small>
+          <small id="upsellTxt">Mulai Rp2.000/script (Diskon 5k!) • 5–15 kuota instan</small>
         </span>
         <span class="sheet-upsell-go">Lihat →</span>
       </a>
@@ -177,10 +177,15 @@
     const $ = id => document.getElementById(id);
     const aman = u => /^https:\/\//.test(u || "") ? u : "";
     const WA = "6285604017578";
-    const LINK_PASANG_GLOBAL = "https://youtu.be/CTdfR_I-BEI"; // LINK CARA PASANG DEFAULT UNTUK SEMUA POST
+    const LINK_PASANG_GLOBAL = "https://youtu.be/CTdfR_I-BEI";
     const id = new URLSearchParams(location.search).get("id");
     const teksAsli = t => new DOMParser().parseFromString(t || "", "text/html").documentElement.textContent;
+    const gantiCommander = t => (t || "").replace(/\b(efek\s+hero|hero)\b/gi, m => /^efek/i.test(m) ? m : (m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander"));
     const sibuk = (b, ya) => b.classList.toggle("muat", ya);
+
+    if (Date.now() > new Date("2026-12-30T23:59:59+07:00").getTime()) {
+      $("upsellTxt").textContent = "Mulai ±Rp2.300/script • 5–15 kuota instan";
+    }
 
     const ICO_FREE = `<span class="ico-badge free" title="Tersedia Gratis" aria-label="Tersedia Gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></span>`;
     const ICO_VIP  = `<span class="ico-badge vip" title="Tersedia Premium" aria-label="Tersedia Premium"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11 5.5 4L12 5l3.5 6L21 7l-1.6 9H4.6L3 7z"/></svg></span>`;
@@ -193,7 +198,7 @@
     }
 
     function linkWa() {
-      const pesan = `Halo atmin, mau beli premium ${post.judul}, replace ${pilihan.nama}${auth.currentUser ? ". Email: " + auth.currentUser.email : ""}`;
+      const pesan = `Halo atmin, mau beli premium ${gantiCommander(post.judul)}, replace ${pilihan.nama}${auth.currentUser ? ". Email: " + auth.currentUser.email : ""}`;
       return `https://wa.me/${WA}?text=${encodeURIComponent(pesan)}`;
     }
 
@@ -252,7 +257,7 @@
     function bukaSheet() {
       if (!pilihan || !post) return;
       $("sheetImg").src = aman(pilihan.foto) || aman(post.thumb) || "";
-      $("sheetTitle").textContent = post.judul;
+      $("sheetTitle").textContent = gantiCommander(post.judul);
       $("sheetReplace").textContent = "Replace " + pilihan.nama;
 
       const adaPaywall = !!aman(pilihan.premium);
@@ -345,7 +350,7 @@
             const img = document.createElement("img");
             img.loading = "lazy";
             img.decoding = "async";
-            img.alt = p.judul;
+            img.alt = gantiCommander(p.judul);
             if (aman(p.thumb)) img.src = p.thumb;
 
             const opsi = Array.isArray(p.opsi) ? p.opsi : [];
@@ -359,7 +364,7 @@
             const body = document.createElement("div");
             body.className = "card-body";
             const b = document.createElement("b");
-            b.textContent = p.judul;
+            b.textContent = gantiCommander(p.judul);
             const meta = document.createElement("div");
             meta.className = "card-meta";
             const st = document.createElement("span");
@@ -385,18 +390,19 @@
         post = d.data();
         const kategori = (post.kategori || []).filter(Boolean);
         const opsi = Array.isArray(post.opsi) ? post.opsi : [];
-        document.title = post.judul + " - Dozca22";
-        $("judul").textContent = post.judul;
+        const judulTampil = gantiCommander(post.judul);
+        document.title = judulTampil + " - Dozca22";
+        $("judul").textContent = judulTampil;
 
-        // CEK APAKAH EFEK HERO: JIKA IYA, FOTO DALAM POSTINGAN JADI 16:9
-        const isEfekHero = kategori.some(k => k.toLowerCase().includes("efek")) || (post.judul || "").toLowerCase().includes("efek hero");
+        const isEfekHero = kategori.some(k => k.toLowerCase().includes("efek"))
+          || (post.judul || "").toLowerCase().includes("efek hero");
         if (isEfekHero) {
           $("foto").classList.add("rasio-16-9");
         } else {
           $("foto").classList.remove("rasio-16-9");
         }
 
-        [["index.html", "⌂ Home"], ["scripts.html", "Script"], kategori[0] && ["scripts.html?k=" + encodeURIComponent(kategori[0]), kategori[0]], [null, post.judul]]
+        [["index.html", "⌂ Home"], ["scripts.html", "Script"], kategori[0] && ["scripts.html?k=" + encodeURIComponent(kategori[0]), gantiCommander(kategori[0])], [null, judulTampil]]
           .filter(Boolean)
           .forEach(([h, t]) => {
             const e = document.createElement(h ? "a" : "span");
@@ -407,7 +413,7 @@
 
         if (aman(post.thumb)) {
           $("foto").src = post.thumb;
-          $("foto").alt = post.judul;
+          $("foto").alt = judulTampil;
         }
 
         kategori.forEach(k => {
@@ -415,7 +421,7 @@
           a.className = "tag kat";
           a.style.textDecoration = "none";
           a.href = "scripts.html?k=" + encodeURIComponent(k);
-          a.textContent = k;
+          a.textContent = gantiCommander(k);
           $("kat").append(a);
         });
         if (post.dibuat?.toDate) {
@@ -434,7 +440,7 @@
           const tanya = document.createElement("a");
           tanya.className = "btn-wa";
           tanya.style.marginTop = "12px";
-          tanya.href = `https://wa.me/${WA}?text=${encodeURIComponent("Halo atmin, kapan script " + post.judul + " tersedia?")}`;
+          tanya.href = `https://wa.me/${WA}?text=${encodeURIComponent("Halo atmin, kapan script " + judulTampil + " tersedia?")}`;
           tanya.textContent = "Tanya admin via WhatsApp";
           $("opsiKosong").append(tanya);
         } else {
@@ -477,7 +483,7 @@
           const tbody = t.querySelector("tbody");
           post.fitur.forEach(f => {
             const r = tbody.insertRow();
-            r.insertCell().textContent = teksAsli(f.nama);
+            r.insertCell().textContent = gantiCommander(teksAsli(f.nama));
             [f.gratis, true].forEach(v => {
               const c = r.insertCell();
               c.textContent = v ? "✓" : "✗";
@@ -489,7 +495,6 @@
           $("tabelKosong").hidden = false;
         }
 
-        // VIDEO REVIEW & TUTORIAL PASANG (CARA PASANG SELALU ADA DENGAN LINK GLOBAL)
         const linkPasang = aman(post.pasang) || LINK_PASANG_GLOBAL;
         const videos = [];
         if (aman(post.review)) {

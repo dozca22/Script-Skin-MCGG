@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Dozca22</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6">
   <style>
     main { max-width: 760px; }
     [hidden] { display: none !important; }
@@ -198,9 +198,9 @@
           <label>Email Google member<input id="email" type="email" placeholder="nama@gmail.com"></label>
           <label>Pilih paket
             <select id="paket">
-              <option value="weekly">1 Minggu — Rp20.000 (7 hari, 5 kuota)</option>
-              <option value="biweekly">2 Minggu — Rp30.000 (14 hari, 10 kuota)</option>
-              <option value="monthly">1 Bulan — Rp35.000 (30 hari, 15 kuota)</option>
+              <option value="weekly">1 Minggu — Rp15.000 Promo -5k (normal Rp20.000 • 7 hari, 5 kuota)</option>
+              <option value="biweekly">2 Minggu — Rp25.000 Promo -5k (normal Rp30.000 • 14 hari, 10 kuota)</option>
+              <option value="monthly">1 Bulan — Rp30.000 Promo -5k (normal Rp35.000 • 30 hari, 15 kuota)</option>
             </select>
           </label>
           <button type="button" id="aktif" class="btn-hot">Aktifkan Member</button>
@@ -565,7 +565,6 @@
       kirim($("catat"), "/admin/satuan", { email: $("pembeli").value.trim(), id: $("spost").value, opsi: $("sopsi").value },
         h => "Tercatat untuk " + h.email);
 
-    // --- MANAJEMEN DAFTAR MEMBER ---
     function tglWaktu(t) {
       if (!t) return "—";
       const d = t.toDate ? t.toDate() : new Date(t);
@@ -707,7 +706,6 @@
       $("impor").disabled = false;
     };
 
-    // --- MANAJEMEN REQUEST DI ADMIN (LANGSUNG DARI FIRESTORE) ---
     async function muatRequests() {
       const box = $("daftarReq");
       box.textContent = "Memuat daftar request dari database...";
@@ -715,7 +713,6 @@
         const snap = await getDocs(collection(db, "requests"));
         const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-        // Urutkan request berdasarkan vote terbanyak, lalu tanggal terbaru
         list.sort((a, b) => {
           const va = a.votes || 0, vb = b.votes || 0;
           if (vb !== va) return vb - va;

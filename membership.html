@@ -12,7 +12,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Dozca22 Premium</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="kerangka.js" defer></script>
   <script src="efek.js" defer></script>
 </head>
@@ -29,29 +29,33 @@
       <p>Nikmati akses script premium MCGG langsung dari website tanpa menunggu pengiriman file dari admin.</p>
     </div>
 
+    <div class="promo-banner-diskon" id="promoBanner">
+      🔥 Promo Diskon Rp5.000 untuk semua paket! Berlaku 7 hari (s/d 30 Des 2026)
+    </div>
+
     <div id="paket"></div>
 
     <h2 class="sub">Bandingkan Harga per Script</h2>
-    <div class="price-strip">
+    <div class="price-strip" id="priceStrip">
       <div class="price-chip">
         <b>Satuan WA</b>
         <strong>Rp5.000</strong>
         <small style="color:var(--mute)">1 script</small>
       </div>
       <div class="price-chip">
-        <b>1 Minggu (20k)</b>
-        <strong>Rp4.000</strong>
-        <small>Hemat 20% • 5 kuota</small>
+        <b>1 Minggu (<span class="harga-coret">20k</span>15k)</b>
+        <strong>Rp3.000</strong>
+        <small>Hemat 40% • 5 kuota</small>
       </div>
       <div class="price-chip">
-        <b>2 Minggu (30k)</b>
-        <strong>Rp3.000</strong>
-        <small>Hemat 40% • 10 kuota</small>
+        <b>2 Minggu (<span class="harga-coret">30k</span>25k)</b>
+        <strong>Rp2.500</strong>
+        <small>Hemat 50% • 10 kuota</small>
       </div>
       <div class="price-chip best">
-        <b>1 Bulan (35k)</b>
-        <strong>±Rp2.333</strong>
-        <small>Hemat 53% • 15 kuota</small>
+        <b>1 Bulan (<span class="harga-coret">35k</span>30k)</b>
+        <strong>Rp2.000</strong>
+        <small>Hemat 60% • 15 kuota</small>
       </div>
     </div>
 
@@ -72,6 +76,28 @@
       <div class="step"><i>3</i><div><b>Langsung Aktif</b><span>Admin aktifkan membership di email Google tersebut. Login dengan akun yang sama.</span></div></div>
     </div>
   </main>
+  <script>
+    (() => {
+      const PROMO_AKHIR = new Date("2026-12-30T23:59:59+07:00").getTime();
+      const sisaMs = PROMO_AKHIR - Date.now();
+      const banner = document.getElementById("promoBanner");
+      const strip = document.getElementById("priceStrip");
+      if (sisaMs <= 0) {
+        banner.hidden = true;
+        strip.innerHTML = `
+          <div class="price-chip"><b>Satuan WA</b><strong>Rp5.000</strong><small style="color:var(--mute)">1 script</small></div>
+          <div class="price-chip"><b>1 Minggu (20k)</b><strong>Rp4.000</strong><small>Hemat 20% • 5 kuota</small></div>
+          <div class="price-chip"><b>2 Minggu (30k)</b><strong>Rp3.000</strong><small>Hemat 40% • 10 kuota</small></div>
+          <div class="price-chip best"><b>1 Bulan (35k)</b><strong>±Rp2.333</strong><small>Hemat 53% • 15 kuota</small></div>`;
+      } else {
+        const hari = Math.floor(sisaMs / 86400000);
+        const jam = Math.floor((sisaMs % 86400000) / 3600000);
+        banner.textContent = hari > 0
+          ? `🔥 Promo Diskon Rp5.000 semua paket! Sisa ${hari} hari ${jam} jam lagi (s/d 30 Des)`
+          : `🔥 Promo Diskon Rp5.000 semua paket! Berakhir dalam ${jam} jam lagi`;
+      }
+    })();
+  </script>
   <script type="module" src="akun.js"></script>
   <script type="module" src="paket.js"></script>
 </body>

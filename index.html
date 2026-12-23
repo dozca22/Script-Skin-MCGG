@@ -35,7 +35,7 @@
         <div class="hero-pill">⚡ Update rutin • Gratis &amp; Premium</div>
         <h1 class="hero">Script skin<br>MCGG ada<br><em>di sini.</em></h1>
         <p class="hero-desc">
-          Temukan script skin Commander, Chessboard, &amp; Efek Commander terbaru. Pilih target replace
+          Temukan script skin Commander, Chessboard, &amp; Efek Hero terbaru. Pilih target replace
           (Default, Basic, dll.), cek perbandingan fitur, lalu download versi gratis atau premium.
         </p>
         <div class="hero-cta">
@@ -142,7 +142,7 @@
     const db = getFirestore(app);
     const rail = document.getElementById("rail");
     const aman = u => /^https:\/\//.test(u || "") ? u : "";
-    const gantiCommander = t => (t || "").replace(/\bhero\b/gi, m => m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander");
+    const gantiCommander = t => (t || "").replace(/\b(efek\s+hero|hero)\b/gi, m => /^efek/i.test(m) ? m : (m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander"));
 
     // Promo diskon 5k berlaku 7 hari (s/d 30 Des 2026)
     const PROMO_AKHIR = new Date("2026-12-30T23:59:59+07:00").getTime();

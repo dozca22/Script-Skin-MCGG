@@ -12,7 +12,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Request Script - Dozca22</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="kerangka.js" defer></script>
   <script src="efek.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
             <button type="button" data-kat="Lainnya" aria-pressed="false">Lainnya</button>
           </div>
 
-          <label>Nama hero &amp; skin<input id="judul" maxlength="80" placeholder="Contoh: Fanny Aspirant" required></label>
+          <label>Nama commander &amp; skin<input id="judul" maxlength="80" placeholder="Contoh: Fanny Aspirant" required></label>
           <label>Target replace (opsional)<input id="replace" maxlength="40" placeholder="Default / Basic / Bebas"></label>
           <label>Catatan (opsional)<textarea id="catatan" rows="2" maxlength="200" placeholder="Misal: utamakan efek audio..."></textarea></label>
           <div class="char-count"><span id="hitung">0</span>/200</div>
@@ -108,6 +108,7 @@
 
     const $ = id => document.getElementById(id);
     const amanLink = u => /^(https:\/\/|post\.html\?id=)/.test(u || "") ? u : "";
+    const gantiCommander = t => (t || "").replace(/\b(efek\s+hero|hero)\b/gi, m => /^efek/i.test(m) ? m : (m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander"));
     const tgl = iso => {
       if (!iso) return "";
       const d = iso.toDate ? iso.toDate() : new Date(iso);
@@ -142,7 +143,6 @@
       $("pesan").className = error ? "form-msg err" : "form-msg";
     }
 
-    // Ambil data langsung dari Firestore
     async function muat() {
       try {
         const snap = await getDocs(collection(db, "requests"));
@@ -190,7 +190,7 @@
         vb.type = "button";
         vb.className = "vote-btn";
         vb.setAttribute("aria-pressed", !!item.sudahVote);
-        vb.setAttribute("aria-label", "Vote " + item.judul);
+        vb.setAttribute("aria-label", "Vote " + gantiCommander(item.judul));
         const arrow = document.createElement("span");
         arrow.textContent = "▲";
         const num = document.createElement("b");
@@ -209,11 +209,11 @@
         st.textContent = item.status || "Menunggu";
         const kt = document.createElement("span");
         kt.className = "tag kat";
-        kt.textContent = item.kategori || "Commander";
+        kt.textContent = gantiCommander(item.kategori || "Commander");
         top.append(st, kt);
 
         const title = document.createElement("b");
-        title.textContent = item.judul;
+        title.textContent = gantiCommander(item.judul);
 
         const meta = document.createElement("div");
         meta.className = "req-meta";
@@ -224,7 +224,7 @@
         if (item.catatan) {
           const note = document.createElement("p");
           note.className = "req-note";
-          note.textContent = item.catatan;
+          note.textContent = gantiCommander(item.catatan);
           body.append(note);
         }
 
@@ -273,7 +273,6 @@
       btn.disabled = false;
     }
 
-    // --- LOGIKA ANTI-SPAM & LIMIT REQUEST ---
     $("reqForm").onsubmit = async e => {
       e.preventDefault();
       if (!user) {
@@ -283,26 +282,23 @@
 
       const emailUser = user.email.toLowerCase();
       const judul = $("judul").value.trim();
-      if (judul.length < 3) return setPesan("Nama hero & skin minimal 3 huruf.", true);
+      if (judul.length < 3) return setPesan("Nama commander & skin minimal 3 huruf.", true);
 
-      // 1. CEK DUPLIKASI JUDUL (Biar gak ada request kembar)
       const judulSama = items.find(x => x.judul.toLowerCase() === judul.toLowerCase());
       if (judulSama) {
-        setPesan(`Script "${judulSama.judul}" sudah ada di antrean. Silakan berikan Vote pada antrean yang ada!`, true);
+        setPesan(`Script "${gantiCommander(judulSama.judul)}" sudah ada di antrean. Silakan berikan Vote pada antrean yang ada!`, true);
         return;
       }
 
-      // 2. CEK APAKAH USER MASIH PUNYA REQUEST AKTIF (Status "Menunggu")
       const requestAktif = items.find(x => 
         (x.pemintaEmail === emailUser || x.voters?.includes(emailUser)) &&
         (x.status === "Menunggu")
       );
       if (requestAktif) {
-        setPesan(`Kamu masih punya 1 request aktif: "${requestAktif.judul}". Tunggu admin memprosesnya sebelum kirim baru ya!`, true);
+        setPesan(`Kamu masih punya 1 request aktif: "${gantiCommander(requestAktif.judul)}". Tunggu admin memprosesnya sebelum kirim baru ya!`, true);
         return;
       }
 
-      // 3. CEK COOLDOWN WAKTU (Maksimal 1 kali kirim dalam 24 jam)
       const lastKey = "last_req_" + emailUser;
       const lastTime = localStorage.getItem(lastKey);
       const now = Date.now();
@@ -330,8 +326,7 @@
           dibuat: serverTimestamp()
         };
         const docRef = await addDoc(collection(db, "requests"), payload);
-        
-        // Simpan waktu submit ke localStorage
+
         localStorage.setItem(lastKey, String(now));
 
         items.unshift({ id: docRef.id, ...payload, dibuat: new Date(), sudahVote: true });
@@ -350,7 +345,7 @@
     onAuthStateChanged(auth, u => {
       user = u;
       const logged = !!u;
-      
+
       $("loginGate").hidden = logged;
       $("loginGate").style.display = logged ? "none" : "flex";
 

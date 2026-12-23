@@ -12,7 +12,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Dashboard - Dozca22</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="kerangka.js" defer></script>
   <script src="efek.js" defer></script>
 </head>
@@ -173,7 +173,7 @@
         pInfo.append(buat("b", u.displayName || "Pengguna Dozca22"), buat("p", u.email));
         $("profil").append(pInfo);
 
-        $("status").textContent = aktif ? "Aktif" : "Nonaktif";
+        $("status").textContent = aktif ? "Membership" : "Pengunjung";
         $("status").className = aktif ? "aktif" : "nonaktif";
         $("kuota").textContent = aktif ? `${kuota} script` : "0";
         $("kuotaBar").style.width = aktif ? `${Math.min(100, Math.round((kuota / Math.max(kuota, maxKuota)) * 100))}%` : "0%";
