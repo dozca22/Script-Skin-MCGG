@@ -127,19 +127,40 @@ main > .head {
   background: var(--bg);
   border-bottom: 1px solid var(--line-soft);
 }
-main > .top.melayang,
-main > .head.melayang {
-  background: var(--bg-soft);
-  border-bottom-color: var(--line);
+
+/* 1. TOMBOL GARIS TIGA PINDAH KE PALING KIRI */
+.garis {
+  order: -1; /* Berpindah ke posisi pertama (kiri sebelum title) */
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  font-size: 18px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  margin-right: 2px;
 }
+
+/* 2. JUDUL DOZCA22 DI SEBELAH KANAN TOMBOL GARIS TIGA */
 main > .top > a:first-child,
 main > .head > a:first-child,
 main > .top > span:first-child {
+  order: 0;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 0;
   white-space: nowrap;
+  letter-spacing: 0;
+}
+
+/* 3. AVATAR AKUN TETAP BERADA DI POJOK KANAN ATAS */
+#akun {
+  order: 1;
+  position: relative;
+  margin-left: auto;
   letter-spacing: 0;
 }
 .brand-dot { color: var(--hot); }
