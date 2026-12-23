@@ -216,6 +216,23 @@
       .catch(() => {
         rail.innerHTML = '<div class="empty-box">Gagal memuat postingan terbaru. Coba muat ulang halaman.</div>';
       });
+    document.querySelectorAll('a[href="#membership"]').forEach(link => {
+      link.addEventListener("click", e => {
+        const target = document.getElementById("membership");
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        const paket = document.getElementById("paket");
+        if (paket) {
+          setTimeout(() => {
+            paket.classList.remove("sorot");
+            void paket.offsetWidth;
+            paket.classList.add("sorot");
+            setTimeout(() => paket.classList.remove("sorot"), 900);
+          }, 420);
+        }
+      });
+    });
   </script>
   <script type="module" src="akun.js"></script>
   <script type="module" src="paket.js"></script>
