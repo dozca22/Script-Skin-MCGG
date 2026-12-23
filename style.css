@@ -1715,7 +1715,7 @@ html, body { overflow-x: clip; }
   position: absolute;
   z-index: -1;               /* selalu di belakang teks & tombol */
   top: -4vw;
-  right: -11vw;              /* makin minus = makin ke kanan */
+  right: -14vw;              /* makin minus = makin ke kanan */
   width: min(68vw, 420px);
   pointer-events: none;
   /* bagian bawah memudar ke background */
