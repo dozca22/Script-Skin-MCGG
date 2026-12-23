@@ -2163,3 +2163,258 @@ input, textarea { font-size: 16px; }
 /* Kalau tombol gratis disembunyikan (member aktif / sudah punya), tombol premium otomatis full lebar */
 .dl-stack #g[hidden] { display: none; }
 .dl-stack #g[hidden] + #p { grid-column: 1 / -1; }
+
+/* ===== 1. SCROLL HALUS KE #MEMBERSHIP (LANDING PAGE) ===== */
+html { scroll-behavior: smooth; }
+#membership { scroll-margin-top: calc(var(--header-h) + 16px); }
+
+@keyframes sorotMembership {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.015); }
+  100% { transform: scale(1); }
+}
+#paket.sorot .paket {
+  animation: sorotMembership 0.55s ease-out;
+  box-shadow: 0 0 0 2px var(--hot), 0 12px 26px rgba(255, 138, 31, 0.24);
+}
+.promo-card:active {
+  transform: scale(0.985);
+  border-color: var(--hot);
+}
+
+/* ===== 2. HAPUS HIGHLIGHT BIRU, GANTI AKSEN OREN (FAQ & TAP HP) ===== */
+button, input, textarea, select, a, summary, details, [role="button"], [role="tab"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+details {
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease;
+}
+details summary {
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 0.18s ease;
+}
+details summary:focus-visible { outline: none; }
+details:has(summary:focus-visible) {
+  outline: 2px solid var(--hot);
+  outline-offset: 2px;
+}
+[data-tema="terang"] details:has(summary:focus-visible) {
+  outline-color: var(--hot-txt, var(--hot));
+}
+details:active,
+details:has(summary:active) {
+  background: var(--hot-soft);
+  border-color: rgba(255, 138, 31, 0.55);
+  transform: scale(0.99);
+}
+details[open] {
+  border-color: rgba(255, 138, 31, 0.45);
+}
+details[open] p {
+  animation: fadeUp 0.22s ease-out;
+}
+details summary::after {
+  transition: transform 0.2s ease;
+}
+details[open] summary::after {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  details:hover {
+    background: var(--hot-soft);
+    border-color: rgba(255, 138, 31, 0.5);
+  }
+  details:hover summary { color: var(--hot); }
+  [data-tema="terang"] details:hover summary { color: var(--hot-txt, var(--hot)); }
+}
+
+/* ===== 3. HOVER & ANIMASI HALAMAN POSTINGAN + LIGHTBOX THUMBNAIL ===== */
+.post-layout .panel,
+.post-layout .buy-card,
+#terkaitWrap {
+  animation: fadeUp 0.3s ease-out both;
+}
+
+.cover-wrap {
+  cursor: zoom-in;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cover-wrap::after {
+  content: "⤢";
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #f5f1ec;
+  background: rgba(12, 10, 15, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.cover-wrap img {
+  transition: transform 0.32s ease, opacity 0.22s ease;
+}
+.cover-wrap img.ganti-foto {
+  animation: fotoFade 0.28s ease-out;
+}
+@keyframes fotoFade {
+  from { opacity: 0.45; transform: scale(1.02); }
+  to { opacity: 1; transform: scale(1); }
+}
+.cover-wrap:active {
+  transform: scale(0.985);
+  border-color: var(--hot);
+}
+
+/* Lightbox saat thumbnail diklik */
+.img-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 6, 10, 0.88);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.img-lightbox.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.img-lightbox img {
+  max-width: 100%;
+  max-height: 86vh;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  object-fit: contain;
+  transform: scale(0.93);
+  transition: transform 0.22s ease-out;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.img-lightbox.open img { transform: scale(1); }
+.img-lightbox-close {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 16px;
+}
+html:has(.img-lightbox.open) { overflow: hidden; }
+
+/* Opsi replace, tabel, tag, breadcrumb, video card */
+#rep button {
+  transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+#rep button[aria-pressed="true"] {
+  box-shadow: 0 0 0 1px rgba(255, 138, 31, 0.35), 0 6px 14px rgba(255, 138, 31, 0.16);
+}
+.tag.kat {
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+#tabel tbody tr {
+  transition: background-color 0.15s ease;
+}
+.yt-card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.yt-card:active { transform: scale(0.99); }
+
+@media (hover: hover) {
+  .cover-wrap:hover {
+    border-color: rgba(255, 138, 31, 0.55);
+    box-shadow: 0 10px 26px rgba(255, 138, 31, 0.14);
+  }
+  .cover-wrap:hover img { transform: scale(1.03); }
+  .cover-wrap:hover::after {
+    background: var(--hot);
+    color: #1a0d00;
+    transform: scale(1.08);
+  }
+  #rep button:not([aria-pressed="true"]):hover {
+    border-color: rgba(255, 138, 31, 0.5);
+    background: var(--hot-soft);
+    transform: translateY(-2px);
+  }
+  .tag.kat:hover {
+    border-color: var(--hot);
+    color: var(--hot);
+    background: var(--hot-soft);
+  }
+  [data-tema="terang"] .tag.kat:hover { color: var(--hot-txt, var(--hot)); }
+  .jejak a:hover { color: var(--hot); }
+  [data-tema="terang"] .jejak a:hover { color: var(--hot-txt, var(--hot)); }
+  #tabel tbody tr:hover { background: var(--hot-soft); }
+  .yt-card:hover {
+    border-color: rgba(255, 138, 31, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  }
+}
+
+/* ===== 4. ANIMASI BUKA & TUTUP MENU KANAN ATAS (.pop) ===== */
+.pop {
+  transform-origin: top right;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.16s ease-out,
+    transform 0.16s ease-out,
+    display 0.16s allow-discrete;
+}
+.pop:not([hidden]) { animation: none; }
+.pop[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translateY(-5px) scale(0.96);
+  pointer-events: none;
+}
+@starting-style {
+  .pop:not([hidden]) {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+/* ===== 5. TUKAR KOTAK DOWNLOAD & PERBANDINGAN (HP) + TOMBOL KANAN-KIRI ===== */
+@media (max-width: 899px) {
+  .post-layout > div:first-child { display: contents !important; }
+  .post-layout > div:first-child > :first-child { order: 1; }
+  .buy-sticky { order: 2; }
+  #comparePanel { order: 3; }
+  #ytPanel { order: 4; }
+}
+
+.dl-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dl-stack button {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 10px;
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+.dl-stack #g[hidden] { display: none; }
+.dl-stack #g[hidden] + #p { grid-column: 1 / -1; }
