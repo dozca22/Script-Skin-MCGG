@@ -1963,9 +1963,24 @@ input, textarea { font-size: 16px; }
 .type-chips button[aria-pressed="true"] { background: var(--hot); }
 .hero-left .hero, .hero-left .hero-desc { text-shadow: 0 2px 10px #000, 0 0 4px #000; }
 
-/* TES BLUR */
-main > .top, main > .head, .toolbar, .bawah {
-  background: rgba(0, 0, 0, 0.65) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  backdrop-filter: blur(16px) !important;
+/* ===== MODE TERANG (default tetap gelap) ===== */
+:root[data-tema="terang"] {
+  color-scheme: light;
+  --bg: #f2f2f7; --bg-soft: #fafafa; --panel: #fff; --panel-2: #e9e9ee;
+  --line: #d1d1d6; --line-soft: #e0e0e5; --ink: #1c1c1e; --mute: #63636a; --mute-2: #8a8a90;
+  --hot: #e56f00; --hot-hover: #f57f0d; --hot-soft: rgba(229,111,0,.12);
+  --gold: #e0a100; --gold-hover: #efb00a; --gold-soft: rgba(224,161,0,.14);
+  --free: #087f5b; --free-soft: rgba(8,127,91,.1); --danger: #c92a2a;
 }
+[data-tema="terang"] :is(.sheet-opt-desc, .sum-row, .sheet-upsell-txt small, .req-note, .privasi-card p, .privasi-card li) { color: var(--mute); }
+[data-tema="terang"] .sum-row.total { color: var(--ink); }
+[data-tema="terang"] .sheet-upsell { background: var(--panel-2); }
+[data-tema="terang"] :is(.sheet-badge, .sheet-prod-label, .sheet-replace-pill, .sheet-upsell-txt b, .sheet-upsell-go, .promo-countdown, .promo-banner-diskon, .card-meta .status-vip, #rep .rep-label small:not(.ada-free)) { color: #7a5600; }
+[data-tema="terang"] .sheet-badge { color: #1a1100; }
+[data-tema="terang"] .ico-badge { background: #fff; border-color: var(--line); }
+[data-tema="terang"] :is(.google, .avatar.masuk) { border-color: var(--line); }
+[data-tema="terang"] .hero-left :is(.hero, .hero-desc) { text-shadow: 0 2px 10px var(--bg), 0 0 4px var(--bg); }
+
+#tema { order: 1; margin-left: auto; width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 16px; flex: none; }
+#tema ~ #akun { margin-left: 0; }
+@media (min-width: 900px) { #tema { margin-left: 0; } }

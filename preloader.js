@@ -5,8 +5,8 @@
   const box = document.createElement("div");
   box.style.cssText = "position:fixed;inset:0;z-index:999;display:grid;place-items:center";
   const huruf = [..."Dozca22"].map((h, i) =>
-    `<i style="display:inline-block;font-style:normal;opacity:0;color:${i < 5 ? "#f5f1ec" : "#ff8a1f"}">${h}</i>`).join("");
-  box.innerHTML = '<div style="position:absolute;inset:0;background:#000"></div>' +
+    `<i style="display:inline-block;font-style:normal;opacity:0;color:${i < 5 ? "var(--ink,#f5f1ec)" : "var(--hot,#ff8a1f)"}">${h}</i>`).join("");
+  box.innerHTML = '<div style="position:absolute;inset:0;background:var(--bg,#000)"></div>' +
     `<span style="position:relative;font-size:40px;font-weight:800">${huruf}</span>`;
   document.body.append(box);
   const [bg, teks] = box.children;
