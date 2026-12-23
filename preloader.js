@@ -9,6 +9,12 @@
   document.body.append(box);
   const [bg, teks] = box.children;
 
+    teks.style.cssText += ";-webkit-mask-image:linear-gradient(90deg,#000 33%,transparent 66%);-webkit-mask-size:300% 100%";
+  teks.animate(
+    { webkitMaskPosition: ["100% 0", "0% 0"] },
+    { duration: 900, easing: "ease-out", fill: "both" }
+  );
+
   document.addEventListener("DOMContentLoaded", () => setTimeout(() => {
     const logo = document.querySelector("main > .top > a:first-child, main > .top > span:first-child, main > .head > a:first-child");
     const opsi = { duration: 800, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" };
@@ -29,5 +35,5 @@
       if (logo) logo.style.visibility = "";
       box.remove();
     };
-  }, 900));
+  }, 1500));
 })();
