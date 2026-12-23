@@ -1678,3 +1678,9 @@ th.col-prem { color: var(--gold); }
   .metrics .metric:last-child { grid-column: 1 / -1; }
   .promo-prices { grid-template-columns: 1fr; }
 }
+
+/* Pastikan login gate benar-benar hilang saat sudah login */
+.login-gate[hidden],
+#loginGate[hidden] {
+  display: none !important;
+}
