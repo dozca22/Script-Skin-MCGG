@@ -32,6 +32,7 @@
     <section class="form-card">
       <h2>Ajukan Request Baru</h2>
 
+      <!-- GATE LOGIN (Hanya tampil jika belum login) -->
       <div id="loginGate" class="login-gate">
         <p>Login Google dulu untuk mengirim request atau ikut vote.</p>
         <a href="login.html?ref=request.html" class="google" style="max-width:260px; text-decoration:none; display:inline-flex;">
@@ -39,30 +40,33 @@
         </a>
       </div>
 
-      <div id="userStatus" style="font-size:12px; color:var(--mute); margin-bottom:4px;" hidden>
-        Mengirim sebagai: <b id="userEmailTxt" style="color:var(--ink);"></b>
-      </div>
-
-      <form id="reqForm" hidden>
-        <label>Kategori</label>
-        <div class="type-chips" id="katChips">
-          <button type="button" data-kat="Commander" aria-pressed="true">Commander</button>
-          <button type="button" data-kat="Chessboard" aria-pressed="false">Chessboard</button>
-          <button type="button" data-kat="Efek Hero" aria-pressed="false">Efek Hero</button>
-          <button type="button" data-kat="Lainnya" aria-pressed="false">Lainnya</button>
+      <!-- FORM REQUEST (Hanya tampil jika sudah login) -->
+      <div id="reqFormWrap" hidden>
+        <div style="font-size:12px; color:var(--mute); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--line);">
+          Mengirim sebagai: <b id="userEmailTxt" style="color:var(--ink);"></b>
         </div>
 
-        <label>Nama hero &amp; skin<input id="judul" maxlength="80" placeholder="Contoh: Fanny Aspirant" required></label>
-        <label>Target replace (opsional)<input id="replace" maxlength="40" placeholder="Default / Basic / Bebas"></label>
-        <label>Catatan (opsional)<textarea id="catatan" rows="2" maxlength="200" placeholder="Misal: utamakan efek audio..."></textarea></label>
-        <div class="char-count"><span id="hitung">0</span>/200</div>
+        <form id="reqForm">
+          <label>Kategori</label>
+          <div class="type-chips" id="katChips">
+            <button type="button" data-kat="Commander" aria-pressed="true">Commander</button>
+            <button type="button" data-kat="Chessboard" aria-pressed="false">Chessboard</button>
+            <button type="button" data-kat="Efek Hero" aria-pressed="false">Efek Hero</button>
+            <button type="button" data-kat="Lainnya" aria-pressed="false">Lainnya</button>
+          </div>
 
-        <button type="submit" id="kirim" class="btn-hot" style="width:100%;">Kirim Request</button>
-        <p id="pesan" class="form-msg"></p>
-      </form>
+          <label>Nama hero &amp; skin<input id="judul" maxlength="80" placeholder="Contoh: Fanny Aspirant" required></label>
+          <label>Target replace (opsional)<input id="replace" maxlength="40" placeholder="Default / Basic / Bebas"></label>
+          <label>Catatan (opsional)<textarea id="catatan" rows="2" maxlength="200" placeholder="Misal: utamakan efek audio..."></textarea></label>
+          <div class="char-count"><span id="hitung">0</span>/200</div>
+
+          <button type="submit" id="kirim" class="btn-hot" style="width:100%;">Kirim Request</button>
+          <p id="pesan" class="form-msg"></p>
+        </form>
+      </div>
     </section>
 
-    <!-- Daftar Antrean Request -->
+    <!-- Filter & Sortir Antrean -->
     <div class="req-toolbar">
       <div class="chips" id="statusChips" style="padding:0;">
         <button type="button" data-st="Semua" aria-pressed="true">Semua</button>
@@ -87,7 +91,9 @@
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { API, api } from "./api.js";
+    import { 
+      getFirestore, collection, addDoc, getDocs, doc, updateDoc, arrayUnion, arrayRemove, increment, serverTimestamp 
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
@@ -97,9 +103,15 @@
     };
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
+
     const $ = id => document.getElementById(id);
     const amanLink = u => /^(https:\/\/|post\.html\?id=)/.test(u || "") ? u : "";
-    const tgl = iso => iso ? new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : "";
+    const tgl = iso => {
+      if (!iso) return "";
+      const d = iso.toDate ? iso.toDate() : new Date(iso);
+      return isNaN(d) ? "" : d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+    };
 
     let items = [], kat = "Commander", filterSt = "Semua", user = null;
 
@@ -129,28 +141,37 @@
       $("pesan").className = error ? "form-msg err" : "form-msg";
     }
 
+    // Memuat data langsung dari Firestore (koleksi "requests")
     async function muat() {
       try {
-        const headers = {};
-        const u = auth.currentUser || user;
-        if (u) headers.Authorization = "Bearer " + await u.getIdToken();
-        const r = await fetch(API + "/requests", { headers });
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.pesan || "Gagal memuat");
-        items = d.items || [];
+        const snap = await getDocs(collection(db, "requests"));
+        items = snap.docs.map(d => {
+          const dt = d.data();
+          const voterList = Array.isArray(dt.voters) ? dt.voters : [];
+          return {
+            id: d.id,
+            ...dt,
+            votes: dt.votes || voterList.length || 0,
+            sudahVote: user ? voterList.includes(user.email.toLowerCase()) : false
+          };
+        });
         gambar();
       } catch (e) {
-        $("list").innerHTML = '<div class="empty-box">Gagal memuat daftar request. Coba refresh halaman.</div>';
+        $("list").innerHTML = '<div class="empty-box">Gagal memuat request. Pastikan aturan database Firestore mengizinkan akses.</div>';
         $("info").textContent = "";
       }
     }
 
     function gambar() {
-      let hasil = items.filter(x => filterSt === "Semua" || x.status === filterSt);
+      let hasil = items.filter(x => filterSt === "Semua" || (x.status || "Menunggu") === filterSt);
       if ($("urut").value === "baru") {
-        hasil = [...hasil].sort((a, b) => new Date(b.dibuat || 0) - new Date(a.dibuat || 0));
+        hasil = [...hasil].sort((a, b) => {
+          const ta = a.dibuat?.toMillis ? a.dibuat.toMillis() : new Date(a.dibuat || 0).getTime();
+          const tb = b.dibuat?.toMillis ? b.dibuat.toMillis() : new Date(b.dibuat || 0).getTime();
+          return tb - ta;
+        });
       } else {
-        hasil = [...hasil].sort((a, b) => (b.votes || 0) - (a.votes || 0) || new Date(b.dibuat || 0) - new Date(a.dibuat || 0));
+        hasil = [...hasil].sort((a, b) => (b.votes || 0) - (a.votes || 0));
       }
 
       $("info").textContent = hasil.length ? `${hasil.length} request` : "";
@@ -221,54 +242,61 @@
     }
 
     async function toggleVote(item, btn) {
-      const u = auth.currentUser || user;
-      if (!u) {
+      if (!user) {
         location.href = "login.html?ref=request.html";
         return;
       }
       btn.disabled = true;
+      const ref = doc(db, "requests", item.id);
+      const email = user.email.toLowerCase();
       try {
-        const res = await api(u, "/request/vote", { id: item.id });
-        item.votes = res.votes;
-        item.sudahVote = res.sudahVote;
+        if (item.sudahVote) {
+          await updateDoc(ref, {
+            votes: increment(-1),
+            voters: arrayRemove(email)
+          });
+          item.votes = Math.max(0, (item.votes || 1) - 1);
+          item.sudahVote = false;
+        } else {
+          await updateDoc(ref, {
+            votes: increment(1),
+            voters: arrayUnion(email)
+          });
+          item.votes = (item.votes || 0) + 1;
+          item.sudahVote = true;
+        }
         gambar();
       } catch (e) {
-        alert(e.message);
-        btn.disabled = false;
+        alert("Gagal vote: " + e.message);
       }
+      btn.disabled = false;
     }
 
     $("reqForm").onsubmit = async e => {
       e.preventDefault();
-      const u = auth.currentUser || user;
-      if (!u) {
-        setPesan("Silakan login Google terlebih dahulu.", true);
+      if (!user) {
+        setPesan("Silakan login terlebih dahulu.", true);
         return;
       }
       const judul = $("judul").value.trim();
       if (judul.length < 3) return setPesan("Nama hero & skin minimal 3 huruf.", true);
 
       $("kirim").disabled = true;
-      setPesan("Mengirim...");
+      setPesan("Menyimpan request...");
       try {
         const payload = {
           judul,
           kategori: kat,
           replace: $("replace").value.trim() || "Bebas",
-          catatan: $("catatan").value.trim()
+          catatan: $("catatan").value.trim(),
+          votes: 1,
+          voters: [user.email.toLowerCase()],
+          peminta: user.displayName || user.email,
+          status: "Menunggu",
+          dibuat: serverTimestamp()
         };
-        let baru;
-        try {
-          baru = await api(u, "/request", payload);
-        } catch (err1) {
-          // Fallback coba endpoint /requests bila /request menghasilkan not found
-          if (err1.message && (err1.message.includes("Tidak ada") || err1.message.includes("404"))) {
-            baru = await api(u, "/requests", payload);
-          } else {
-            throw err1;
-          }
-        }
-        if (baru) items.unshift(baru);
+        const docRef = await addDoc(collection(db, "requests"), payload);
+        items.unshift({ id: docRef.id, ...payload, dibuat: new Date(), sudahVote: true });
         $("judul").value = "";
         $("replace").value = "";
         $("catatan").value = "";
@@ -276,7 +304,7 @@
         setPesan("✓ Request berhasil dikirim!");
         gambar();
       } catch (err) {
-        setPesan(err.message || "Gagal mengirim request.", true);
+        setPesan("Gagal: " + err.message, true);
       }
       $("kirim").disabled = false;
     };
@@ -284,9 +312,14 @@
     onAuthStateChanged(auth, u => {
       user = u;
       const logged = !!u;
+      
+      // Sembunyikan gate login dan tampilkan form jika sudah login
       $("loginGate").hidden = logged;
-      $("reqForm").hidden = !logged;
-      $("userStatus").hidden = !logged;
+      $("loginGate").style.display = logged ? "none" : "flex";
+
+      $("reqFormWrap").hidden = !logged;
+      $("reqFormWrap").style.display = logged ? "block" : "none";
+
       if (logged) {
         $("userEmailTxt").textContent = u.displayName ? `${u.displayName} (${u.email})` : u.email;
       }
