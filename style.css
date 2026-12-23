@@ -1931,3 +1931,35 @@ html, body { overflow-x: clip; }
    overflow-x: clip di atas membuat overflow pada body tidak berpengaruh. */
 html:has(.sheet-backdrop.open) { overflow: hidden; }
 .sheet { overscroll-behavior: contain; }
+
+/* ===== TEMA GAYA iOS (tanpa blur) ===== */
+:root {
+  --bg: #000; --bg-soft: #111113; --panel: #1c1c1e; --panel-2: #2c2c2e;
+  --line: #38383a; --line-soft: #262628; --mute: #98989f; --mute-2: #6c6c70;
+  --r: 14px; --r-lg: 18px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, "Inter", Roboto, system-ui, sans-serif; }
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+main > .top, main > .head, .toolbar { background: var(--bg); }
+.bawah { background: var(--panel); border-color: var(--line-soft); }
+.page-head h1 { font-size: 34px; }
+
+/* kartu tanpa garis tepi */
+.card, .panel, .buy-card, .form-card, .req-card, .step, .benefit-card, .price-chip,
+.metric, .profile-card, .list-panel, .dash-login, .privasi-card, details { border-color: transparent; }
+
+/* popup */
+.sheet { background: var(--panel); border-color: var(--line); }
+.sheet-product, .sheet-opt, .sheet-summary { background: var(--panel-2); border-color: transparent; }
+.sheet-opt[aria-checked="true"] { border-color: var(--gold); }
+.sheet-handle { background: #5a5a5e; }
+.modal-box { background: var(--panel); border-color: var(--line); }
+
+/* form: 16px supaya iPhone tidak auto-zoom */
+input, textarea { font-size: 16px; }
+.form-card input, .form-card textarea { background: var(--panel-2); border-color: transparent; }
+.form-card input:focus, .form-card textarea:focus { border-color: var(--hot); }
+.form-card .btn-hot { min-height: 50px; border-radius: 14px; font-size: 17px; }
+.type-chips button { background: var(--panel-2); border-color: transparent; }
+.type-chips button[aria-pressed="true"] { background: var(--hot); }
+.hero-left .hero, .hero-left .hero-desc { text-shadow: 0 2px 10px #000, 0 0 4px #000; }
