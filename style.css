@@ -1714,7 +1714,7 @@ html, body { overflow-x: clip; }
 .hero-mascot {
   position: absolute;
   z-index: -1;               /* selalu di belakang teks & tombol */
-  top: -4vw;
+  top: -9vw;
   right: -14vw;              /* makin minus = makin ke kanan */
   width: min(68vw, 420px);
   pointer-events: none;
