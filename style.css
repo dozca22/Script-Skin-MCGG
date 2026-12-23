@@ -1932,57 +1932,197 @@ html, body { overflow-x: clip; }
 html:has(.sheet-backdrop.open) { overflow: hidden; }
 .sheet { overscroll-behavior: contain; }
 
-/* ===== TEMA GAYA iOS (tanpa blur) ===== */
+/* ===== TEMA GAYA iOS (tanpa blur, warna & font asli tetap) ===== */
 :root {
-  --bg: #000; --bg-soft: #111113; --panel: #1c1c1e; --panel-2: #2c2c2e;
-  --line: #38383a; --line-soft: #262628; --mute: #98989f; --mute-2: #6c6c70;
-  --r: 14px; --r-lg: 18px;
+  --r: 14px;
+  --r-lg: 18px;
 }
-*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-main > .top, main > .head, .toolbar { background: var(--bg); }
-.bawah { background: var(--panel); border-color: var(--line-soft); }
+
+*, *::before, *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+main > .top,
+main > .head,
+.toolbar {
+  background: var(--bg);
+}
+
+.bawah {
+  background: var(--panel);
+  border-color: var(--line-soft);
+}
+
 .page-head h1 { font-size: 34px; }
 
-/* kartu tanpa garis tepi */
-.card, .panel, .buy-card, .form-card, .req-card, .step, .benefit-card, .price-chip,
-.metric, .profile-card, .list-panel, .dash-login, .privasi-card, details { border-color: transparent; }
+/* Kartu bersih tanpa garis tepi keras */
+.card, .panel, .buy-card, .form-card, .req-card, .step, .benefit-card,
+.price-chip, .metric, .profile-card, .list-panel, .dash-login,
+.privasi-card, details {
+  border-color: transparent;
+}
 
-/* popup */
+/* Popup & modal */
 .sheet { background: var(--panel); border-color: var(--line); }
-.sheet-product, .sheet-opt, .sheet-summary { background: var(--panel-2); border-color: transparent; }
+.sheet-product, .sheet-opt, .sheet-summary {
+  background: var(--panel-2);
+  border-color: transparent;
+}
 .sheet-opt[aria-checked="true"] { border-color: var(--gold); }
-.sheet-handle { background: #5a5a5e; }
+.sheet-handle { background: var(--mute-2); }
 .modal-box { background: var(--panel); border-color: var(--line); }
 
-/* form: 16px supaya iPhone tidak auto-zoom */
+/* Form: 16px supaya iPhone tidak auto-zoom */
 input, textarea { font-size: 16px; }
-.form-card input, .form-card textarea { background: var(--panel-2); border-color: transparent; }
+.form-card input, .form-card textarea {
+  background: var(--panel-2);
+  border-color: transparent;
+  font-weight: 400;
+}
 .form-card input:focus, .form-card textarea:focus { border-color: var(--hot); }
-.form-card .btn-hot { min-height: 50px; border-radius: 14px; font-size: 17px; }
+.form-card .btn-hot {
+  min-height: 50px;
+  border-radius: 14px;
+  font-size: 17px;
+}
 .type-chips button { background: var(--panel-2); border-color: transparent; }
-.type-chips button[aria-pressed="true"] { background: var(--hot); }
-.hero-left .hero, .hero-left .hero-desc { text-shadow: 0 2px 10px #000, 0 0 4px #000; }
+.type-chips button[aria-pressed="true"] {
+  background: var(--hot);
+  color: #1a0d00;
+}
 
 /* ===== MODE TERANG (default tetap gelap) ===== */
 :root[data-tema="terang"] {
   color-scheme: light;
-  --bg: #f2f2f7; --bg-soft: #fafafa; --panel: #fff; --panel-2: #e9e9ee;
-  --line: #d1d1d6; --line-soft: #e0e0e5; --ink: #1c1c1e; --mute: #63636a; --mute-2: #8a8a90;
-  --hot: #e56f00; --hot-hover: #f57f0d; --hot-soft: rgba(229,111,0,.12);
-  --gold: #e0a100; --gold-hover: #efb00a; --gold-soft: rgba(224,161,0,.14);
-  --free: #087f5b; --free-soft: rgba(8,127,91,.1); --danger: #c92a2a;
+  --bg: #f2f2f7;
+  --bg-soft: #fafafa;
+  --panel: #fff;
+  --panel-2: #e9e9ee;
+  --line: #d1d1d6;
+  --line-soft: #e0e0e5;
+  --ink: #1c1c1e;
+  --mute: #63636a;
+  --mute-2: #8a8a90;
+
+  /* Tombol tetap pakai oren asli yang segar (kontras dgn #1a0d00 = 7.85:1) */
+  --hot: #ff8a1f;
+  --hot-hover: #f07b0d;
+  --hot-soft: rgba(255, 138, 31, 0.14);
+  /* Khusus teks/link oren di atas putih/abu terang (kontras >= 4.5:1) */
+  --hot-txt: #b84d00;
+
+  --gold: #f5bd2e;
+  --gold-hover: #e5ac18;
+  --gold-soft: rgba(245, 189, 46, 0.18);
+  --free: #087f5b;
+  --free-soft: rgba(8, 127, 91, 0.1);
+  --danger: #c92a2a;
 }
-[data-tema="terang"] :is(.sheet-opt-desc, .sum-row, .sheet-upsell-txt small, .req-note, .privasi-card p, .privasi-card li) { color: var(--mute); }
+
+/* Tombol oren lebih menonjol & bersih di mode terang */
+[data-tema="terang"] :is(.btn-hot, #paket .paket a) {
+  background: var(--hot);
+  border-color: var(--hot);
+  color: #1a0d00;
+  box-shadow: 0 4px 12px rgba(255, 138, 31, 0.28);
+}
+
+[data-tema="terang"] :is(
+  .chips button[aria-pressed="true"],
+  .type-chips button[aria-pressed="true"],
+  #paket .tab button[aria-pressed="true"],
+  .bawah a[aria-current] i
+) {
+  background: var(--hot);
+  border-color: var(--hot);
+  color: #1a0d00;
+}
+
+/* Teks, link, & ikon oren pakai warna lebih pekat biar gampang dibaca */
+[data-tema="terang"] :is(
+  .brand-dot,
+  .hero em,
+  .hero-pill,
+  .promo-eyebrow,
+  .promo-list li::before,
+  .sub,
+  .section-top a,
+  .atas a[aria-current],
+  .daftarmenu a[aria-current],
+  .bawah a[aria-current],
+  .step i,
+  summary::after,
+  #paket li::before,
+  #status,
+  .yt-head a,
+  .yt::after,
+  .profile-fallback,
+  .vote-btn[aria-pressed="true"],
+  .st-diproses,
+  .privasi-card h2 span,
+  .baris small[style*="--hot"]
+) {
+  color: var(--hot-txt);
+}
+
+/* Fokus keyboard jelas di atas latar terang */
+[data-tema="terang"] :is(button, a, input, textarea, select, summary):focus-visible {
+  outline-color: var(--hot-txt);
+}
+
+/* Shadow halus khas iOS untuk mode terang */
+[data-tema="terang"] .bawah {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+}
+[data-tema="terang"] .pop {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+}
+[data-tema="terang"] .modal-box {
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
+}
+
+/* Penyesuaian warna teks sekunder & aksen emas di mode terang */
+[data-tema="terang"] :is(.sheet-opt-desc, .sum-row, .sheet-upsell-txt small, .req-note, .privasi-card p, .privasi-card li) {
+  color: var(--mute);
+}
 [data-tema="terang"] .sum-row.total { color: var(--ink); }
 [data-tema="terang"] .sheet-upsell { background: var(--panel-2); }
-[data-tema="terang"] :is(.sheet-badge, .sheet-prod-label, .sheet-replace-pill, .sheet-upsell-txt b, .sheet-upsell-go, .promo-countdown, .promo-banner-diskon, .card-meta .status-vip, #rep .rep-label small:not(.ada-free)) { color: #7a5600; }
+[data-tema="terang"] :is(.sheet-badge, .sheet-prod-label, .sheet-replace-pill, .sheet-upsell-txt b, .sheet-upsell-go, .promo-countdown, .promo-banner-diskon, .card-meta .status-vip, #rep .rep-label small:not(.ada-free)) {
+  color: #7a5600;
+}
 [data-tema="terang"] .sheet-badge { color: #1a1100; }
 [data-tema="terang"] .ico-badge { background: #fff; border-color: var(--line); }
 [data-tema="terang"] :is(.google, .avatar.masuk) { border-color: var(--line); }
-[data-tema="terang"] .hero-left :is(.hero, .hero-desc) { text-shadow: 0 2px 10px var(--bg), 0 0 4px var(--bg); }
+[data-tema="terang"] .hero-left :is(.hero, .hero-desc) {
+  text-shadow: 0 2px 10px var(--bg), 0 0 4px var(--bg);
+}
 
-#tema { order: 1; margin-left: auto; width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 16px; flex: none; }
+/* Inline hover di desktop untuk mode terang */
+@media (hover: hover) {
+  [data-tema="terang"] :is(.btn-hot, #paket .paket a):hover {
+    background: var(--hot-hover);
+    border-color: var(--hot-hover);
+    box-shadow: 0 6px 16px rgba(240, 123, 13, 0.3);
+  }
+  [data-tema="terang"] .card:hover {
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+  }
+  [data-tema="terang"] .promo-card:hover {
+    box-shadow: 0 12px 26px rgba(255, 138, 31, 0.16);
+  }
+}
+
+/* Tombol tema di header */
+#tema {
+  order: 1;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 16px;
+  flex: none;
+}
 #tema ~ #akun { margin-left: 0; }
 @media (min-width: 900px) { #tema { margin-left: 0; } }
-
-.form-card input, .form-card textarea { font-weight: 400; }
