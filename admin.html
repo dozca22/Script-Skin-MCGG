@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <style>
     main { max-width: 760px; }
+    [hidden] { display: none !important; }
     .admin-tabs {
       display: flex;
       gap: 6px;
@@ -29,7 +30,7 @@
       border-color: var(--hot);
     }
     .admin-sec { margin-top: 14px; }
-    .admin-sec[hidden] { display: none; }
+    .admin-sec[hidden] { display: none !important; }
     .card-form {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -41,7 +42,6 @@
     .card-form h3 { font-size: 18px; margin-bottom: 4px; }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--mute); margin-top: 4px; }
     
-    /* Thumbnail preview rasio 4:3 */
     .thumb-preview {
       width: 100%;
       max-width: 280px;
@@ -52,7 +52,7 @@
       background: var(--bg);
       display: block;
     }
-    .thumb-preview[hidden] { display: none; }
+    .thumb-preview[hidden] { display: none !important; }
     .opsi-box {
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -103,7 +103,6 @@
       border-bottom: 1px solid var(--line);
     }
     .post-row:last-child { border-bottom: none; }
-    /* Thumbnail list admin 4:3 */
     .post-row img {
       width: 64px;
       aspect-ratio: 4 / 3;
@@ -129,7 +128,7 @@
       font-size: 13px;
       font-weight: 700;
     }
-    #statusBar:empty { display: none; }
+    #statusBar:empty { display: none !important; }
   </style>
 </head>
 <body>
@@ -139,7 +138,7 @@
       <span id="akun" style="font-size:12px; color:var(--mute); font-weight:600; margin-left:auto;"></span>
     </div>
 
-    <div style="margin-top:18px;">
+    <div id="loginWrap" style="margin-top:18px;">
       <button id="login" class="btn-hot" style="width:100%;">Login Admin dengan Google</button>
     </div>
 
@@ -207,7 +206,6 @@
           <button type="button" id="aktif" class="btn-hot">Aktifkan Member</button>
         </div>
 
-        <!-- DAFTAR MEMBER -->
         <div class="card-form" style="margin-top:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <h3>Daftar Member Aktif &amp; Terdaftar</h3>
@@ -244,13 +242,14 @@
         </div>
       </section>
 
+      <!-- DAFTAR REQUEST DI ADMIN (TERHUBUNG KE FIRESTORE) -->
       <section id="sec-request" class="admin-sec" hidden>
         <div class="card-form">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <h3>Daftar Request Script</h3>
+            <h3>Daftar Request Script (<span id="jmlReqTxt">0</span>)</h3>
             <button type="button" id="muatReq" style="width:auto; padding:7px 12px; font-size:12px;">Refresh</button>
           </div>
-          <div id="daftarReq"><p style="font-size:13px; margin:0;">Klik Refresh atau buka tab ini untuk memuat.</p></div>
+          <div id="daftarReq"><p style="font-size:13px; margin:0; color:var(--mute);">Memuat daftar request...</p></div>
         </div>
       </section>
     </div>
@@ -259,17 +258,20 @@
   </main>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, getDocs, deleteDoc, query, orderBy, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { 
+      getFirestore, collection, doc, getDoc, getDocs, deleteDoc, updateDoc, query, orderBy, writeBatch, serverTimestamp, Timestamp 
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { api } from "./api.js";
 
-    const app = initializeApp({
+    const firebaseConfig = {
       apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
       authDomain: "dozca22-155f2.firebaseapp.com",
       projectId: "dozca22-155f2",
       appId: "1:826878749908:web:6603948b92f93ac54d1f41"
-    });
+    };
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const auth = getAuth(app), db = getFirestore(app);
     const $ = id => document.getElementById(id);
     const info = t => ($("statusBar").textContent = t);
@@ -302,7 +304,10 @@
 
     function bukaTab(secId) {
       document.querySelectorAll(".admin-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.sec === secId));
-      document.querySelectorAll(".admin-sec").forEach(s => (s.hidden = s.id !== secId));
+      document.querySelectorAll(".admin-sec").forEach(s => {
+        s.hidden = s.id !== secId;
+        s.style.display = s.id === secId ? "block" : "none";
+      });
       if (secId === "sec-member") muatMembers();
       if (secId === "sec-request") muatRequests();
     }
@@ -315,15 +320,21 @@
     };
 
     $("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => info(e.code));
+    
     onAuthStateChanged(auth, u => {
       const ok = u?.email === "dozca222@gmail.com";
       $("panel").hidden = !ok;
-      $("login").hidden = ok;
+      $("panel").style.display = ok ? "block" : "none";
+
+      $("loginWrap").hidden = ok;
+      $("loginWrap").style.display = ok ? "none" : "block";
+
       $("akun").textContent = ok ? u.email : "";
       if (u) info(ok ? "Masuk sebagai admin" : u.email + " bukan admin");
       if (ok) {
         muat();
         muatMembers();
+        muatRequests();
       }
     });
 
@@ -386,7 +397,7 @@
     function reset() {
       editId = null;
       ["judul", "thumb", "kategori", "review"].forEach(i => ($(i).value = ""));
-      $("pasang").value = "https://youtu.be/CTdfR_I-BEI"; // OTOMATIS TERISI LINK CARA PASANG GLOBAL
+      $("pasang").value = "https://youtu.be/CTdfR_I-BEI";
       $("thumbPrev").hidden = true;
       $("fiturList").textContent = "";
       $("opsi").textContent = "";
@@ -464,7 +475,7 @@
       $("thumb").value = p.thumb || "";
       $("thumb").oninput();
       $("review").value = p.review || "";
-      $("pasang").value = p.pasang || "";
+      $("pasang").value = p.pasang || "https://youtu.be/CTdfR_I-BEI";
       $("kategori").value = (p.kategori || []).filter(Boolean).join(", ");
       $("fiturList").textContent = "";
       (p.fitur || []).forEach(f => tambahBarisFitur(f.nama, f.gratis));
@@ -696,17 +707,30 @@
       $("impor").disabled = false;
     };
 
+    // --- MANAJEMEN REQUEST DI ADMIN (LANGSUNG DARI FIRESTORE) ---
     async function muatRequests() {
       const box = $("daftarReq");
-      box.textContent = "Memuat...";
+      box.textContent = "Memuat daftar request dari database...";
       try {
-        const d = await api(auth.currentUser, "/admin/requests");
-        const list = d.items || [];
+        const snap = await getDocs(collection(db, "requests"));
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        // Urutkan request berdasarkan vote terbanyak, lalu tanggal terbaru
+        list.sort((a, b) => {
+          const va = a.votes || 0, vb = b.votes || 0;
+          if (vb !== va) return vb - va;
+          const ta = a.dibuat?.toMillis ? a.dibuat.toMillis() : new Date(a.dibuat || 0).getTime();
+          const tb = b.dibuat?.toMillis ? b.dibuat.toMillis() : new Date(b.dibuat || 0).getTime();
+          return tb - ta;
+        });
+
+        $("jmlReqTxt").textContent = list.length;
         box.textContent = "";
         if (!list.length) {
-          box.innerHTML = '<p style="font-size:13px; margin:0;">Belum ada request masuk.</p>';
+          box.innerHTML = '<p style="font-size:13px; margin:0; color:var(--mute);">Belum ada request yang diajukan oleh pengguna.</p>';
           return;
         }
+
         list.forEach(r => {
           const card = document.createElement("div");
           card.className = "opsi-box";
@@ -716,49 +740,57 @@
           head.className = "opsi-head";
           const title = document.createElement("b");
           title.textContent = `▲ ${r.votes || 0} • ${r.judul}`;
+          
           const del = document.createElement("button");
           del.type = "button";
           del.className = "btn-del";
           del.textContent = "Hapus";
           del.onclick = async () => {
-            if (!confirm(`Hapus request "${r.judul}"?`)) return;
+            if (!confirm(`Hapus request "${r.judul}"? Tindakan ini tidak bisa dibatalkan.`)) return;
             try {
-              await api(auth.currentUser, "/admin/request", { id: r.id, hapus: true });
+              await deleteDoc(doc(db, "requests", r.id));
               info("Request dihapus: " + r.judul);
               muatRequests();
-            } catch (e) { info("Gagal: " + e.message); }
+            } catch (e) { info("Gagal hapus: " + e.message); }
           };
           head.append(title, del);
 
           const meta = document.createElement("small");
-          meta.style.cssText = "display:block; color:var(--mute); font-size:12px; margin-bottom:6px;";
-          meta.textContent = `${r.kategori} • Replace: ${r.replace} • Oleh: ${r.peminta}${r.catatan ? ' • "' + r.catatan + '"' : ""}`;
+          meta.style.cssText = "display:block; color:var(--mute); font-size:12px; margin-bottom:8px; line-height:1.4;";
+          const peminta = r.peminta || r.pemintaEmail || "Anonim";
+          meta.textContent = `${r.kategori} • Replace: ${r.replace || "Bebas"} • Pemohon: ${peminta}${r.catatan ? ' • Catatan: "' + r.catatan + '"' : ""}`;
 
           const row = document.createElement("div");
-          row.style.cssText = "display:grid; gap:6px;";
+          row.style.cssText = "display:grid; gap:8px;";
+          
           const sel = document.createElement("select");
           ["Menunggu", "Diproses", "Selesai"].forEach(st => {
             const opt = new Option(st, st);
             if (r.status === st) opt.selected = true;
             sel.add(opt);
           });
+
           const lnk = document.createElement("input");
-          lnk.placeholder = "Link postingan (opsional, misal: post.html?id=...)";
+          lnk.placeholder = "Link postingan (contoh: post.html?id=...)";
           lnk.value = r.linkPost || "";
+
           const save = document.createElement("button");
           save.type = "button";
           save.className = "btn-hot";
-          save.textContent = "Simpan Status";
+          save.textContent = "Simpan Perubahan";
           save.onclick = async () => {
             save.disabled = true;
             try {
-              await api(auth.currentUser, "/admin/request", { id: r.id, status: sel.value, linkPost: lnk.value.trim() });
-              info(`Status "${r.judul}" disimpan: ${sel.value}`);
-            } catch (e) { info("Gagal: " + e.message); }
+              await updateDoc(doc(db, "requests", r.id), { 
+                status: sel.value, 
+                linkPost: lnk.value.trim() 
+              });
+              info(`Status "${r.judul}" berhasil diubah ke: ${sel.value}`);
+            } catch (e) { info("Gagal simpan: " + e.message); }
             save.disabled = false;
           };
-          row.append(sel, lnk, save);
 
+          row.append(sel, lnk, save);
           card.append(head, meta, row);
           box.append(card);
         });
