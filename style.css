@@ -1919,3 +1919,10 @@ html, body { overflow-x: clip; }
     transition-duration: 0.001ms !important;
   }
 }
+/* Bar pencarian & menu bawah: transparan seperti bar atas */
+.toolbar,
+.bawah {
+  background: rgba(12, 10, 15, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
