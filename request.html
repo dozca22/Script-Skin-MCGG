@@ -15,6 +15,22 @@
   <link rel="stylesheet" href="style.css?v=6">
   <script src="kerangka.js" defer></script>
   <script src="efek.js" defer></script>
+  <script>
+  (() => {
+    const input = document.getElementById("judul");
+    const label = {
+      "Commander": "Nama commander & skin",
+      "Chessboard": "Nama chessboard",
+      "Efek Hero": "Nama hero & efek",
+      "Lainnya": "Nama script / item"
+    };
+    input.placeholder = "Contoh: Aurora KOF";
+    document.getElementById("katChips").addEventListener("click", e => {
+      const b = e.target.closest("[data-kat]");
+      if (b) input.parentNode.firstChild.textContent = label[b.dataset.kat];
+    });
+  })();
+  </script>
 </head>
 <body>
   <main>
