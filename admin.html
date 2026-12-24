@@ -257,6 +257,7 @@
           <p style="font-size:13px; margin:0;">Pilih file <code>data-blogger.json</code>. Kategori kosong/null akan otomatis dibersihkan.</p>
           <input id="berkas" type="file" accept=".json">
           <button type="button" id="impor" class="btn-hot">Import Postingan</button>
+          <button type="button" id="slugLama" class="btn-ghost">Buat link judul untuk postingan lama</button>
         </div>
       </section>
 
@@ -519,6 +520,35 @@
       catch (e) { info("Gagal: " + e.code); }
     }
 
+    function buatSlug(judul, terpakai) {
+      const dasar = judul.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "script";
+      let slug = dasar;
+      for (let n = 2; terpakai.has(slug); n++) slug = dasar + "-" + n;
+      return slug;
+    }
+
+    $("slugLama").onclick = async () => {
+      $("slugLama").disabled = true;
+      try {
+        await muat();
+        const terpakai = new Set(semua.map(p => p.slug));
+        const kosong = semua.filter(p => !p.slug);
+        for (let i = 0; i < kosong.length; i += 400) {
+          const b = writeBatch(db);
+          for (const p of kosong.slice(i, i + 400)) {
+            const slug = buatSlug(p.judul || "", terpakai);
+            terpakai.add(slug);
+            b.set(doc(db, "posts", p.id), { slug }, { merge: true });
+          }
+          await b.commit();
+        }
+        await muat();
+        info(`Link judul dibuat untuk ${kosong.length} postingan.`);
+      } catch (e) { info("Gagal: " + (e.code || e.message)); }
+      $("slugLama").disabled = false;
+    };
+
     $("simpan").onclick = async () => {
       const opsi = [], links = {};
       for (const box of $("opsi").children) {
@@ -549,6 +579,8 @@
         opsi
       };
       const id = editId || doc(collection(db, "posts")).id;
+      // slug dibuat sekali saja, supaya link lama tidak mati kalau judul diubah
+      isi.slug = semua.find(p => p.id === id)?.slug || buatSlug(judul, new Set(semua.map(p => p.slug)));
       const batch = writeBatch(db);
       batch.set(doc(db, "posts", id), editId ? isi : { ...isi, dibuat: serverTimestamp() }, { merge: true });
       batch.set(doc(db, "premium", id), { links });
