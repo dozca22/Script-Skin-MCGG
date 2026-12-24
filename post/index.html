@@ -171,7 +171,7 @@
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, limit, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { api } from "/api.js";
 
     const firebaseConfig = {
@@ -186,7 +186,9 @@
     const aman = u => /^https:\/\//.test(u || "") ? u : "";
     const WA = "6285604017578";
     const LINK_PASANG_GLOBAL = "https://youtu.be/CTdfR_I-BEI";
-    const id = new URLSearchParams(location.search).get("id");
+    let id = new URLSearchParams(location.search).get("id");
+    // Alamat judul: /post/nama-postingan
+    const slug = decodeURIComponent((location.pathname.match(/^\/post\/([^/.]+)\/?$/) || [])[1] || "").toLowerCase();
     const teksAsli = t => new DOMParser().parseFromString(t || "", "text/html").documentElement.textContent;
     const gantiCommander = t => (t || "").replace(/\b(efek\s+hero|hero)\b/gi, m => /^efek/i.test(m) ? m : (m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander"));
     const sibuk = (b, ya) => b.classList.toggle("muat", ya);
@@ -455,7 +457,15 @@
         .catch(() => {});
     }
 
-    getDoc(doc(db, "posts", id || "x"))
+    const cariPost = async () => {
+      if (id || !slug) return getDoc(doc(db, "posts", id || "x"));
+      const hasil = await getDocs(query(collection(db, "posts"), where("slug", "==", slug), limit(1)));
+      if (hasil.empty) return { exists: () => false };
+      id = hasil.docs[0].id;
+      return hasil.docs[0];
+    };
+
+    cariPost()
       .then(d => {
         if (!d.exists()) {
           $("kerangka").hidden = true;
@@ -464,6 +474,8 @@
         }
 
         post = d.data();
+        // link lama ?id= tetap jalan, alamat di browser diganti ke versi judul
+        if (post.slug) history.replaceState(null, "", "/post/" + post.slug);
         const kategori = (post.kategori || []).filter(Boolean);
         const opsi = Array.isArray(post.opsi) ? post.opsi : [];
         const judulTampil = gantiCommander(post.judul);
