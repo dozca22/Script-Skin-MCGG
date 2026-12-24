@@ -207,10 +207,13 @@
         </div>
 
         <div class="card-form" style="margin-top:14px;">
-          <h3>Tambah Kuota Member (Bonus / Kompensasi)</h3>
+          <h3>Atur Kuota Member (Tambah / Kurangi)</h3>
           <label>Email Google member<input id="emailKuota" type="email" placeholder="nama@gmail.com"></label>
-          <label>Jumlah kuota tambahan<input id="jmlKuotaTambah" type="number" min="1" max="100" value="1"></label>
-          <button type="button" id="btnTambahKuota" class="btn-hot">+ Tambah Kuota</button>
+          <label>Jumlah kuota<input id="jmlKuotaTambah" type="number" min="1" max="100" value="1"></label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnTambahKuota" class="btn-hot" style="flex:1; min-width:140px;">+ Tambah Kuota</button>
+            <button type="button" id="btnKurangKuota" class="btn-del" style="flex:1; min-width:140px; padding:12px 18px; font-size:14px; font-weight:800; border-radius:12px;">- Kurangi Kuota</button>
+          </div>
         </div>
         
         <div class="card-form" style="margin-top:14px;">
@@ -584,8 +587,9 @@
       return !isNaN(d.getTime()) && d > new Date();
     }
 
-    async function tambahKuota(m, jumlah, btn) {
-      const n = Math.floor(Number(jumlah));
+    async function ubahKuota(m, delta, btn) {
+      const arah = delta < 0 ? -1 : 1;
+      const n = Math.floor(Math.abs(Number(delta)));
       if (!Number.isFinite(n) || n < 1 || n > 100) {
         info("Jumlah kuota harus angka 1 sampai 100.");
         return false;
@@ -593,31 +597,51 @@
       const email = m.email || m.id;
       const aktif = cekAktif(m.aktifSampai);
       const lama = Number(m.kuota) || 0;
-      const pesan = aktif
-        ? `Tambah +${n} kuota untuk "${email}"?\nKuota: ${lama} → ${lama + n}`
-        : `PERHATIAN: "${email}" sudah EXPIRED!\nTetap tambah +${n} kuota? (Masa aktif tidak berubah.)`;
+
+      if (arah < 0 && lama <= 0) {
+        info(`Kuota "${email}" sudah 0, tidak bisa dikurangi lagi.`);
+        return false;
+      }
+
+      const baru = arah < 0 ? Math.max(0, lama - n) : lama + n;
+      const selisih = Math.abs(baru - lama);
+      const pesan = arah > 0
+        ? (aktif
+          ? `Tambah +${n} kuota untuk "${email}"?\nKuota: ${lama} → ${baru}`
+          : `PERHATIAN: "${email}" sudah EXPIRED!\nTetap tambah +${n} kuota? (Masa aktif tidak berubah.)`)
+        : (lama < n
+          ? `Kurangi -${n} kuota untuk "${email}"?\nSisa kuota kurang dari ${n}, akan diset ke 0.\nKuota: ${lama} → 0`
+          : `Kurangi -${n} kuota untuk "${email}"?\nKuota: ${lama} → ${baru}`);
       if (!confirm(pesan)) return false;
 
       if (btn) btn.disabled = true;
-      info(`Menambah +${n} kuota untuk ${email}...`);
+      info(`${arah > 0 ? `Menambah +${n}` : `Mengurangi -${selisih}`} kuota untuk ${email}...`);
       try {
-        await updateDoc(doc(db, "members", m.id), { kuota: increment(n) });
-        info(`✓ +${n} kuota ditambahkan ke ${email} (total: ${lama + n})`);
+        if (arah > 0) {
+          await updateDoc(doc(db, "members", m.id), { kuota: increment(n) });
+          info(`✓ +${n} kuota ditambahkan ke ${email} (total: ${baru})`);
+        } else {
+          await updateDoc(doc(db, "members", m.id), { kuota: baru });
+          info(`✓ -${selisih} kuota dikurangi dari ${email} (sisa: ${baru})`);
+        }
         await muatMembers();
         return true;
       } catch (err) {
-        info("Gagal tambah kuota: " + (err.message || err.code));
+        info(`Gagal ${arah > 0 ? "tambah" : "kurangi"} kuota: ` + (err.message || err.code));
         return false;
       } finally {
         if (btn) btn.disabled = false;
       }
     }
 
-    $("btnTambahKuota").onclick = async () => {
+    async function prosesFormKuota(arah) {
       const email = $("emailKuota").value.trim().toLowerCase();
-      const jml = $("jmlKuotaTambah").value;
+      const jml = Number($("jmlKuotaTambah").value);
       if (!email) return info("Isi email member dulu.");
-      const btn = $("btnTambahKuota");
+      if (!Number.isFinite(jml) || jml < 1 || jml > 100) {
+        return info("Jumlah kuota harus angka 1 sampai 100.");
+      }
+      const btn = arah > 0 ? $("btnTambahKuota") : $("btnKurangKuota");
       btn.disabled = true;
       try {
         const snap = await getDoc(doc(db, "members", email));
@@ -625,7 +649,7 @@
           info(`Member "${email}" tidak ditemukan. Aktifkan membership dulu.`);
           return;
         }
-        const ok = await tambahKuota({ id: snap.id, ...snap.data() }, jml, btn);
+        const ok = await ubahKuota({ id: snap.id, ...snap.data() }, arah * Math.floor(jml), btn);
         if (ok) {
           $("emailKuota").value = "";
           $("jmlKuotaTambah").value = "1";
@@ -635,7 +659,10 @@
       } finally {
         btn.disabled = false;
       }
-    };
+    }
+
+    $("btnTambahKuota").onclick = () => prosesFormKuota(1);
+    $("btnKurangKuota").onclick = () => prosesFormKuota(-1);
     
     async function muatMembers() {
       const box = $("daftarMember");
@@ -729,13 +756,26 @@
         const kuotaRow = document.createElement("div");
         kuotaRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px;";
 
+        const sisaKuota = Number(m.kuota) || 0;
+
         [1, 2, 5].forEach(n => {
           const b = document.createElement("button");
           b.type = "button";
           b.style.cssText = "width:auto; padding:6px 11px; font-size:12px; color:var(--free); background:var(--free-soft); border-color:rgba(94,224,176,0.35);";
           b.textContent = `+${n}`;
           b.title = `Tambah ${n} kuota`;
-          b.onclick = () => tambahKuota(m, n, b);
+          b.onclick = () => ubahKuota(m, n, b);
+          kuotaRow.append(b);
+        });
+
+        [1, 2, 5].forEach(n => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.style.cssText = "width:auto; padding:6px 11px; font-size:12px; color:var(--danger); background:var(--danger-soft); border-color:rgba(248,113,113,0.35);";
+          b.textContent = `-${n}`;
+          b.title = `Kurangi ${n} kuota`;
+          if (sisaKuota < n) b.disabled = true;
+          b.onclick = () => ubahKuota(m, -n, b);
           kuotaRow.append(b);
         });
 
@@ -752,14 +792,30 @@
         btnCustom.style.cssText = "width:auto; padding:6px 12px; font-size:12px;";
         btnCustom.textContent = "+ Tambah";
         btnCustom.onclick = () => {
-          if (!inpCustom.value.trim()) {
+          const v = Number(inpCustom.value);
+          if (!inpCustom.value.trim() || !Number.isFinite(v) || v < 1 || v > 100) {
             inpCustom.focus();
-            return info("Isi jumlah kuota dulu.");
+            return info("Isi jumlah kuota (1 sampai 100) dulu.");
           }
-          tambahKuota(m, inpCustom.value, btnCustom);
+          ubahKuota(m, Math.floor(v), btnCustom);
         };
 
-        kuotaRow.append(inpCustom, btnCustom);
+        const btnKurang = document.createElement("button");
+        btnKurang.type = "button";
+        btnKurang.className = "btn-del";
+        btnKurang.style.cssText = "width:auto; padding:6px 12px; font-size:12px;";
+        btnKurang.textContent = "- Kurangi";
+        if (sisaKuota < 1) btnKurang.disabled = true;
+        btnKurang.onclick = () => {
+          const v = Number(inpCustom.value);
+          if (!inpCustom.value.trim() || !Number.isFinite(v) || v < 1 || v > 100) {
+            inpCustom.focus();
+            return info("Isi jumlah kuota (1 sampai 100) dulu.");
+          }
+          ubahKuota(m, -Math.floor(v), btnKurang);
+        };
+
+        kuotaRow.append(inpCustom, btnCustom, btnKurang);
         acts.append(btnPilih, btnHapus);
         card.append(head, infoRow, kuotaRow, acts);
         box.append(card);
