@@ -93,9 +93,7 @@
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { 
-      getFirestore, collection, addDoc, getDocs, doc, updateDoc, arrayUnion, arrayRemove, increment, serverTimestamp 
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { API, api } from "/api.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
@@ -105,7 +103,6 @@
     };
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
 
     const $ = id => document.getElementById(id);
     const amanLink = u => /^(https:\/\/|\/?post(\/|\.html)\?id=)/.test(u || "") ? u : "";
@@ -163,20 +160,14 @@
 
     async function muat() {
       try {
-        const snap = await getDocs(collection(db, "requests"));
-        items = snap.docs.map(d => {
-          const dt = d.data();
-          const voterList = Array.isArray(dt.voters) ? dt.voters : [];
-          return {
-            id: d.id,
-            ...dt,
-            votes: dt.votes || voterList.length || 0,
-            sudahVote: user ? voterList.includes(user.email.toLowerCase()) : false
-          };
-        });
+        const headers = user ? { Authorization: "Bearer " + await user.getIdToken() } : {};
+        const r = await fetch(API + "/requests", { headers });
+        const hasil = await r.json();
+        if (!r.ok) throw new Error(hasil.pesan || "Gagal");
+        items = hasil.items;
         gambar();
       } catch (e) {
-        $("list").innerHTML = '<div class="empty-box">Gagal memuat request. Pastikan aturan database Firestore sudah di-publish.</div>';
+        $("list").innerHTML = '<div class="empty-box">Gagal memuat request. Coba refresh halaman.</div>';
         $("info").textContent = "";
       }
     }
@@ -266,24 +257,10 @@
         return;
       }
       btn.disabled = true;
-      const ref = doc(db, "requests", item.id);
-      const email = user.email.toLowerCase();
       try {
-        if (item.sudahVote) {
-          await updateDoc(ref, {
-            votes: increment(-1),
-            voters: arrayRemove(email)
-          });
-          item.votes = Math.max(0, (item.votes || 1) - 1);
-          item.sudahVote = false;
-        } else {
-          await updateDoc(ref, {
-            votes: increment(1),
-            voters: arrayUnion(email)
-          });
-          item.votes = (item.votes || 0) + 1;
-          item.sudahVote = true;
-        }
+        const h = await api(user, "/request/vote", { id: item.id });
+        item.votes = h.votes;
+        item.sudahVote = h.sudahVote;
         gambar();
       } catch (e) {
         alert("Gagal vote: " + e.message);
@@ -308,46 +285,16 @@
         return;
       }
 
-      const requestAktif = items.find(x => 
-        (x.pemintaEmail === emailUser || x.voters?.includes(emailUser)) &&
-        (x.status === "Menunggu")
-      );
-      if (requestAktif) {
-        setPesan(`Kamu masih punya 1 request aktif: "${gantiCommander(requestAktif.judul)}". Tunggu admin memprosesnya sebelum kirim baru ya!`, true);
-        return;
-      }
-
-      const lastKey = "last_req_" + emailUser;
-      const lastTime = localStorage.getItem(lastKey);
-      const now = Date.now();
-      const ONE_DAY = 24 * 60 * 60 * 1000;
-
-      if (lastTime && (now - Number(lastTime)) < ONE_DAY) {
-        const sisaJam = Math.ceil((ONE_DAY - (now - Number(lastTime))) / (1000 * 60 * 60));
-        setPesan(`Kamu sudah mengirim request hari ini. Tunggu sekitar ${sisaJam} jam lagi untuk request berikutnya.`, true);
-        return;
-      }
-
       $("kirim").disabled = true;
       setPesan("Menyimpan request...");
       try {
-        const payload = {
+        const baru = await api(user, "/request", {
           judul,
           kategori: kat,
-          replace: $("replace").value.trim() || "Bebas",
-          catatan: $("catatan").value.trim(),
-          votes: 1,
-          voters: [emailUser],
-          peminta: user.displayName || user.email,
-          pemintaEmail: emailUser,
-          status: "Menunggu",
-          dibuat: serverTimestamp()
-        };
-        const docRef = await addDoc(collection(db, "requests"), payload);
-
-        localStorage.setItem(lastKey, String(now));
-
-        items.unshift({ id: docRef.id, ...payload, dibuat: new Date(), sudahVote: true });
+          replace: $("replace").value.trim(),
+          catatan: $("catatan").value.trim()
+        });
+        items.unshift(baru);
         $("judul").value = "";
         $("replace").value = "";
         $("catatan").value = "";
