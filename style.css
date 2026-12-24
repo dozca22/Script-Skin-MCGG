@@ -2758,3 +2758,6 @@ html:has(.img-lightbox.open) { overflow: hidden; }
   color: var(--gold-txt);
   background: rgba(242, 183, 36, 0.2);
 }
+
+/* Tombol file backup */
+#bk:not([hidden]) { display: block; padding: 11px; border: 1px solid var(--line); border-radius: 12px; font-weight: 700; text-decoration: none; }

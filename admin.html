@@ -161,6 +161,7 @@
           <label>Kategori (pisah koma)<input id="kategori" placeholder="Commander, KOF"></label>
           <label>Link YouTube review<input id="review" placeholder="https://youtu.be/..."></label>
           <label>Link YouTube cara pasang<input id="pasang" placeholder="https://youtu.be/..."></label>
+          <label>Link file backup untuk semua replace (Commander)<input id="backup" placeholder="https://..."></label>
 
           <div>
             <label>Fitur (centang "Gratis" jika tersedia di versi gratis)</label>
@@ -400,20 +401,22 @@
         <label>Link foto khusus (opsional)<input placeholder="https://..."></label>
         <label>Link gratis (Move2link, boleh kosong)<input placeholder="https://..."></label>
         <label>Link premium Move2link (non-member)<input placeholder="https://..."></label>
-        <label>Link premium MediaFire (member)<input placeholder="https://..."></label>`;
+        <label>Link premium MediaFire (member)<input placeholder="https://..."></label>
+        <label>Link backup khusus replace ini (Chessboard / Efek Hero)<input placeholder="https://..."></label>`;
       const i = box.querySelectorAll("input");
       i[0].value = v.nama || "";
       i[1].value = v.foto || "";
       i[2].value = v.gratis || "";
       i[3].value = v.premium || "";
       i[4].value = mediafire;
+      i[5].value = v.backup || "";
       box.querySelector(".btn-del").onclick = () => box.remove();
       $("opsi").append(box);
     }
 
     function reset() {
       editId = null;
-      ["judul", "thumb", "kategori", "review"].forEach(i => ($(i).value = ""));
+      ["judul", "thumb", "kategori", "review", "backup"].forEach(i => ($(i).value = ""));
       $("pasang").value = "https://youtu.be/CTdfR_I-BEI";
       $("thumbPrev").hidden = true;
       $("fiturList").textContent = "";
@@ -492,6 +495,7 @@
       $("thumb").value = p.thumb || "";
       $("thumb").oninput();
       $("review").value = p.review || "";
+      $("backup").value = p.backup || "";
       $("pasang").value = p.pasang || "https://youtu.be/CTdfR_I-BEI";
       $("kategori").value = (p.kategori || []).filter(Boolean).join(", ");
       $("fiturList").textContent = "";
@@ -518,9 +522,9 @@
     $("simpan").onclick = async () => {
       const opsi = [], links = {};
       for (const box of $("opsi").children) {
-        const [nama, foto, gratis, premium, mediafire] = [...box.querySelectorAll("input")].map(i => i.value.trim());
+        const [nama, foto, gratis, premium, mediafire, backup] = [...box.querySelectorAll("input")].map(i => i.value.trim());
         if (!nama || (!gratis && !premium && !mediafire)) continue;
-        opsi.push({ nama, foto, gratis, premium });
+        opsi.push({ nama, foto, gratis, premium, backup });
         if (mediafire) links[nama] = mediafire;
       }
       const judul = $("judul").value.trim();
@@ -538,6 +542,7 @@
         judul,
         thumb: $("thumb").value.trim(),
         review: $("review").value.trim(),
+        backup: $("backup").value.trim(),
         pasang: $("pasang").value.trim() || "https://youtu.be/CTdfR_I-BEI",
         kategori,
         fitur,
