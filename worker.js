@@ -378,8 +378,8 @@ async function adminRequest(env, data) {
   }
   const status = STATUS_REQ.includes(data.status) ? data.status : "Menunggu";
   const linkPost = String(data.linkPost || "").trim();
-  if (linkPost && !/^(https:\/\/|post\.html\?id=)/.test(linkPost)) {
-    throw new Gagal("Link postingan harus diawali https:// atau post.html?id=");
+  if (linkPost && !/^(https:\/\/|\/?post(\/|\.html)\?id=)/.test(linkPost)) {
+    throw new Gagal("Link postingan harus diawali https:// atau /post/?id=");
   }
   const hasil = await transaksi(env, async ambil => {
     const [r] = await ambil(`requests/${id}`);

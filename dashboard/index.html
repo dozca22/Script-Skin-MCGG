@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Dashboard member Dozca22.">
+  <meta property="og:title" content="Dashboard - Dozca22">
+  <meta property="og:description" content="Cek status membership, kuota, dan riwayat script Dozca22.">
+  <meta property="og:image" content="https://dozca22.github.io/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Dashboard - Dozca22</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <script src="/tema.js"></script>
+  <link rel="stylesheet" href="/style.css?v=10">
+  <script src="/kerangka.js" defer></script>
+  <script src="/efek.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <a href="/">Dozca<span class="brand-dot">22</span></a>
+      <div id="akun"></div>
+    </div>
+
+    <div id="memuat" style="margin-top:18px;">
+      <i class="sk sk-teks" style="height:82px; border-radius:20px;"></i>
+      <div class="metrics">
+        <i class="sk sk-teks" style="height:74px; border-radius:14px; margin:0"></i>
+        <i class="sk sk-teks" style="height:74px; border-radius:14px; margin:0"></i>
+        <i class="sk sk-teks" style="height:74px; border-radius:14px; margin:0"></i>
+      </div>
+    </div>
+
+    <div id="belumLogin" class="dash-login" hidden>
+      <h2>Masuk ke Akun Dozca22</h2>
+      <p>Login dengan akun Google untuk melihat status membership, sisa kuota, dan script yang sudah kamu miliki.</p>
+      <a href="/login/?ref=/dashboard/" class="google" style="max-width:280px; margin:0 auto; text-decoration:none; display:inline-flex;">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Masuk dengan Google
+      </a>
+    </div>
+
+    <p id="info" style="margin-top:16px" hidden></p>
+
+    <div id="isi" hidden>
+      <div class="profile-card" id="profil"></div>
+      <div class="alert-ingat" id="ingat" hidden></div>
+
+      <div class="metrics">
+        <div class="metric">
+          <small>Status</small>
+          <b id="status">-</b>
+        </div>
+        <div class="metric">
+          <small>Sisa Kuota</small>
+          <b id="kuota">0</b>
+          <div class="progress-track"><div class="progress-fill" id="kuotaBar" style="width:0%"></div></div>
+        </div>
+        <div class="metric">
+          <small>Aktif Sampai</small>
+          <b id="sampai" style="font-size:15px;">-</b>
+        </div>
+      </div>
+
+      <a class="btn-hot" href="/membership/" id="panjang" style="width:100%;">Perpanjang Membership</a>
+
+      <div class="dash-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="punya" aria-selected="true">Script Saya</button>
+        <button type="button" role="tab" data-tab="riwayat" aria-selected="false">Riwayat</button>
+        <button type="button" role="tab" data-tab="transaksi" aria-selected="false">Transaksi</button>
+      </div>
+
+      <div class="list-panel" id="punya"></div>
+      <div class="list-panel" id="riwayat" hidden></div>
+      <div class="list-panel" id="transaksi" hidden></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { api } from "/api.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
+      authDomain: "dozca22-155f2.firebaseapp.com",
+      projectId: "dozca22-155f2",
+      appId: "1:826878749908:web:6603948b92f93ac54d1f41"
+    });
+    const auth = getAuth(app);
+    const $ = id => document.getElementById(id);
+    const buat = (tag, teks) => { const e = document.createElement(tag); e.textContent = teks; return e; };
+    const tgl = t => new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+
+    document.querySelectorAll(".dash-tabs button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".dash-tabs button").forEach(b => b.setAttribute("aria-selected", b === btn));
+        ["punya", "riwayat", "transaksi"].forEach(k => ($(k).hidden = k !== btn.dataset.tab));
+      };
+    });
+
+    function daftar(id, data, isi, kosongTeks, tombolCta) {
+      $(id).textContent = "";
+      if (!data.length) {
+        const box = document.createElement("div");
+        box.className = "empty-state";
+        box.append(buat("p", kosongTeks));
+        if (tombolCta) {
+          const a = document.createElement("a");
+          a.className = "btn-hot";
+          a.href = "/scripts/";
+          a.textContent = "Jelajahi Script";
+          box.append(a);
+        }
+        $(id).append(box);
+        return;
+      }
+      data.forEach(x => {
+        const [judul, ket, link] = isi(x);
+        const el = document.createElement(link ? "a" : "div");
+        el.className = "baris";
+        if (link) el.href = link;
+        const wrap = document.createElement("div");
+        wrap.append(buat("span", judul), buat("small", ket));
+        el.append(wrap);
+        if (link) {
+          const panah = buat("small", "Buka →");
+          panah.style.color = "var(--hot)";
+          panah.style.fontWeight = "800";
+          el.append(panah);
+        }
+        $(id).append(el);
+      });
+    }
+
+    onAuthStateChanged(auth, async u => {
+      $("isi").hidden = true;
+      $("info").hidden = true;
+      $("belumLogin").hidden = true;
+
+      if (!u) {
+        $("memuat").hidden = true;
+        $("belumLogin").hidden = false;
+        return;
+      }
+
+      $("memuat").hidden = false;
+      try {
+        const d = await api(u, "/saya");
+        const m = d.member;
+        const aktif = m && new Date(m.aktifSampai) > new Date();
+        const kuota = m?.kuota || 0;
+        const pkt = (m?.paket || "").toLowerCase();
+        const maxKuota = pkt.includes("week") && !pkt.includes("bi") || pkt.includes("1 minggu")
+          ? 5
+          : pkt.includes("bi") || pkt.includes("2 minggu")
+            ? 10
+            : 15;
+
+        $("profil").textContent = "";
+        if (u.photoURL) {
+          const i = document.createElement("img");
+          i.src = u.photoURL;
+          i.referrerPolicy = "no-referrer";
+          i.alt = "";
+          $("profil").append(i);
+        } else {
+          const fb = buat("div", (u.displayName || u.email || "?")[0].toUpperCase());
+          fb.className = "profile-fallback";
+          $("profil").append(fb);
+        }
+        const pInfo = document.createElement("div");
+        pInfo.append(buat("b", u.displayName || "Pengguna Dozca22"), buat("p", u.email));
+        $("profil").append(pInfo);
+
+        $("status").textContent = aktif ? "Membership" : "Pengunjung";
+        $("status").className = aktif ? "aktif" : "nonaktif";
+        $("kuota").textContent = aktif ? `${kuota} script` : "0";
+        $("kuotaBar").style.width = aktif ? `${Math.min(100, Math.round((kuota / Math.max(kuota, maxKuota)) * 100))}%` : "0%";
+        $("sampai").textContent = aktif ? tgl(m.aktifSampai) : "—";
+        $("panjang").textContent = aktif ? `Perpanjang (${m.paket || "Member"})` : "Lihat Paket Membership";
+
+        const hari = m ? Math.round((new Date(m.aktifSampai).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000) : -1;
+        $("ingat").hidden = !(aktif && hari >= 0 && hari <= 3);
+        $("ingat").textContent = hari === 0
+          ? "⚠️ Membership kamu berakhir hari ini. Perpanjang sebelum habis agar sisa kuota tidak hangus."
+          : `⚠️ Membership kamu berakhir ${hari} hari lagi.`;
+
+        daftar(
+          "punya",
+          d.punya || [],
+          x => [`${x.judul} (${x.opsi})`, x.sumber || "Dimiliki", "/post/?id=" + encodeURIComponent(x.id)],
+          "Belum ada script yang kamu miliki.",
+          true
+        );
+        daftar(
+          "riwayat",
+          d.riwayat || [],
+          x => [`${x.judul} (${x.opsi})`, [x.kategori, tgl(x.tanggal), x.sumber, x.status].filter(Boolean).join(" • ")],
+          "Belum ada riwayat download.",
+          false
+        );
+        daftar(
+          "transaksi",
+          d.transaksi || [],
+          x => [x.jenis, `Rp${Number(x.harga || 0).toLocaleString("id-ID")} • ${tgl(x.tanggal)}`],
+          "Belum ada riwayat transaksi.",
+          false
+        );
+
+        $("memuat").hidden = true;
+        $("isi").hidden = false;
+      } catch (e) {
+        $("memuat").hidden = true;
+        $("info").hidden = false;
+        $("info").textContent = "Gagal memuat dashboard: " + e.message;
+      }
+    });
+  </script>
+  <script type="module" src="/akun.js"></script>
+</body>
+</html>

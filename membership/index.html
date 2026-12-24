@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Download script skin MCGG, gratis dan premium.">
+  <meta property="og:title" content="Dozca22 Premium">
+  <meta property="og:description" content="Membership script skin MCGG Dozca22.">
+  <meta property="og:image" content="https://dozca22.github.io/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Dozca22 Premium</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <script src="/tema.js"></script>
+  <link rel="stylesheet" href="/style.css?v=10">
+  <script src="/kerangka.js" defer></script>
+  <script src="/efek.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <a href="/">Dozca<span class="brand-dot">22</span></a>
+      <div id="akun"></div>
+    </div>
+
+    <div class="mem-hero">
+      <div class="hero-pill">👑 Dozca22 Premium</div>
+      <h1>Lebih Hemat &amp; Download Instan</h1>
+      <p>Nikmati akses script premium MCGG langsung dari website tanpa menunggu pengiriman file dari admin.</p>
+    </div>
+
+    <div class="promo-banner-diskon" id="promoBanner">
+      🔥 Promo Diskon Rp5.000 untuk semua paket! Berlaku 7 hari (s/d 30 Des 2026)
+    </div>
+
+    <div id="paket"></div>
+
+    <h2 class="sub">Bandingkan Harga per Script</h2>
+    <div class="price-strip" id="priceStrip">
+      <div class="price-chip">
+        <b>Satuan WA</b>
+        <strong>Rp5.000</strong>
+        <small style="color:var(--mute)">1 script</small>
+      </div>
+      <div class="price-chip">
+        <b>1 Minggu (<span class="harga-coret">20k</span>15k)</b>
+        <strong>Rp3.000</strong>
+        <small>Hemat 40% • 5 kuota</small>
+      </div>
+      <div class="price-chip">
+        <b>2 Minggu (<span class="harga-coret">30k</span>25k)</b>
+        <strong>Rp2.500</strong>
+        <small>Hemat 50% • 10 kuota</small>
+      </div>
+      <div class="price-chip best">
+        <b>1 Bulan (<span class="harga-coret">35k</span>30k)</b>
+        <strong>Rp2.000</strong>
+        <small>Hemat 60% • 15 kuota</small>
+      </div>
+    </div>
+
+    <h2 class="sub">Kenapa Harus Dozca22 Premium?</h2>
+    <div class="benefit-grid">
+      <div class="benefit-card"><b>Script Premium</b><span>Pilih script premium sesuai kuota paket: 5 (1 Minggu), 10 (2 Minggu), atau 15 (1 Bulan).</span></div>
+      <div class="benefit-card"><b>Complete Skill Effects</b><span>Nikmati script dengan efek skill &amp; audio lengkap untuk pengalaman bermain lebih mantap.</span></div>
+      <div class="benefit-card"><b>Instant Download</b><span>Download script langsung lewat website tanpa menunggu balasan admin.</span></div>
+      <div class="benefit-card"><b>Free Re-download</b><span>Download kembali script yang sudah pernah diambil tanpa potong kuota, meski masa aktif habis.</span></div>
+      <div class="benefit-card"><b>Latest Script Updates</b><span>Akses script premium terbaru yang rilis selama membership kamu aktif.</span></div>
+      <div class="benefit-card"><b>Flexible Selection</b><span>Bebas pilih kategori Commander, Chessboard, atau Efek Hero &amp; opsi replace sesuai kebutuhan.</span></div>
+    </div>
+
+    <h2 class="sub">Cara Aktivasi</h2>
+    <div class="steps">
+      <div class="step"><i>1</i><div><b>Pilih Paket &amp; Login</b><span>Pilih paket 1 Minggu, 2 Minggu, atau 1 Bulan, login Google, lalu lanjut ke WhatsApp admin.</span></div></div>
+      <div class="step"><i>2</i><div><b>Bayar &amp; Konfirmasi</b><span>Lakukan pembayaran lalu kirim bukti ke admin untuk diverifikasi.</span></div></div>
+      <div class="step"><i>3</i><div><b>Langsung Aktif</b><span>Admin aktifkan membership di email Google tersebut. Login dengan akun yang sama.</span></div></div>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const PROMO_AKHIR = new Date("2026-12-30T23:59:59+07:00").getTime();
+      const sisaMs = PROMO_AKHIR - Date.now();
+      const banner = document.getElementById("promoBanner");
+      const strip = document.getElementById("priceStrip");
+      if (sisaMs <= 0) {
+        banner.hidden = true;
+        strip.innerHTML = `
+          <div class="price-chip"><b>Satuan WA</b><strong>Rp5.000</strong><small style="color:var(--mute)">1 script</small></div>
+          <div class="price-chip"><b>1 Minggu (20k)</b><strong>Rp4.000</strong><small>Hemat 20% • 5 kuota</small></div>
+          <div class="price-chip"><b>2 Minggu (30k)</b><strong>Rp3.000</strong><small>Hemat 40% • 10 kuota</small></div>
+          <div class="price-chip best"><b>1 Bulan (35k)</b><strong>±Rp2.333</strong><small>Hemat 53% • 15 kuota</small></div>`;
+      } else {
+        const hari = Math.floor(sisaMs / 86400000);
+        const jam = Math.floor((sisaMs % 86400000) / 3600000);
+        banner.textContent = hari > 0
+          ? `🔥 Promo Diskon Rp5.000 semua paket! Sisa ${hari} hari ${jam} jam lagi (s/d 30 Des)`
+          : `🔥 Promo Diskon Rp5.000 semua paket! Berakhir dalam ${jam} jam lagi`;
+      }
+    })();
+  </script>
+  <script type="module" src="/akun.js"></script>
+  <script type="module" src="/paket.js"></script>
+</body>
+</html>

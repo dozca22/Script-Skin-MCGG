@@ -39,7 +39,7 @@ function pasangModalLogout() {
   wrap.querySelector("#btnYaLogout").onclick = async () => {
     try {
       await signOut(auth);
-      location.href = "index.html";
+      location.href = "/";
     } catch (err) {
       alert("Gagal logout: " + err.message);
     }
@@ -59,11 +59,11 @@ if (akunEl) {
   onAuthStateChanged(auth, user => {
     akunEl.innerHTML = "";
     if (!user) {
-      // Belum login -> tombol mengarah ke halaman login.html (bukan langsung popup)
+      // Belum login -> tombol mengarah ke halaman login (bukan langsung popup)
       const ref = encodeURIComponent(location.pathname + location.search);
       const a = document.createElement("a");
       a.className = "avatar masuk";
-      a.href = `login.html?ref=${ref}`;
+      a.href = `/login/?ref=${ref}`;
       a.innerHTML = `<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Login`;
       akunEl.appendChild(a);
       return;
@@ -88,11 +88,11 @@ if (akunEl) {
         <b>${user.displayName || "Pengguna Dozca22"}</b>
         <small>${user.email}</small>
       </div>
-      <a href="dashboard.html">
+      <a href="/dashboard/">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         Dashboard
       </a>
-      <a href="membership.html">
+      <a href="/membership/">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         Membership
       </a>

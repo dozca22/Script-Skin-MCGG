@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Download script skin MCGG, gratis dan premium.">
+  <meta property="og:title" content="Dozca22">
+  <meta property="og:description" content="Download script skin MCGG, gratis dan premium.">
+  <meta property="og:image" content="https://dozca22.github.io/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Dozca22</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <script src="/tema.js"></script>
+  <link rel="stylesheet" href="/style.css?v=10">
+  <script src="/kerangka.js" defer></script>
+  <script src="/efek.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <a href="/scripts/">← SCRIPT</a>
+      <div id="akun"></div>
+    </div>
+
+    <div id="kerangka">
+      <i class="sk sk-foto" style="margin-top:18px"></i>
+      <i class="sk sk-teks" style="width:65%"></i>
+      <i class="sk sk-teks" style="width:40%"></i>
+      <i class="sk sk-teks" style="height:64px"></i>
+    </div>
+    <p id="info" style="margin-top:16px"></p>
+
+    <div id="isi" hidden>
+      <nav class="jejak" id="jejak" aria-label="Posisi halaman"></nav>
+
+      <div class="post-layout">
+        <div style="display:grid; gap:18px;">
+          <div>
+            <div class="cover-wrap">
+              <img id="foto" class="full" decoding="async" alt="">
+            </div>
+            <h1 class="judul" id="judul"></h1>
+            <div class="post-meta-row" id="kat"></div>
+          </div>
+
+          <section class="panel" id="comparePanel">
+            <h2>Perbandingan Gratis vs Premium</h2>
+            <p style="font-size:13px; margin:0;">Cek fitur yang didapat sebelum memilih versi download.</p>
+            <div class="table-wrap" id="tabelWrap">
+              <table id="tabel"></table>
+            </div>
+            <p id="tabelKosong" hidden style="font-size:13px; margin:12px 0 0; color:var(--mute);">
+              Daftar fitur detail belum ditambahkan. Versi Premium mendukung download instan (member) &amp; paket lengkap.
+            </p>
+          </section>
+
+          <section class="panel" id="ytPanel" hidden>
+            <h2>Video Preview &amp; Tutorial</h2>
+            <div class="yt-grid" id="yt"></div>
+          </section>
+        </div>
+
+        <div class="buy-sticky">
+          <aside class="buy-card">
+            <h2 class="buy-card-title" id="judulPilih">Pilih skin yang mau di-replace</h2>
+            <p class="buy-card-sub" id="subPilih">Pilih salah satu varian di bawah untuk membuka link download.</p>
+
+            <div id="rep"></div>
+            <div id="opsiKosong" class="empty-box" hidden style="padding:20px 14px;">
+              Link download untuk postingan ini belum tersedia.
+            </div>
+
+            <div class="pilih-pill" id="pilih">Belum ada opsi yang dipilih.</div>
+            <p id="status"></p>
+
+            <div class="dl-stack" id="aksiBox">
+              <button id="g" class="btn-free" disabled>Download gratis</button>
+              <button id="p" class="btn-premium-main" disabled>★ Beli Premium</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <section id="terkaitWrap" hidden>
+        <div class="section-top">
+          <div>
+            <div class="sub">Rekomendasi</div>
+            <h2>Script Terkait</h2>
+          </div>
+          <a href="/scripts/">Semua script →</a>
+        </div>
+        <div class="cards related" id="terkait"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Popup Beli Premium -->
+  <div class="sheet-backdrop" id="paySheet" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetHeading">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <button type="button" class="sheet-icon-btn" id="sheetBack" aria-label="Kembali">←</button>
+        <h3 id="sheetHeading">Pilih cara beli Premium</h3>
+        <button type="button" class="sheet-icon-btn" id="sheetClose" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="sheet-product">
+        <img id="sheetImg" src="" decoding="async" alt="">
+        <div class="sheet-prod-info">
+          <div class="sheet-prod-label">Premium</div>
+          <div class="sheet-prod-title" id="sheetTitle"></div>
+          <span class="sheet-replace-pill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span id="sheetReplace">Replace Default</span>
+          </span>
+          <div class="sheet-prod-price">Harga: Rp5.000</div>
+        </div>
+      </div>
+
+      <div class="sheet-options" role="radiogroup" aria-label="Metode pembelian">
+        <button type="button" class="sheet-opt" id="optInstan" role="radio" aria-checked="true">
+          <span class="radio-ring"></span>
+          <span class="sheet-opt-body">
+            <span class="sheet-opt-top">Beli instan <span class="sheet-badge">Disarankan</span></span>
+            <span class="sheet-opt-desc">Langsung download setelah bayar, tanpa nunggu atmin.</span>
+          </span>
+        </button>
+
+        <button type="button" class="sheet-opt" id="optWa" role="radio" aria-checked="false">
+          <span class="radio-ring"></span>
+          <span class="sheet-opt-body">
+            <span class="sheet-opt-top">
+              <svg class="wa-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.96L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.75.98 1-3.66-.24-.38a9.88 9.88 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.89 7c0 5.45-4.44 9.9-9.89 9.9zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+              Via WhatsApp
+            </span>
+            <span class="sheet-opt-desc">Tanpa biaya admin. Diproses manual oleh atmin.</span>
+          </span>
+        </button>
+      </div>
+
+      <a href="/membership/" class="sheet-upsell">
+        <span class="sheet-upsell-ico">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11 5.5 4L12 5l3.5 6L21 7l-1.6 9H4.6L3 7z"/></svg>
+        </span>
+        <span class="sheet-upsell-txt">
+          <b>Lebih hemat pakai Membership!</b>
+          <small id="upsellTxt">Mulai Rp2.000/script (Diskon 5k!) • 5–15 kuota instan</small>
+        </span>
+        <span class="sheet-upsell-go">Lihat →</span>
+      </a>
+
+      <div class="sheet-summary">
+        <div class="sum-row"><span>Harga Premium</span><span>Rp5.000</span></div>
+        <div class="sum-row"><span>Biaya admin</span><span id="sumAdmin">Rp500</span></div>
+        <div class="sum-row total"><span>Total</span><span id="sumTotal">Rp5.500</span></div>
+      </div>
+
+      <button type="button" class="sheet-cta" id="sheetCta">Bayar sekarang ↗</button>
+    </div>
+  </div>
+
+  <!-- Lightbox preview thumbnail -->
+  <div class="img-lightbox" id="imgLightbox" aria-hidden="true">
+    <button type="button" class="img-lightbox-close" id="imgLbClose" aria-label="Tutup preview">✕</button>
+    <img id="imgLbSrc" alt="">
+  </div>
+  
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { api } from "/api.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
+      authDomain: "dozca22-155f2.firebaseapp.com",
+      projectId: "dozca22-155f2",
+      appId: "1:826878749908:web:6603948b92f93ac54d1f41"
+    };
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    const auth = getAuth(app), db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    const aman = u => /^https:\/\//.test(u || "") ? u : "";
+    const WA = "6285604017578";
+    const LINK_PASANG_GLOBAL = "https://youtu.be/CTdfR_I-BEI";
+    const id = new URLSearchParams(location.search).get("id");
+    const teksAsli = t => new DOMParser().parseFromString(t || "", "text/html").documentElement.textContent;
+    const gantiCommander = t => (t || "").replace(/\b(efek\s+hero|hero)\b/gi, m => /^efek/i.test(m) ? m : (m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander"));
+    const sibuk = (b, ya) => b.classList.toggle("muat", ya);
+
+    if (Date.now() > new Date("2026-12-30T23:59:59+07:00").getTime()) {
+      $("upsellTxt").textContent = "Mulai ±Rp2.300/script • 5–15 kuota instan";
+    }
+
+    const ICO_FREE = `<span class="ico-badge free" title="Tersedia Gratis" aria-label="Tersedia Gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></span>`;
+    const ICO_VIP  = `<span class="ico-badge vip" title="Tersedia Premium" aria-label="Tersedia Premium"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11 5.5 4L12 5l3.5 6L21 7l-1.6 9H4.6L3 7z"/></svg></span>`;
+
+    let post, pilihan = null, akun = null, metode = "instan";
+
+    function parseYtId(url) {
+      const m = (url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function linkWa() {
+      const pesan = `Halo atmin, mau beli premium ${gantiCommander(post.judul)}, replace ${pilihan.nama}${auth.currentUser ? ". Email: " + auth.currentUser.email : ""}`;
+      return `https://wa.me/${WA}?text=${encodeURIComponent(pesan)}`;
+    }
+
+    onAuthStateChanged(auth, async u => {
+      akun = null;
+      if (u) {
+        sibuk($("p"), true);
+        try { akun = await api(u, "/saya"); }
+        catch { $("status").textContent = "Gagal cek membership, coba refresh."; }
+        sibuk($("p"), false);
+      }
+      atur();
+    });
+
+    const punya = () => !!(pilihan && akun?.punya?.some(x => x.id === id && x.opsi === pilihan.nama));
+    const aktif = () => new Date(akun?.member?.aktifSampai || 0) > new Date();
+    const lewatServer = () => punya() || (aktif() && (akun?.member?.kuota || 0) > 0);
+
+    function atur() {
+      if (!post || !post.opsi?.length) return;
+      const srv = lewatServer();
+      const adaGratis = !!(pilihan && aman(pilihan.gratis));
+      $("g").hidden = srv;
+      $("g").textContent = pilihan && !adaGratis ? "Tidak ada versi gratis" : "Download gratis";
+      $("g").disabled = !adaGratis;
+
+      $("p").textContent = punya()
+        ? "Download lagi (tanpa kuota)"
+        : srv
+          ? `Download instan (1 kuota • sisa ${akun.member.kuota})`
+          : "★ Beli Premium";
+      $("p").disabled = !pilihan;
+
+      $("status").textContent = !srv && aktif()
+        ? "Kuota membership kamu sudah habis. Perpanjang atau beli satuan."
+        : "";
+    }
+
+    function pilihMetode(m) {
+      metode = m;
+      $("optInstan").setAttribute("aria-checked", m === "instan");
+      $("optWa").setAttribute("aria-checked", m === "wa");
+      if (m === "wa") {
+        $("sumAdmin").textContent = "Rp0";
+        $("sumAdmin").className = "free-fee";
+        $("sumTotal").textContent = "Rp5.000";
+        $("sheetCta").textContent = "Lanjut ke WhatsApp ↗";
+      } else {
+        $("sumAdmin").textContent = "Rp500";
+        $("sumAdmin").className = "";
+        $("sumTotal").textContent = "Rp5.500";
+        $("sheetCta").textContent = "Bayar sekarang ↗";
+      }
+    }
+
+    function bukaSheet() {
+      if (!pilihan || !post) return;
+      $("sheetImg").src = aman(pilihan.foto) || aman(post.thumb) || "";
+      $("sheetTitle").textContent = gantiCommander(post.judul);
+      $("sheetReplace").textContent = "Replace " + pilihan.nama;
+
+      const adaPaywall = !!aman(pilihan.premium);
+      $("optInstan").hidden = !adaPaywall;
+      pilihMetode(adaPaywall ? "instan" : "wa");
+
+      $("paySheet").classList.add("open");
+      $("paySheet").setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function tutupSheet() {
+      $("paySheet").classList.remove("open");
+      $("paySheet").setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    $("optInstan").onclick = () => pilihMetode("instan");
+    $("optWa").onclick = () => pilihMetode("wa");
+    $("sheetBack").onclick = tutupSheet;
+    $("sheetClose").onclick = tutupSheet;
+    $("paySheet").onclick = e => { if (e.target === $("paySheet")) tutupSheet(); };
+    addEventListener("keydown", e => { if (e.key === "Escape" && $("paySheet").classList.contains("open")) tutupSheet(); });
+
+    $("sheetCta").onclick = () => {
+      if (!pilihan) return;
+      location.href = metode === "wa" ? linkWa() : (aman(pilihan.premium) || linkWa());
+    };
+
+    addEventListener("pageshow", () => { sibuk($("g"), false); sibuk($("p"), false); tutupSheet(); });
+
+    $("g").onclick = () => {
+      const u = aman(pilihan?.gratis);
+      if (u) { sibuk($("g"), true); location.href = u; }
+    };
+
+    $("p").onclick = async () => {
+      if (!pilihan) return;
+      if (!lewatServer()) return bukaSheet();
+      const nama = pilihan.nama;
+      sibuk($("p"), true);
+      try {
+        const hasil = await api(auth.currentUser, "/unduh", { id, opsi: nama });
+        if (!punya()) {
+          akun.punya = akun.punya || [];
+          akun.punya.push({ id, opsi: nama });
+        }
+        if (akun.member) akun.member.kuota = hasil.kuota;
+        atur();
+        location.href = hasil.url;
+      } catch (e) {
+        alert(e.message);
+      }
+      sibuk($("p"), false);
+    };
+
+    function pilih(o, b) {
+      pilihan = o;
+      document.querySelectorAll("#rep button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      $("pilih").innerHTML = "Target replace: <strong></strong>";
+      $("pilih").querySelector("strong").textContent = o.nama;
+      $("p").disabled = false;
+      const nextSrc = aman(o.foto) || aman(post.thumb) || "";
+      if (nextSrc && $("foto").src !== nextSrc) {
+        $("foto").src = nextSrc;
+        $("foto").classList.remove("ganti-foto");
+        void $("foto").offsetWidth;
+        $("foto").classList.add("ganti-foto");
+      }
+      atur();
+    }
+
+    function muatTerkait(kategoriUtama) {
+      getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(8)))
+        .then(s => {
+          const lainnya = s.docs.filter(d => d.id !== id);
+          let list = kategoriUtama
+            ? lainnya.filter(d => (d.data().kategori || []).filter(Boolean).includes(kategoriUtama))
+            : [];
+          if (list.length < 4) {
+            const ids = new Set(list.map(x => x.id));
+            list = [...list, ...lainnya.filter(d => !ids.has(d.id))];
+          }
+          list = list.slice(0, 4);
+          if (!list.length) return;
+
+          $("terkaitWrap").hidden = false;
+          list.forEach(d => {
+            const p = d.data();
+            const a = document.createElement("a");
+            a.className = "card";
+            a.href = "/post/?id=" + encodeURIComponent(d.id);
+
+            const media = document.createElement("div");
+            media.className = "card-media";
+            const img = document.createElement("img");
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.alt = gantiCommander(p.judul);
+            if (aman(p.thumb)) img.src = p.thumb;
+
+            const opsi = Array.isArray(p.opsi) ? p.opsi : [];
+            const adaGratis = opsi.some(o => aman(o.gratis));
+            const badges = document.createElement("div");
+            badges.className = "card-badges";
+            if (adaGratis) badges.insertAdjacentHTML("beforeend", ICO_FREE);
+            if (opsi.length) badges.insertAdjacentHTML("beforeend", ICO_VIP);
+            media.append(img, badges);
+
+            const body = document.createElement("div");
+            body.className = "card-body";
+            const b = document.createElement("b");
+            b.textContent = gantiCommander(p.judul);
+            const meta = document.createElement("div");
+            meta.className = "card-meta";
+            const st = document.createElement("span");
+            st.className = adaGratis ? "status-free" : "status-vip";
+            st.textContent = !opsi.length ? "Segera hadir" : adaGratis ? "Gratis & Premium" : "Premium";
+            meta.append(st);
+            body.append(b, meta);
+            a.append(media, body);
+            $("terkait").append(a);
+          });
+        })
+        .catch(() => {});
+    }
+
+    getDoc(doc(db, "posts", id || "x"))
+      .then(d => {
+        if (!d.exists()) {
+          $("kerangka").hidden = true;
+          $("info").innerHTML = '<div class="empty-box"><b style="color:var(--ink);display:block;margin-bottom:6px">Postingan tidak ditemukan</b><p>Link mungkin sudah diubah atau dihapus.</p><a class="btn-hot" href="/scripts/">Kembali ke daftar script</a></div>';
+          return;
+        }
+
+        post = d.data();
+        const kategori = (post.kategori || []).filter(Boolean);
+        const opsi = Array.isArray(post.opsi) ? post.opsi : [];
+        const judulTampil = gantiCommander(post.judul);
+        document.title = judulTampil + " - Dozca22";
+        $("judul").textContent = judulTampil;
+
+        const isEfekHero = kategori.some(k => k.toLowerCase().includes("efek"))
+          || (post.judul || "").toLowerCase().includes("efek hero");
+        if (isEfekHero) {
+          $("foto").classList.add("rasio-16-9");
+        } else {
+          $("foto").classList.remove("rasio-16-9");
+        }
+
+        [["/", "⌂ Home"], ["/scripts/", "Script"], kategori[0] && ["/scripts/?k=" + encodeURIComponent(kategori[0]), gantiCommander(kategori[0])], [null, judulTampil]]
+          .filter(Boolean)
+          .forEach(([h, t]) => {
+            const e = document.createElement(h ? "a" : "span");
+            e.textContent = t;
+            if (h) e.href = h;
+            $("jejak").append(e);
+          });
+
+        if (aman(post.thumb)) {
+          $("foto").src = post.thumb;
+          $("foto").alt = judulTampil;
+        }
+
+        kategori.forEach(k => {
+          const a = document.createElement("a");
+          a.className = "tag kat";
+          a.style.textDecoration = "none";
+          a.href = "/scripts/?k=" + encodeURIComponent(k);
+          a.textContent = gantiCommander(k);
+          $("kat").append(a);
+        });
+        if (post.dibuat?.toDate) {
+          const tgl = document.createElement("span");
+          tgl.className = "post-date";
+          tgl.textContent = "• " + post.dibuat.toDate().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+          $("kat").append(tgl);
+        }
+
+        if (!opsi.length) {
+          $("rep").hidden = true;
+          $("subPilih").hidden = true;
+          $("pilih").hidden = true;
+          $("aksiBox").hidden = true;
+          $("opsiKosong").hidden = false;
+          const tanya = document.createElement("a");
+          tanya.className = "btn-wa";
+          tanya.style.marginTop = "12px";
+          tanya.href = `https://wa.me/${WA}?text=${encodeURIComponent("Halo atmin, kapan script " + judulTampil + " tersedia?")}`;
+          tanya.textContent = "Tanya admin via WhatsApp";
+          $("opsiKosong").append(tanya);
+        } else {
+          opsi.forEach(o => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.setAttribute("aria-pressed", "false");
+            if (aman(o.foto)) {
+              const i = document.createElement("img");
+              i.src = o.foto;
+              i.decoding = "async";
+              i.alt = "";
+              b.append(i);
+            }
+            const lbl = document.createElement("span");
+            lbl.className = "rep-label";
+            const nama = document.createElement("span");
+            nama.textContent = o.nama;
+            const ket = document.createElement("small");
+            const adaG = !!aman(o.gratis);
+            ket.textContent = adaG ? "Gratis & Prem" : "Premium only";
+            if (adaG) ket.className = "ada-free";
+            lbl.append(nama, ket);
+            b.append(lbl);
+            b.onclick = () => pilih(o, b);
+            $("rep").append(b);
+          });
+
+          if (opsi.length === 1) {
+            pilih(opsi[0], $("rep").firstElementChild);
+            $("judulPilih").textContent = "Download Script";
+            $("subPilih").hidden = true;
+            $("rep").hidden = true;
+          }
+        }
+
+        const t = $("tabel");
+        if (post.fitur && post.fitur.length) {
+          t.innerHTML = '<thead><tr><th>Fitur</th><th class="col-free">Gratis</th><th class="col-prem">Premium</th></tr></thead><tbody></tbody>';
+          const tbody = t.querySelector("tbody");
+          post.fitur.forEach(f => {
+            const r = tbody.insertRow();
+            r.insertCell().textContent = gantiCommander(teksAsli(f.nama));
+            [f.gratis, true].forEach(v => {
+              const c = r.insertCell();
+              c.textContent = v ? "✓" : "✗";
+              c.className = v ? "y" : "n";
+            });
+          });
+        } else {
+          $("tabelWrap").hidden = true;
+          $("tabelKosong").hidden = false;
+        }
+
+        const linkPasang = aman(post.pasang) || LINK_PASANG_GLOBAL;
+        const videos = [];
+        if (aman(post.review)) {
+          videos.push(["review", "Review Script", post.review]);
+        }
+        videos.push(["pasang", "Cara Pasang Script", linkPasang]);
+
+        $("ytPanel").hidden = false;
+        if (videos.length > 1) $("yt").classList.add("two");
+        else $("yt").classList.remove("two");
+        $("yt").textContent = "";
+
+        videos.forEach(([k, label, url]) => {
+          const vid = parseYtId(url);
+          if (!vid) {
+            const a = document.createElement("a");
+            a.className = "yt";
+            a.href = url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = "Tonton " + label.toLowerCase();
+            $("yt").append(a);
+            return;
+          }
+          const card = document.createElement("div");
+          card.className = "yt-card";
+          card.innerHTML = `<div class="yt-head"><span>${label}</span><a href="${url}" target="_blank" rel="noopener noreferrer">Buka di YouTube ↗</a></div><div class="yt-player"><img src="https://i.ytimg.com/vi/${vid}/hqdefault.jpg" alt="${label}" loading="lazy" decoding="async"><div class="yt-play"><span>▶</span></div></div>`;
+          const player = card.querySelector(".yt-player");
+          player.onclick = () => {
+            player.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+          };
+          $("yt").append(card);
+        });
+
+        muatTerkait(kategori[0]);
+        $("kerangka").hidden = true;
+        $("info").hidden = true;
+        $("isi").hidden = false;
+      })
+      .catch(e => {
+        $("kerangka").hidden = true;
+        $("info").textContent = "Gagal memuat: " + e.code;
+      });
+  </script>
+  <script type="module" src="/akun.js"></script>
+  <script type="module">
+    const lb = $("imgLightbox"), lbImg = $("imgLbSrc");
+    function bukaLb() {
+      if (!$("foto").getAttribute("src")) return;
+      lbImg.src = $("foto").src;
+      lbImg.alt = $("foto").alt || "";
+      lb.classList.add("open");
+      lb.setAttribute("aria-hidden", "false");
+    }
+    function tutupLb() {
+      lb.classList.remove("open");
+      lb.setAttribute("aria-hidden", "true");
+    }
+    $("foto").parentElement.onclick = bukaLb;
+    $("imgLbClose").onclick = e => { e.stopPropagation(); tutupLb(); };
+    lb.onclick = tutupLb;
+    addEventListener("keydown", e => {
+      if (e.key === "Escape" && lb.classList.contains("open")) tutupLb();
+    });
+  </script>
+</body>
+</html>

@@ -1,18 +1,23 @@
 // Navigasi atas (laptop), menu bawah (HP), drawer samping, dan footer: satu sumber untuk semua halaman
 (() => {
   const menu = [
-    ["index.html", "Home", "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"],
-    ["scripts.html", "Script", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"],
-    ["request.html", "Request", "M12 5v14M5 12h14"],
-    ["membership.html", "Member", "M4 16L3 7l5 4 4-6 4 6 5-4-1 9zM5 20h14"],
-    ["dashboard.html", "Akun", "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-4 4-6 8-6s7 2 8 6"]
+    ["/", "Home", "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"],
+    ["/scripts/", "Script", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"],
+    ["/request/", "Request", "M12 5v14M5 12h14"],
+    ["/membership/", "Member", "M4 16L3 7l5 4 4-6 4 6 5-4-1 9zM5 20h14"],
+    ["/dashboard/", "Akun", "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-4 4-6 8-6s7 2 8 6"]
   ];
   const ekstra = [
-    ["kritik.html", "Kritik & Saran", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
-    ["kebijakan-privasi.html", "Kebijakan Privasi", "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"]
+    ["/kritik/", "Kritik & Saran", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
+    ["/kebijakan-privasi/", "Kebijakan Privasi", "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"]
   ];
-  const hal = location.pathname.split("/").pop() || "index.html";
-  const aktif = h => h === hal || (hal === "post.html" && h === "scripts.html");
+  const norm = p => {
+    let s = (p || "/").replace(/index\.html$/, "").replace(/\.html$/, "/");
+    if (!s.endsWith("/")) s += "/";
+    return s;
+  };
+  const hal = norm(location.pathname);
+  const aktif = h => h === hal || (hal === "/post/" && h === "/scripts/");
   const link = ([h, n, d], ikon) =>
     `<a href="${h}"${aktif(h) ? ' aria-current="page"' : ""}>${
       ikon
@@ -34,7 +39,7 @@
   laci.inert = true;
   laci.innerHTML = `<div class="tirai"></div><aside aria-label="Menu">
     <div class="kepala"><b>Dozca<span class="brand-dot">22</span></b><button class="tutup" aria-label="Tutup menu">✕</button></div>
-    <form action="scripts.html"><input name="q" aria-label="Cari script" placeholder="Cari nama commander..."></form>
+    <form action="/scripts/"><input name="q" aria-label="Cari script" placeholder="Cari nama commander..."></form>
     <button class="google"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Masuk dengan Google</button>
     ${nav("daftarmenu", true, [...menu, ...ekstra])}
     <a class="wa" href="https://wa.me/6285604017578?text=Halo%20atmin">Chat atmin di WhatsApp</a>
@@ -61,7 +66,7 @@
   addEventListener("keydown", e => e.key === "Escape" && atur(false));
   addEventListener("pageshow", () => atur(false));
 
-  if (["index.html", "scripts.html", "post.html", "membership.html", "dashboard.html", "request.html", "kritik.html"].includes(hal)) {
+  if (["/", "/scripts/", "/post/", "/membership/", "/dashboard/", "/request/", "/kritik/"].includes(hal)) {
     document.body.insertAdjacentHTML("beforeend", nav("bawah", true));
   }
 })();

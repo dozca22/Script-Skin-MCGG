@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Download script skin MCGG, gratis dan premium.">
+  <meta property="og:title" content="Semua Script - Dozca22">
+  <meta property="og:description" content="Download script skin MCGG, gratis dan premium.">
+  <meta property="og:image" content="https://dozca22.github.io/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Semua Script - Dozca22</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <script src="/tema.js"></script>
+  <link rel="stylesheet" href="/style.css?v=10">
+  <script src="/kerangka.js" defer></script>
+  <script src="/efek.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <a href="/">Dozca<span class="brand-dot">22</span></a>
+      <div id="akun"></div>
+    </div>
+
+    <div class="page-head">
+      <h1>Semua Script MCGG</h1>
+      <p>Pilih script favoritmu untuk melihat opsi replace &amp; perbandingan gratis vs premium.</p>
+    </div>
+
+    <section class="banner-slim" id="banner">
+      <div>
+        <b id="bannerJudul">👑 Promo Diskon 5k! Join Membership mulai Rp15.000</b>
+        <span id="bannerSub">5–15 kuota • mulai Rp2.000/script (berlaku s/d 30 Des), download instan tanpa tunggu admin</span>
+      </div>
+      <a class="btn-hot" href="/membership/">Lihat paket</a>
+    </section>
+
+    <div class="toolbar">
+      <div class="search-row">
+        <div class="search-wrap">
+          <input id="cari" placeholder="Cari nama script atau skin...">
+          <button type="button" id="clearCari" class="clear-btn" aria-label="Hapus pencarian" hidden>✕</button>
+        </div>
+        <select id="urut" class="sort-select" aria-label="Urutkan">
+          <option value="terbaru">Terbaru</option>
+          <option value="az">A–Z</option>
+          <option value="gratis">Ada Gratis</option>
+        </select>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <p class="result-info" id="info"></p>
+    <div class="cards" id="grid">
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+      <i class="sk sk-foto"></i>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
+      authDomain: "dozca22-155f2.firebaseapp.com",
+      projectId: "dozca22-155f2",
+      appId: "1:826878749908:web:6603948b92f93ac54d1f41"
+    });
+    const auth = getAuth(app), db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    const aman = u => /^https:\/\//.test(u || "") ? u : "";
+    const gantiCommander = t => (t || "").replace(/\b(efek\s+hero|hero)\b/gi, m => /^efek/i.test(m) ? m : (m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander"));
+
+    // Cek masa promo diskon 5k (7 hari s/d 30 Des 2026)
+    if (Date.now() > new Date("2026-12-30T23:59:59+07:00").getTime()) {
+      $("bannerJudul").textContent = "👑 Join Membership mulai Rp20.000";
+      $("bannerSub").textContent = "5–15 kuota • mulai ±Rp2.300/script, download instan tanpa tunggu admin";
+    }
+
+    const ICO_FREE = `<span class="ico-badge free" title="Tersedia Gratis" aria-label="Tersedia Gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></span>`;
+    const ICO_VIP  = `<span class="ico-badge vip" title="Tersedia Premium" aria-label="Tersedia Premium"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11 5.5 4L12 5l3.5 6L21 7l-1.6 9H4.6L3 7z"/></svg></span>`;
+
+    let semua = [], kat = "Semua", siap = false;
+
+    onAuthStateChanged(auth, async u => {
+      let member = false;
+      if (u) {
+        try {
+          const m = await getDoc(doc(db, "members", u.email.toLowerCase()));
+          member = m.exists() && m.data().aktifSampai.toDate() > new Date();
+        } catch {}
+      }
+      $("banner").hidden = member;
+    });
+
+    function sinkronUrl() {
+      const p = new URLSearchParams();
+      const q = $("cari").value.trim();
+      if (q) p.set("q", q);
+      if (kat !== "Semua") p.set("k", kat);
+      if ($("urut").value !== "terbaru") p.set("sort", $("urut").value);
+      const qs = p.toString();
+      history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
+    }
+
+    function gambar() {
+      if (!siap) return;
+      const k = $("cari").value.trim().toLowerCase();
+      $("clearCari").hidden = !k;
+      sinkronUrl();
+
+      let hasil = semua.filter(p => {
+        const kategori = (p.kategori || []).filter(Boolean);
+        return gantiCommander(p.judul).toLowerCase().includes(k) && (kat === "Semua" || kategori.includes(kat));
+      });
+
+      const urut = $("urut").value;
+      if (urut === "az") {
+        hasil = [...hasil].sort((a, b) => gantiCommander(a.judul).localeCompare(gantiCommander(b.judul), "id"));
+      } else if (urut === "gratis") {
+        hasil = hasil.filter(p => (p.opsi || []).some(o => aman(o.gratis)));
+      }
+
+      $("grid").textContent = "";
+      $("info").textContent = hasil.length
+        ? `Menampilkan ${hasil.length} postingan${kat !== "Semua" ? " di " + gantiCommander(kat) : ""}`
+        : "";
+
+      if (!hasil.length) {
+        const box = document.createElement("div");
+        box.className = "empty-box";
+        const p = document.createElement("p");
+        p.textContent = "Tidak ada script yang cocok. Mau request script ini?";
+        const a = document.createElement("a");
+        a.className = "btn-hot";
+        a.href = "/request/" + (k ? "?q=" + encodeURIComponent($("cari").value.trim()) : "");
+        a.textContent = "Request script ini →";
+        box.append(p, a);
+        $("grid").append(box);
+        return;
+      }
+
+      hasil.forEach(p => {
+        const a = document.createElement("a");
+        a.className = "card";
+        a.href = "/post/?id=" + encodeURIComponent(p.id);
+
+        const media = document.createElement("div");
+        media.className = "card-media";
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        img.alt = gantiCommander(p.judul);
+        if (aman(p.thumb)) img.src = p.thumb;
+
+        const opsi = Array.isArray(p.opsi) ? p.opsi : [];
+        const adaGratis = opsi.some(o => aman(o.gratis));
+
+        const badges = document.createElement("div");
+        badges.className = "card-badges";
+        if (adaGratis) badges.insertAdjacentHTML("beforeend", ICO_FREE);
+        if (opsi.length) badges.insertAdjacentHTML("beforeend", ICO_VIP);
+        media.append(img, badges);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+        const b = document.createElement("b");
+        b.textContent = gantiCommander(p.judul);
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        const s1 = document.createElement("span");
+        s1.textContent = gantiCommander((p.kategori || []).filter(Boolean)[0] || "Umum");
+        const s2 = document.createElement("span");
+        s2.textContent = opsi.length ? `${opsi.length} replace` : "Segera";
+        meta.append(s1, s2);
+
+        body.append(b, meta);
+        a.append(media, body);
+        $("grid").append(a);
+      });
+    }
+
+    function buatChip() {
+      const hit = {};
+      semua.forEach(p => (p.kategori || []).filter(Boolean).forEach(k => hit[k] = (hit[k] || 0) + 1));
+      const daftarKat = ["Semua", ...Object.keys(hit).sort((a, b) => hit[b] - hit[a])];
+      if (!daftarKat.includes(kat)) kat = "Semua";
+
+      $("chips").textContent = "";
+      daftarKat.forEach(n => {
+        const b = document.createElement("button");
+        b.textContent = n === "Semua" ? "Semua" : `${gantiCommander(n)} (${hit[n]})`;
+        b.setAttribute("aria-pressed", n === kat);
+        b.onclick = () => {
+          kat = n;
+          document.querySelectorAll("#chips button").forEach(x => x.setAttribute("aria-pressed", x === b));
+          gambar();
+        };
+        $("chips").append(b);
+      });
+    }
+
+    const param = new URLSearchParams(location.search);
+    $("cari").value = param.get("q") || "";
+    kat = param.get("k") || "Semua";
+    if (["terbaru", "az", "gratis"].includes(param.get("sort"))) $("urut").value = param.get("sort");
+
+    $("cari").oninput = gambar;
+    $("urut").onchange = gambar;
+    $("clearCari").onclick = () => { $("cari").value = ""; $("cari").focus(); gambar(); };
+
+    getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")))
+      .then(s => {
+        semua = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        siap = true;
+        buatChip();
+        gambar();
+      })
+      .catch(e => {
+        $("grid").innerHTML = "";
+        $("info").textContent = "Gagal memuat: " + e.code;
+      });
+  </script>
+  <script type="module" src="/akun.js"></script>
+</body>
+</html>
