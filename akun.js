@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { api } from "/api.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
@@ -8,6 +9,37 @@ const app = initializeApp({
   appId: "1:826878749908:web:6603948b92f93ac54d1f41"
 });
 const auth = getAuth(app);
+
+const CACHE_MS = 5 * 60 * 1000;
+const keyMember = email => `dozca_member_${email}`;
+
+function bacaCacheMember(email) {
+  try {
+    const raw = sessionStorage.getItem(keyMember(email));
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (Date.now() - obj.ts > CACHE_MS) return null;
+    return obj.member || null;
+  } catch {
+    return null;
+  }
+}
+
+function simpanCacheMember(email, member) {
+  try {
+    sessionStorage.setItem(keyMember(email), JSON.stringify({ ts: Date.now(), member: member || null }));
+  } catch {}
+}
+
+function hapusCacheMember(email) {
+  try {
+    if (email) sessionStorage.removeItem(keyMember(email));
+  } catch {}
+}
+
+function memberAktif(member) {
+  return !!(member?.aktifSampai && new Date(member.aktifSampai) > new Date());
+}
 
 // Injeksi modal konfirmasi logout sekali ke dalam body
 function pasangModalLogout() {
@@ -38,6 +70,7 @@ function pasangModalLogout() {
 
   wrap.querySelector("#btnYaLogout").onclick = async () => {
     try {
+      hapusCacheMember(auth.currentUser?.email);
       await signOut(auth);
       location.href = "/";
     } catch (err) {
@@ -55,9 +88,41 @@ export function mintaLogout() {
 
 const akunEl = document.getElementById("akun");
 
+function pasangAksesorisMember(btn, pop, member) {
+  const aktif = memberAktif(member);
+  akunEl.classList.toggle("is-member", aktif);
+  btn.classList.toggle("member", aktif);
+
+  let crown = akunEl.querySelector(".avatar-crown");
+  let pill = pop.querySelector(".member-pill");
+
+  if (aktif) {
+    if (!crown) {
+      crown = document.createElement("span");
+      crown.className = "avatar-crown";
+      crown.setAttribute("aria-hidden", "true");
+      crown.title = "Member VIP Aktif";
+      crown.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18L1.8 7.5l5.4 4.2L12 4.5l4.8 7.2 5.4-4.2L21 18H3zm1 2h16v2H4v-2z"/></svg>`;
+      akunEl.appendChild(crown);
+    }
+    if (!pill) {
+      pill = document.createElement("span");
+      pill.className = "member-pill";
+      pill.textContent = `VIP • sisa ${member.kuota ?? 0} kuota`;
+      pop.querySelector(".siapa")?.appendChild(pill);
+    } else {
+      pill.textContent = `VIP • sisa ${member.kuota ?? 0} kuota`;
+    }
+  } else {
+    crown?.remove();
+    pill?.remove();
+  }
+}
+
 if (akunEl) {
   onAuthStateChanged(auth, user => {
     akunEl.innerHTML = "";
+    akunEl.classList.remove("is-member");
     if (!user) {
       // Belum login -> tombol mengarah ke halaman login (bukan langsung popup)
       const ref = encodeURIComponent(location.pathname + location.search);
@@ -118,5 +183,16 @@ if (akunEl) {
 
     akunEl.appendChild(btn);
     akunEl.appendChild(pop);
+
+    // Tampilkan mahkota cepat dari cache jika masih segar
+    const cached = bacaCacheMember(user.email);
+    if (cached) pasangAksesorisMember(btn, pop, cached);
+
+    // Sinkronkan status membership terbaru di latar belakang
+    api(user, "/saya").then(res => {
+      const m = res?.member || null;
+      simpanCacheMember(user.email, m);
+      if (akunEl.contains(btn)) pasangAksesorisMember(btn, pop, m);
+    }).catch(() => {});
   });
 }

@@ -2693,3 +2693,68 @@ html:has(.img-lightbox.open) { overflow: hidden; }
   .yt-player:hover .yt-play { background: rgba(255, 138, 31, 0.14); }
   .yt-player:hover .yt-play span { transform: scale(1.1); }
 }
+
+/* ===== AKSESORIS MAHKOTA MEMBER VIP & MODAL KONFIRMASI KUOTA ===== */
+#akun.is-member {
+  display: inline-flex;
+  align-items: center;
+}
+.avatar.member {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 2px rgba(245, 189, 46, 0.24), 0 4px 12px rgba(245, 189, 46, 0.22);
+}
+.avatar-crown {
+  position: absolute;
+  top: -10px;
+  right: -5px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  transform: rotate(18deg);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+  z-index: 2;
+}
+.avatar-crown svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+.member-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid rgba(245, 189, 46, 0.45);
+}
+.modal-icon-gold {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+[data-tema="terang"] .avatar.member {
+  border-color: #d49600;
+  box-shadow: 0 0 0 2px rgba(242, 183, 36, 0.28), 0 4px 10px rgba(138, 86, 0, 0.18);
+}
+[data-tema="terang"] .avatar-crown {
+  color: #e0a000;
+  filter: drop-shadow(0 1px 2px rgba(138, 86, 0, 0.45));
+}
+[data-tema="terang"] .member-pill {
+  color: var(--gold-txt);
+  background: rgba(242, 183, 36, 0.18);
+  border-color: rgba(138, 86, 0, 0.35);
+}
+[data-tema="terang"] .modal-icon-gold {
+  color: var(--gold-txt);
+  background: rgba(242, 183, 36, 0.2);
+}
