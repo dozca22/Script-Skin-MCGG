@@ -231,6 +231,13 @@
           </div>
           <div id="daftarMember"><p style="font-size:13px; margin:4px 0; color:var(--mute);">Memuat member...</p></div>
         </div>
+
+        <div class="card-form" style="margin-top:14px;">
+          <h3>Semua Akun Terdaftar (<span id="jmlAkun">0</span>)</h3>
+          <button type="button" id="muatAkunBtn">Muat / Refresh Akun</button>
+          <input id="cariAkun" placeholder="Cari email akun...">
+          <div id="daftarAkun"></div>
+        </div>
       </section>
 
       <section id="sec-satuan" class="admin-sec" hidden>
@@ -664,6 +671,56 @@
     $("btnTambahKuota").onclick = () => prosesFormKuota(1);
     $("btnKurangKuota").onclick = () => prosesFormKuota(-1);
     
+    let semuaAkun = [];
+
+    function renderAkun() {
+      const box = $("daftarAkun");
+      const k = $("cariAkun").value.toLowerCase().trim();
+      box.textContent = "";
+      semuaAkun.filter(a => a.email.includes(k)).forEach(a => {
+        const m = semuaMember.find(x => x.id.toLowerCase() === a.email);
+        const sampai = m?.aktifSampai?.toDate ? m.aktifSampai.toDate() : new Date(m?.aktifSampai || 0);
+        const status = !m ? "Belum member" : sampai > new Date() ? "Aktif" : "Expired";
+
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08);";
+        const teks = document.createElement("div");
+        teks.style.cssText = "font-size:13px; min-width:0; overflow-wrap:anywhere;";
+        const email = document.createElement("b");
+        email.textContent = a.email;
+        const ket = document.createElement("div");
+        ket.style.color = "var(--mute)";
+        ket.textContent = status + (a.dibuat ? " • daftar " + new Date(a.dibuat).toLocaleDateString("id-ID") : "");
+        teks.append(email, ket);
+
+        const b = document.createElement("button");
+        b.type = "button";
+        b.style.cssText = "width:auto; flex:none; padding:7px 12px; font-size:12px;";
+        b.textContent = "Pilih ke Form";
+        b.onclick = () => {
+          $("email").value = a.email;
+          $("email").scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+        row.append(teks, b);
+        box.append(row);
+      });
+    }
+
+    $("muatAkunBtn").onclick = async () => {
+      $("muatAkunBtn").disabled = true;
+      $("daftarAkun").textContent = "Memuat akun...";
+      try {
+        await muatMembers();
+        semuaAkun = (await api(auth.currentUser, "/admin/akun")).akun;
+        $("jmlAkun").textContent = semuaAkun.length;
+        renderAkun();
+      } catch (e) {
+        $("daftarAkun").textContent = "Gagal: " + e.message;
+      }
+      $("muatAkunBtn").disabled = false;
+    };
+    $("cariAkun").oninput = renderAkun;
+
     async function muatMembers() {
       const box = $("daftarMember");
       if (!box) return;

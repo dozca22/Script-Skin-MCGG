@@ -32,7 +32,7 @@ async function tokenServer(env) {
   if (Date.now() < simpanan.sampai) return simpanan.token;
   const k = JSON.parse(env.FIREBASE_KEY), now = Math.floor(Date.now() / 1000);
   const isi = b64(teks(JSON.stringify({ alg: "RS256", typ: "JWT" }))) + "." + b64(teks(JSON.stringify({
-    iss: k.client_email, scope: "https://www.googleapis.com/auth/datastore",
+    iss: k.client_email, scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit",
     aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 })));
   const pem = unb64(k.private_key.replace(/-----[^-]+-----|\s/g, ""));
   const kunci = await crypto.subtle.importKey("pkcs8", pem, RSA, false, ["sign"]);
@@ -368,6 +368,25 @@ async function voteRequest(env, email, { id }) {
   return hasil;
 }
 
+async function listAkun(env) {
+  const project = JSON.parse(env.FIREBASE_KEY).project_id;
+  const token = await tokenServer(env);
+  const akun = [];
+  let halaman = "";
+  do {
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${project}/accounts:batchGet?maxResults=500${halaman}`,
+      { headers: { Authorization: "Bearer " + token } });
+    const h = await r.json();
+    if (!r.ok) throw new Gagal("Gagal ambil akun: " + (h.error?.message || r.status), 502);
+    for (const u of h.users || []) {
+      if (u.email) akun.push({ email: u.email.toLowerCase(), dibuat: Number(u.createdAt) || 0 });
+    }
+    halaman = h.nextPageToken ? "&nextPageToken=" + encodeURIComponent(h.nextPageToken) : "";
+  } while (halaman);
+  akun.sort((a, b) => b.dibuat - a.dibuat);
+  return { akun };
+}
+
 async function adminRequest(env, data) {
   const id = data.id;
   if (typeof id !== "string" || !/^[\w-]+$/.test(id)) throw new Gagal("ID request tidak valid");
@@ -416,6 +435,7 @@ export default {
       if (rute === "POST /request/vote") return balas(await voteRequest(env, email, data));
       if (rute.startsWith("GET /admin/") || rute.startsWith("POST /admin/")) {
         if (email !== ADMIN) throw new Gagal("Khusus admin", 403);
+        if (rute === "GET /admin/akun") return balas(await listAkun(env));
         if (rute === "GET /admin/requests") return balas(await listRequestsAdmin(env));
         if (rute === "POST /admin/request") return balas(await adminRequest(env, data));
         if (rute === "POST /admin/aktif") return balas(await aktifkan(env, data));
