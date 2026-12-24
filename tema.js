@@ -6,7 +6,7 @@
   function pakai() {
     root.dataset.tema = tema;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = tema === "terang" ? "#f2f2f7" : "#000000";
+    if (meta) meta.content = tema === "terang" ? "#f4f4f6" : "#000000";
     const t = document.getElementById("tema");
     if (t) {
       t.textContent = tema === "terang" ? "🌙" : "☀️";

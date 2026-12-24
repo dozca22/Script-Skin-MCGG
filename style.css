@@ -1995,37 +1995,64 @@ input, textarea { font-size: 16px; }
 /* ===== MODE TERANG (default tetap gelap) ===== */
 :root[data-tema="terang"] {
   color-scheme: light;
-  --bg: #f2f2f7;
-  --bg-soft: #fafafa;
-  --panel: #fff;
-  --panel-2: #e9e9ee;
-  --line: #d1d1d6;
-  --line-soft: #e0e0e5;
-  --ink: #1c1c1e;
-  --mute: #63636a;
-  --mute-2: #8a8a90;
+  --bg: #f4f4f6;
+  --bg-soft: #fafafc;
+  --panel: #ffffff;
+  --panel-2: #ededf1;
+  --line: #d4d4dc;
+  --line-soft: #e6e6ec;
+  --ink: #18181b;
+  --mute: #52525b;
+  --mute-2: #6d6d76;
 
-  /* Tombol tetap pakai oren asli yang segar (kontras dgn #1a0d00 = 7.85:1) */
-  --hot: #ff8a1f;
-  --hot-hover: #f07b0d;
-  --hot-soft: rgba(255, 138, 31, 0.14);
-  /* Khusus teks/link oren di atas putih/abu terang (kontras >= 4.5:1) */
-  --hot-txt: #b84d00;
+  /* Aksen oren hangat & nyaman di atas latar terang (putih di atas #c85000 = 4.56:1) */
+  --hot: #c85000;
+  --hot-hover: #af4600;
+  --hot-soft: rgba(200, 80, 0, 0.1);
+  /* Teks/link oren lebih pekat biar makin nyaman dibaca (>= 5.2:1) */
+  --hot-txt: #b04400;
 
-  --gold: #f5bd2e;
-  --gold-hover: #e5ac18;
-  --gold-soft: rgba(245, 189, 46, 0.18);
-  --free: #087f5b;
-  --free-soft: rgba(8, 127, 91, 0.1);
+  --gold: #f2b724;
+  --gold-hover: #e0a614;
+  --gold-soft: rgba(242, 183, 36, 0.16);
+  --gold-txt: #8a5600;
+  --free: #0b7a59;
+  --free-soft: rgba(11, 122, 89, 0.1);
   --danger: #c92a2a;
+  --danger-soft: rgba(201, 42, 42, 0.1);
 }
 
-/* Tombol oren lebih menonjol & bersih di mode terang */
+/* Header & toolbar bersih dengan garis halus */
+[data-tema="terang"] :is(main > .top, main > .head) {
+  background: var(--bg);
+  border-bottom-color: rgba(24, 24, 27, 0.08);
+}
+
+/* Kartu bersih dengan border tipis & shadow lembut supaya terpisah jelas dari latar */
+[data-tema="terang"] :is(
+  .card, .panel, .buy-card, .form-card, .req-card, .step, .benefit-card,
+  .price-chip, .metric, .profile-card, .list-panel, .dash-login,
+  .privasi-card, details
+) {
+  border-color: rgba(24, 24, 27, 0.07);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px rgba(24, 24, 27, 0.03);
+}
+
+/* Input & textarea di dalam form sedikit lebih tegas saat tidak fokus */
+[data-tema="terang"] :is(.form-card input, .form-card textarea, .laci input) {
+  border-color: rgba(24, 24, 27, 0.09);
+}
+[data-tema="terang"] :is(input, textarea, select):focus {
+  border-color: var(--hot);
+  box-shadow: 0 0 0 3px var(--hot-soft);
+}
+
+/* Tombol utama & aksen aktif seragam: putih bersih di atas oren hangat */
 [data-tema="terang"] :is(.btn-hot, #paket .paket a) {
   background: var(--hot);
   border-color: var(--hot);
-  color: #1a0d00;
-  box-shadow: 0 4px 12px rgba(255, 138, 31, 0.28);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(200, 80, 0, 0.2);
 }
 
 [data-tema="terang"] :is(
@@ -2036,7 +2063,19 @@ input, textarea { font-size: 16px; }
 ) {
   background: var(--hot);
   border-color: var(--hot);
-  color: #1a0d00;
+  color: #ffffff;
+}
+
+/* Tombol hapus di modal konfirmasi: teks putih di atas merah tua */
+[data-tema="terang"] .btn-del-modal {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+/* Tombol & badge hijau (gratis/WA/selesai) pakai border senada yg lembut */
+[data-tema="terang"] :is(.btn-free, .btn-wa, .wa, .paket-save, .st-selesai) {
+  border-color: rgba(11, 122, 89, 0.32);
 }
 
 /* Teks, link, & ikon oren pakai warna lebih pekat biar gampang dibaca */
@@ -2061,9 +2100,15 @@ input, textarea { font-size: 16px; }
   .vote-btn[aria-pressed="true"],
   .st-diproses,
   .privasi-card h2 span,
-  .baris small[style*="--hot"]
+  [style*="color:var(--hot)"],
+  [style*="color: var(--hot)"]
 ) {
-  color: var(--hot-txt);
+  color: var(--hot-txt) !important;
+}
+
+/* Border aksen oren lebih halus di mode terang */
+[data-tema="terang"] :is(.st-diproses, details[open]) {
+  border-color: rgba(200, 80, 0, 0.35);
 }
 
 /* Fokus keyboard jelas di atas latar terang */
@@ -2071,15 +2116,25 @@ input, textarea { font-size: 16px; }
   outline-color: var(--hot-txt);
 }
 
-/* Shadow halus khas iOS untuk mode terang */
+/* Backdrop & shadow halus khas iOS untuk mode terang */
+[data-tema="terang"] :is(.tirai, .sheet-backdrop, .modal-backdrop) {
+  background: rgba(24, 24, 27, 0.48);
+}
 [data-tema="terang"] .bawah {
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  border-color: rgba(24, 24, 27, 0.08);
+  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.1);
 }
 [data-tema="terang"] .pop {
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+  border-color: rgba(24, 24, 27, 0.09);
+  box-shadow: 0 12px 30px rgba(24, 24, 27, 0.14);
 }
 [data-tema="terang"] .modal-box {
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
+  border-color: rgba(24, 24, 27, 0.08);
+  box-shadow: 0 18px 40px rgba(24, 24, 27, 0.18);
+}
+[data-tema="terang"] .sheet {
+  border-color: rgba(24, 24, 27, 0.08);
+  box-shadow: 0 -8px 28px rgba(24, 24, 27, 0.12);
 }
 
 /* Penyesuaian warna teks sekunder & aksen emas di mode terang */
@@ -2087,29 +2142,84 @@ input, textarea { font-size: 16px; }
   color: var(--mute);
 }
 [data-tema="terang"] .sum-row.total { color: var(--ink); }
-[data-tema="terang"] .sheet-upsell { background: var(--panel-2); }
-[data-tema="terang"] :is(.sheet-badge, .sheet-prod-label, .sheet-replace-pill, .sheet-upsell-txt b, .sheet-upsell-go, .promo-countdown, .promo-banner-diskon, .card-meta .status-vip, #rep .rep-label small:not(.ada-free)) {
-  color: #7a5600;
+[data-tema="terang"] .sheet-upsell {
+  background: var(--panel-2);
+  border-color: rgba(138, 86, 0, 0.35);
 }
-[data-tema="terang"] .sheet-badge { color: #1a1100; }
+[data-tema="terang"] :is(
+  .sheet-prod-label, .sheet-replace-pill, .sheet-upsell-txt b, .sheet-upsell-go,
+  .sheet-upsell-ico, .sheet-icon-btn, .promo-countdown, .promo-banner-diskon,
+  .card-meta .status-vip, #rep .rep-label small:not(.ada-free), .ico-badge.vip
+) {
+  color: var(--gold-txt);
+}
+[data-tema="terang"] .sheet-replace-pill {
+  border-color: rgba(138, 86, 0, 0.4);
+  background: rgba(242, 183, 36, 0.14);
+}
+[data-tema="terang"] .sheet-opt[aria-checked="true"] {
+  border-color: #d49600;
+  background: rgba(242, 183, 36, 0.1);
+}
+[data-tema="terang"] .sheet-opt[aria-checked="true"] .radio-ring {
+  border-color: #d49600;
+}
+[data-tema="terang"] .sheet-opt[aria-checked="true"] .radio-ring::after {
+  background: #d49600;
+}
+[data-tema="terang"] :is(.sheet-badge, #paket .lencana, .btn-premium-main, .sheet-cta) {
+  background: var(--gold);
+  border-color: #e0a614;
+  color: #1f1400;
+}
 [data-tema="terang"] .ico-badge { background: #fff; border-color: var(--line); }
-[data-tema="terang"] :is(.google, .avatar.masuk) { border-color: var(--line); }
+[data-tema="terang"] .ico-badge.free { border-color: rgba(11, 122, 89, 0.38); }
+[data-tema="terang"] .ico-badge.vip { border-color: rgba(138, 86, 0, 0.38); }
+[data-tema="terang"] :is(.google, .avatar.masuk) {
+  background: #fff;
+  color: #18181b;
+  border-color: var(--line);
+}
 [data-tema="terang"] .hero-left :is(.hero, .hero-desc) {
-  text-shadow: 0 2px 10px var(--bg), 0 0 4px var(--bg);
+  text-shadow: 0 1px 12px var(--bg), 0 0 6px var(--bg);
+}
+[data-tema="terang"] .hero-mascot::after {
+  opacity: 0.25;
+  mix-blend-mode: soft-light;
+}
+[data-tema="terang"] .cover-wrap:active::after {
+  color: #ffffff;
 }
 
-/* Inline hover di desktop untuk mode terang */
+/* Hover di desktop untuk mode terang */
 @media (hover: hover) {
   [data-tema="terang"] :is(.btn-hot, #paket .paket a):hover {
     background: var(--hot-hover);
     border-color: var(--hot-hover);
-    box-shadow: 0 6px 16px rgba(240, 123, 13, 0.3);
+    box-shadow: 0 6px 16px rgba(175, 70, 0, 0.26);
+  }
+  [data-tema="terang"] .btn-premium-main:hover,
+  [data-tema="terang"] .sheet-cta:hover {
+    background: var(--gold-hover);
+    border-color: var(--gold-hover);
+  }
+  [data-tema="terang"] .btn-free:hover,
+  [data-tema="terang"] .btn-wa:hover,
+  [data-tema="terang"] .wa:hover {
+    background: rgba(11, 122, 89, 0.16);
   }
   [data-tema="terang"] .card:hover {
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+    border-color: rgba(200, 80, 0, 0.35);
+    box-shadow: 0 8px 20px rgba(24, 24, 27, 0.08);
   }
   [data-tema="terang"] .promo-card:hover {
-    box-shadow: 0 12px 26px rgba(255, 138, 31, 0.16);
+    box-shadow: 0 10px 24px rgba(200, 80, 0, 0.14);
+  }
+  [data-tema="terang"] .cover-wrap:hover::after {
+    color: #ffffff;
+  }
+  [data-tema="terang"] .yt-card:hover {
+    box-shadow: 0 8px 20px rgba(24, 24, 27, 0.09);
   }
 }
 
@@ -2126,18 +2236,6 @@ input, textarea { font-size: 16px; }
 }
 #tema ~ #akun { margin-left: 0; }
 @media (min-width: 900px) { #tema { margin-left: 0; } }
-
-[data-tema="terang"] :is(.btn-hot, #paket .paket a) {
-  background: #c25200;
-  border-color: #c25200;
-  color: #fff;
-}
-@media (hover: hover) {
-  [data-tema="terang"] :is(.btn-hot, #paket .paket a):hover {
-    background: #a84700;
-    border-color: #a84700;
-  }
-}
 
 /* ===== POST: tukar kotak download & video (HP), tombol kanan-kiri ===== */
 @media (max-width: 899px) {
