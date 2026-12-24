@@ -2564,13 +2564,13 @@ html:has(.img-lightbox.open) { overflow: hidden; }
   }
 }
 
-/* ===== 5. TUKAR KOTAK DOWNLOAD & PERBANDINGAN (HP) + TOMBOL KANAN-KIRI ===== */
+/* ===== 5. URUTAN POSTINGAN (HP): perbandingan, video, download + TOMBOL KANAN-KIRI ===== */
 @media (max-width: 899px) {
   .post-layout > div:first-child { display: contents !important; }
   .post-layout > div:first-child > :first-child { order: 1; }
-  .buy-sticky { order: 2; }
-  #comparePanel { order: 3; }
-  #ytPanel { order: 4; }
+  .buy-sticky { order: 4; }
+  #comparePanel { order: 2; }
+  #ytPanel { order: 3; }
 }
 
 .dl-stack {
