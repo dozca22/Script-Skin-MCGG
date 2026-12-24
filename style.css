@@ -1745,32 +1745,70 @@ th.col-prem { color: var(--gold); }
 
 /* HOVER EFFECTS (DESKTOP / POINTER SAJA) */
 @media (hover: hover) {
-  .btn-hot:hover {
+  .btn-hot:not(:disabled):hover,
+  #paket .paket a:hover {
     background: var(--hot-hover);
+    border-color: var(--hot-hover);
     transform: translateY(-1px);
     box-shadow: 0 6px 18px rgba(255, 138, 31, 0.25);
   }
-  .btn-free:hover {
+  .btn-free:not(:disabled):hover {
     background: rgba(94, 224, 176, 0.2);
-    transform: translateY(-1px);
-  }
-  .btn-wa:hover {
     border-color: var(--free);
     transform: translateY(-1px);
   }
-  .btn-ghost:hover, .semua:hover {
+  .btn-wa:not(:disabled):hover,
+  .wa:hover {
+    border-color: var(--free);
+    background: var(--free-soft);
+    transform: translateY(-1px);
+  }
+  .btn-ghost:not(:disabled):hover,
+  .semua:hover {
     border-color: var(--mute-2);
     background: var(--panel-2);
     transform: translateY(-1px);
   }
-  .btn-premium-main:hover, .sheet-cta:hover {
+  .btn-premium-main:not(:disabled):hover,
+  .sheet-cta:not(:disabled):hover {
     background: var(--gold-hover);
+    border-color: var(--gold-hover);
     transform: translateY(-1px);
     box-shadow: 0 6px 18px rgba(245, 189, 46, 0.24);
   }
-  .google:hover {
+  .btn-del-modal:not(:disabled):hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(248, 113, 113, 0.28);
+  }
+  .google:not(:disabled):hover,
+  .avatar.masuk:hover {
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(255, 255, 255, 0.14);
+  }
+  /* Tombol ikon header, drawer, modal, sheet, dan tombol clear */
+  :is(#tema, .garis, .tutup, .img-lightbox-close):not(:disabled):hover {
+    border-color: var(--hot);
+    background: var(--panel-2);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  .clear-btn:not(:disabled):hover {
+    background: var(--panel-2);
+    color: var(--ink);
+  }
+  .sheet-icon-btn:not(:disabled):hover {
+    background: var(--gold-soft);
+    transform: scale(1.06);
+  }
+  .sheet-opt:not([aria-checked="true"]):not(:disabled):hover {
+    border-color: var(--mute-2);
+    background: var(--panel-2);
+    transform: translateY(-1px);
+  }
+  .sheet-upsell:hover {
+    border-color: var(--gold);
+    transform: translateY(-1px);
   }
   .card:hover {
     transform: translateY(-3px);
@@ -1789,23 +1827,47 @@ th.col-prem { color: var(--gold); }
     border-color: rgba(255, 138, 31, 0.35);
     transform: translateY(-2px);
   }
-  .chips button:not([aria-pressed="true"]):hover,
-  .type-chips button:not([aria-pressed="true"]):hover,
-  #rep button:not([aria-pressed="true"]):hover {
+  .chips button:not([aria-pressed="true"]):not(:disabled):hover,
+  .type-chips button:not([aria-pressed="true"]):not(:disabled):hover,
+  #rep button:not([aria-pressed="true"]):not(:disabled):hover {
     border-color: var(--mute-2);
     color: var(--ink);
   }
-  .vote-btn:not([aria-pressed="true"]):hover {
-    border-color: var(--hot);
-    color: var(--hot);
+  :is(.chips, .type-chips) button[aria-pressed="true"]:not(:disabled):hover,
+  #paket .tab button[aria-pressed="true"]:not(:disabled):hover {
+    background: var(--hot-hover);
+    border-color: var(--hot-hover);
+    transform: translateY(-1px);
   }
-  .atas a:not([aria-current]):hover,
-  .daftarmenu a:not([aria-current]):hover,
-  .pop a:hover {
+  #paket .tab button:not([aria-pressed="true"]):not(:disabled):hover,
+  .dash-tabs button:not([aria-selected="true"]):not(:disabled):hover {
     color: var(--ink);
     background: var(--panel-2);
   }
-  .avatar:hover {
+  .vote-btn:not([aria-pressed="true"]):not(:disabled):hover {
+    border-color: var(--hot);
+    color: var(--hot);
+  }
+  .vote-btn[aria-pressed="true"]:not(:disabled):hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .atas a:not([aria-current]):hover,
+  .daftarmenu a:not([aria-current]):hover,
+  .pop :is(a, button):not(.keluar):hover {
+    color: var(--ink);
+    background: var(--panel-2);
+  }
+  .pop .keluar:hover {
+    background: var(--danger-soft);
+  }
+  .bawah a:not([aria-current]):hover {
+    color: var(--ink);
+  }
+  .bawah a:not([aria-current]):hover i {
+    background: var(--panel-2);
+  }
+  .avatar:not(.masuk):hover {
     border-color: var(--hot);
     transform: scale(1.04);
   }
@@ -2207,6 +2269,15 @@ input, textarea { font-size: 16px; }
   [data-tema="terang"] .btn-wa:hover,
   [data-tema="terang"] .wa:hover {
     background: rgba(11, 122, 89, 0.16);
+  }
+  [data-tema="terang"] .btn-del-modal:not(:disabled):hover {
+    background: #b02525;
+    border-color: #b02525;
+    box-shadow: 0 6px 16px rgba(201, 42, 42, 0.25);
+  }
+  [data-tema="terang"] :is(.google, .avatar.masuk):not(:disabled):hover {
+    border-color: var(--mute-2);
+    box-shadow: 0 6px 16px rgba(24, 24, 27, 0.1);
   }
   [data-tema="terang"] .card:hover {
     border-color: rgba(200, 80, 0, 0.35);
