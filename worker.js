@@ -278,7 +278,7 @@ async function listRequestsPublic(env, email) {
       linkPost: r.linkPost || "",
       votes: r.votes || 0,
       dibuat: r.dibuat ? r.dibuat.toISOString() : null,
-      sudahVote: !!(vh && Array.isArray(r.voters) && r.voters.includes(vh))
+      sudahVote: !!(vh && Array.isArray(r.voters) && (r.voters.includes(vh) || r.voters.includes(email.toLowerCase())))
     }))
   };
 }
@@ -312,15 +312,21 @@ async function buatRequest(env, email, data) {
   if (!slug) throw new Gagal("Nama request tidak valid");
   const vh = await hashEmail(email);
 
+  if (email !== ADMIN) {
+    const aktif = (await semua(env, "requests", 1000)).find(r =>
+      [r.peminta, r.pemintaEmail].includes(email) && (r.status || "Menunggu") === "Menunggu");
+    if (aktif) throw new Gagal(`Kamu masih punya request aktif: "${aktif.judul}". Tunggu diproses dulu.`, 429);
+  }
+
   const hasil = await transaksi(env, async ambil => {
     const [ada, limitDoc] = await ambil(`requests/${slug}`, `limits/${email}`);
     if (ada) throw new Gagal("Script ini sudah ada di daftar! Klik tombol Vote saja.", 409);
 
     if (email !== ADMIN && limitDoc?.reqAt) {
-      const sisaDetik = Math.ceil((limitDoc.reqAt.getTime() + 600000 - Date.now()) / 1000);
+      const sisaDetik = Math.ceil((limitDoc.reqAt.getTime() + 86400000 - Date.now()) / 1000);
       if (sisaDetik > 0) {
-        const mnt = Math.ceil(sisaDetik / 60);
-        throw new Gagal(`Tunggu ${mnt} menit lagi sebelum kirim request baru.`, 429);
+        const jam = Math.ceil(sisaDetik / 3600);
+        throw new Gagal(`Tunggu sekitar ${jam} jam lagi sebelum kirim request baru.`, 429);
       }
     }
 
@@ -349,7 +355,7 @@ async function voteRequest(env, email, { id }) {
     const [r] = await ambil(`requests/${id}`);
     if (!r) throw new Gagal("Request tidak ditemukan", 404);
     const voters = Array.isArray(r.voters) ? [...r.voters] : [];
-    const idx = voters.indexOf(vh);
+    const idx = voters.findIndex(v => v === vh || v === email.toLowerCase());
     let sudahVote;
     if (idx >= 0) {
       voters.splice(idx, 1);
