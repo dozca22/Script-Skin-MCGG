@@ -2,7 +2,7 @@
 // Kunci rahasia disimpan di Secret bernama FIREBASE_KEY.
 const PROYEK = "dozca22-155f2";
 const ADMIN = "dozca222@gmail.com";
-const ASAL = "https://dozca22.github.io";
+const ASAL = ["https://dozca22.my.id", "https://dozca22.github.io"];
 const PAKET = {
   weekly:   { label: "1 Minggu", hari: 7,  kuota: 5,  harga: 20000 },
   biweekly: { label: "2 Minggu", hari: 14, kuota: 10, harga: 30000 },
@@ -395,7 +395,10 @@ async function adminRequest(env, data) {
 
 export default {
   async fetch(req, env) {
-    const head = { "Access-Control-Allow-Origin": ASAL, "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    const asal = req.headers.get("Origin") || "";
+    const allowOrigin = ASAL.includes(asal) ? asal : ASAL[0];
+    const head = { "Access-Control-Allow-Origin": allowOrigin, "Vary": "Origin",
+      "Access-Control-Allow-Headers": "Authorization, Content-Type",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Cache-Control": "no-store" };
     const balas = (d, status = 200) => Response.json(d, { status, headers: head });
     if (req.method === "OPTIONS") return new Response(null, { headers: head });
