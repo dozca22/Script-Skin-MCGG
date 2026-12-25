@@ -144,6 +144,7 @@
     const db = getFirestore(app);
     const rail = document.getElementById("rail");
     const aman = u => /^https:\/\//.test(u || "") ? u : "";
+    const hdFoto = (u, w = 800) => aman(u).replace(/^(https:\/\/(?:blogger\.googleusercontent\.com|\d+\.bp\.blogspot\.com|lh\d+\.googleusercontent\.com)\/[^?]*\/)(?:[sw]\d+(?:-h\d+)?(?:-[a-z0-9]+)*)(\/[^/]+)$/i, `$1w${w}$2`);
     const gantiCommander = t => (t || "").replace(/\b(efek\s+hero|hero)\b/gi, m => /^efek/i.test(m) ? m : (m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander"));
 
     // Promo diskon 5k berlaku 7 hari (s/d 30 Des 2026)
@@ -178,7 +179,7 @@
       const img = document.createElement("img");
       img.alt = gantiCommander(p.judul);
       img.loading = "lazy";
-      if (aman(p.thumb)) img.src = p.thumb;
+      if (aman(p.thumb)) img.src = hdFoto(p.thumb, 800);
 
       const opsi = Array.isArray(p.opsi) ? p.opsi : [];
       const adaGratis = opsi.some(o => aman(o.gratis));

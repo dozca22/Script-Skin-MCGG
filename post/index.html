@@ -193,6 +193,7 @@
     const auth = getAuth(app), db = getFirestore(app);
     const $ = id => document.getElementById(id);
     const aman = u => /^https:\/\//.test(u || "") ? u : "";
+    const hdFoto = (u, w = 1280) => aman(u).replace(/^(https:\/\/(?:blogger\.googleusercontent\.com|\d+\.bp\.blogspot\.com|lh\d+\.googleusercontent\.com)\/[^?]*\/)(?:[sw]\d+(?:-h\d+)?(?:-[a-z0-9]+)*)(\/[^/]+)$/i, `$1w${w}$2`);
     const WA = "6285604017578";
     const LINK_PASANG_GLOBAL = "https://youtu.be/CTdfR_I-BEI";
     let id = new URLSearchParams(location.search).get("id");
@@ -283,7 +284,7 @@
 
     function bukaSheet() {
       if (!pilihan || !post) return;
-      $("sheetImg").src = aman(pilihan.foto) || aman(post.thumb) || "";
+      $("sheetImg").src = hdFoto(pilihan.foto, 400) || hdFoto(post.thumb, 400) || "";
       $("sheetTitle").textContent = gantiCommander(post.judul);
       $("sheetReplace").textContent = "Replace " + pilihan.nama;
 
@@ -409,7 +410,7 @@
       $("bk").hidden = !linkBackup;
       if (linkBackup) $("bk").href = linkBackup;
       $("p").disabled = false;
-      const nextSrc = aman(o.foto) || aman(post.thumb) || "";
+      const nextSrc = hdFoto(o.foto, 1280) || hdFoto(post.thumb, 1280) || "";
       if (nextSrc && $("foto").src !== nextSrc) {
         $("foto").src = nextSrc;
         $("foto").classList.remove("ganti-foto");
@@ -446,7 +447,7 @@
             img.loading = "lazy";
             img.decoding = "async";
             img.alt = gantiCommander(p.judul);
-            if (aman(p.thumb)) img.src = p.thumb;
+            if (aman(p.thumb)) img.src = hdFoto(p.thumb, 800);
 
             const opsi = Array.isArray(p.opsi) ? p.opsi : [];
             const adaGratis = opsi.some(o => aman(o.gratis));
@@ -517,7 +518,7 @@
           });
 
         if (aman(post.thumb)) {
-          $("foto").src = post.thumb;
+          $("foto").src = hdFoto(post.thumb, 1280);
           $("foto").alt = judulTampil;
         }
 
@@ -555,7 +556,7 @@
             b.setAttribute("aria-pressed", "false");
             if (aman(o.foto)) {
               const i = document.createElement("img");
-              i.src = o.foto;
+              i.src = hdFoto(o.foto, 320);
               i.decoding = "async";
               i.alt = "";
               b.append(i);
@@ -650,7 +651,7 @@
     const lb = $("imgLightbox"), lbImg = $("imgLbSrc");
     function bukaLb() {
       if (!$("foto").getAttribute("src")) return;
-      lbImg.src = $("foto").src;
+      lbImg.src = hdFoto($("foto").src, 1600);
       lbImg.alt = $("foto").alt || "";
       lb.classList.add("open");
       lb.setAttribute("aria-hidden", "false");
