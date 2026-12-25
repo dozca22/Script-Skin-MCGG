@@ -17,6 +17,9 @@
   <script src="/kerangka.js?v=2" defer></script>
   <script src="/efek.js" defer></script>
   <script src="/slider.js" defer></script>
+  <!-- selalu mulai dari atas: browser jangan "menahan" posisi footer saat isi dimuat -->
+  <style>html { overflow-anchor: none; }</style>
+  <script>history.scrollRestoration = "manual";</script>
 </head>
 <body>
   <main>
@@ -629,6 +632,7 @@
         $("kerangka").hidden = true;
         $("info").hidden = true;
         $("isi").hidden = false;
+      window.scrollTo({ top: 0, behavior: "instant" });
       })
       .catch(e => {
         $("kerangka").hidden = true;
