@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/style.css?v=13">
   <script src="/kerangka.js?v=2" defer></script>
   <script src="/efek.js" defer></script>
+  <script src="/slider.js" defer></script>
 </head>
 <body>
   <main>
@@ -74,6 +75,8 @@
 
             <div class="pilih-pill" id="pilih">Belum ada opsi yang dipilih.</div>
             <p id="status"></p>
+
+            <div id="slider"></div>
 
             <div class="dl-stack" id="aksiBox">
               <button id="g" class="btn-free" disabled>Download gratis</button>
@@ -220,6 +223,8 @@
         catch { $("status").textContent = "Gagal cek membership, coba refresh."; }
         sibuk($("p"), false);
       }
+      const promo = document.querySelector('[data-slide="promo"]');
+      if (promo) promo.hidden = aktif();
       atur();
     });
 
