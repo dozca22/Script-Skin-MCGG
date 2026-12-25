@@ -233,7 +233,7 @@ function satuan(env, { email, id, opsi }) {
     if (!post?.opsi?.some(o => o.nama === opsi)) throw new Gagal("Script atau replace tidak ditemukan", 404);
     return { writes: [
       tulis(`akses/${email}/item/${kunciItem(id, opsi)}`, { ...catatan(post, opsi, "satuan"), id }),
-      tulis(`transaksi/${email}/item/${crypto.randomUUID()}`, { jenis: `${post.judul} (${opsi})`, harga: 5000, tanggal: new Date() })
+      tulis(`transaksi/${email}/item/${crypto.randomUUID()}`, { jenis: `${post.judul} (${opsi})`, harga: [].concat(post.kategori || []).some(k => /chess/i.test(k)) ? 2000 : 5000, tanggal: new Date() })
     ], balas: { email } };
   });
 }
