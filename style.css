@@ -8,12 +8,12 @@
   --ink: #f5f1ec;
   --mute: #a39bad;
   --mute-2: #766e80;
-  --hot: #ff8a1f;
-  --hot-hover: #ff9d42;
-  --hot-soft: rgba(255, 138, 31, 0.13);
-  --gold: #f5bd2e;
-  --gold-hover: #ffc845;
-  --gold-soft: rgba(245, 189, 46, 0.12);
+  --hot: #fbbf24;
+  --hot-hover: #f59e0b;
+  --hot-soft: rgba(251, 191, 36, 0.12);
+  --gold: #fbbf24;
+  --gold-hover: #f59e0b;
+  --gold-soft: rgba(251, 191, 36, 0.14);
   --free: #5ee0b0;
   --free-soft: rgba(94, 224, 176, 0.12);
   --wa: #25d366;
@@ -2792,3 +2792,61 @@ html:has(.img-lightbox.open) { overflow: hidden; }
 :root[data-tema="terang"] .bawah .pil { background: var(--hot); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
 :root[data-tema="terang"] .bawah a.on:not(#x) { color: #fff !important; }
 :root[data-tema="terang"] :is(.banner-slim, .promo-countdown, .promo-banner-diskon) { border-color: rgba(37, 99, 235, 0.4) !important; }
+
+/* ===== TEMA GELAP: aksen tombol emas ala tema Blogger ===== */
+:root:not([data-tema="terang"]) :is(.btn-hot, #paket .paket a, .btn-premium-main, .sheet-cta) {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  border-color: transparent;
+  color: #111827;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+:root:not([data-tema="terang"]) :is(.btn-free, .btn-wa, .wa) {
+  background: transparent;
+  border: 1.5px solid #fbbf24;
+  color: #fbbf24;
+}
+:root:not([data-tema="terang"]) :is(
+  .chips button[aria-pressed="true"],
+  .type-chips button[aria-pressed="true"],
+  #paket .tab button[aria-pressed="true"]
+) {
+  background: #fbbf24;
+  border-color: transparent;
+  color: #111827;
+}
+:root:not([data-tema="terang"]) .bawah .pil {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 14px rgba(245, 158, 11, 0.42) !important;
+}
+:root:not([data-tema="terang"]) .bawah a.on {
+  color: #111827 !important;
+}
+@media (hover: hover) {
+  :root:not([data-tema="terang"]) :is(.btn-hot, #paket .paket a, .btn-premium-main, .sheet-cta):not(:disabled):hover {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border-color: transparent;
+    box-shadow: 0 6px 15px rgba(245, 158, 11, 0.5);
+  }
+  :root:not([data-tema="terang"]) :is(.btn-free, .btn-wa, .wa):not(:disabled):hover {
+    background: rgba(251, 191, 36, 0.12);
+    border-color: #fde047;
+    color: #fde047;
+  }
+  :root:not([data-tema="terang"]) :is(
+    .chips button:not([aria-pressed="true"]),
+    .type-chips button:not([aria-pressed="true"]),
+    #rep button:not([aria-pressed="true"])
+  ):not(:disabled):hover {
+    border-color: #fbbf24;
+    color: var(--ink);
+  }
+  :root:not([data-tema="terang"]) :is(
+    .chips button[aria-pressed="true"],
+    .type-chips button[aria-pressed="true"],
+    #paket .tab button[aria-pressed="true"]
+  ):not(:disabled):hover {
+    background: #f59e0b;
+    border-color: transparent;
+    color: #111827;
+  }
+}
