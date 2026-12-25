@@ -125,7 +125,7 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
             <span id="sheetReplace">Replace Default</span>
           </span>
-          <div class="sheet-prod-price">Harga: Rp5.000</div>
+          <div class="sheet-prod-price" id="hargaProd">Harga: Rp5.000</div>
         </div>
       </div>
 
@@ -162,7 +162,7 @@
       </a>
 
       <div class="sheet-summary">
-        <div class="sum-row"><span>Harga Premium</span><span>Rp5.000</span></div>
+        <div class="sum-row"><span>Harga Premium</span><span id="sumHarga">Rp5.000</span></div>
         <div class="sum-row"><span>Biaya admin</span><span id="sumAdmin">Rp500</span></div>
         <div class="sum-row total"><span>Total</span><span id="sumTotal">Rp5.500</span></div>
       </div>
@@ -258,19 +258,25 @@
         : "";
     }
 
+    // Chessboard Rp2.000, lainnya Rp5.000
+    const hargaSatuan = () => [].concat(post?.kategori || []).some(k => /chess/i.test(k)) ? 2000 : 5000;
+    const rp = n => "Rp" + n.toLocaleString("id-ID");
+
     function pilihMetode(m) {
+      $("hargaProd").textContent = "Harga: " + rp(hargaSatuan());
+      $("sumHarga").textContent = rp(hargaSatuan());
       metode = m;
       $("optInstan").setAttribute("aria-checked", m === "instan");
       $("optWa").setAttribute("aria-checked", m === "wa");
       if (m === "wa") {
         $("sumAdmin").textContent = "Rp0";
         $("sumAdmin").className = "free-fee";
-        $("sumTotal").textContent = "Rp5.000";
+        $("sumTotal").textContent = rp(hargaSatuan());
         $("sheetCta").textContent = "Lanjut ke WhatsApp ↗";
       } else {
         $("sumAdmin").textContent = "Rp500";
         $("sumAdmin").className = "";
-        $("sumTotal").textContent = "Rp5.500";
+        $("sumTotal").textContent = rp(hargaSatuan() + 500);
         $("sheetCta").textContent = "Bayar sekarang ↗";
       }
     }
