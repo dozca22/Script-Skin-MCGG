@@ -16,7 +16,8 @@
     if (!s.endsWith("/")) s += "/";
     return s;
   };
-  const hal = norm(location.pathname);
+  let hal = norm(location.pathname);
+  if (hal.startsWith("/post/")) hal = "/post/"; // termasuk link judul /post/nama-postingan
   const aktif = h => h === hal || (hal === "/post/" && h === "/scripts/");
   const link = ([h, n, d], ikon) =>
     `<a href="${h}"${aktif(h) ? ' aria-current="page"' : ""}>${
