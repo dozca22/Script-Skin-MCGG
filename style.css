@@ -2761,3 +2761,10 @@ html:has(.img-lightbox.open) { overflow: hidden; }
 
 /* Tombol file backup */
 #bk:not([hidden]) { display: block; padding: 11px; border: 1px solid var(--line); border-radius: 12px; font-weight: 700; text-decoration: none; }
+
+/* Kotak file backup di halaman postingan */
+.backup-box { grid-column: 1 / -1; margin-top: 8px; text-align: center; }
+.backup-box:has(#bk[hidden]) { display: none; }
+.backup-garis { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--mute); }
+.backup-garis::before, .backup-garis::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.backup-box p { margin: 6px 0 10px; font-size: 12px; color: var(--mute); }
