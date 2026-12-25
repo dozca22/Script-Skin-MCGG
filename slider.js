@@ -1,5 +1,5 @@
 // Ganti dengan link saluran WhatsApp kamu
-const LINK_SALURAN = "LINK_SALURAN_WA";
+const LINK_SALURAN = "https://whatsapp.com/channel/0029Vb8JkgdIN9iu6b90yX2n";
 
 (() => {
   const box = document.getElementById("slider");
