@@ -2772,13 +2772,59 @@ html:has(.img-lightbox.open) { overflow: hidden; }
 /* Ikon gembok & mahkota di thumbnail disembunyikan */
 .card-badges { display: none !important; }
 
-/* ===== TEMA TERANG: aksen biru (oren & emas diganti) ===== */
+/* ===== TEMA TERANG: aksen tombol biru ala tema Blogger ===== */
 :root[data-tema="terang"] {
   --hot: #2563eb; --hot-hover: #1d4ed8; --hot-soft: rgba(37, 99, 235, 0.1); --hot-txt: #1d4ed8;
   --gold: #2563eb; --gold-hover: #1d4ed8; --gold-soft: rgba(37, 99, 235, 0.1); --gold-txt: #1d4ed8;
 }
 :root[data-tema="terang"] :is(.btn-hot, #paket .paket a, .btn-premium-main, .sheet-cta, .sheet-badge, #paket .lencana) {
-  background: var(--hot); border-color: var(--hot); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+}
+:root[data-tema="terang"] :is(.btn-free, .btn-wa, .wa) {
+  background: transparent;
+  border: 1.5px solid #2563eb;
+  color: #2563eb;
+}
+:root[data-tema="terang"] :is(
+  .chips button[aria-pressed="true"],
+  .type-chips button[aria-pressed="true"],
+  #paket .tab button[aria-pressed="true"]
+) {
+  background: #3b82f6;
+  border-color: transparent;
+  color: #fff;
+}
+@media (hover: hover) {
+  :root[data-tema="terang"] :is(.btn-hot, #paket .paket a, .btn-premium-main, .sheet-cta):not(:disabled):hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4);
+  }
+  :root[data-tema="terang"] :is(.btn-free, .btn-wa, .wa):not(:disabled):hover {
+    background: rgba(37, 99, 235, 0.1);
+    border-color: #2563eb;
+    color: #2563eb;
+  }
+  :root[data-tema="terang"] :is(
+    .chips button:not([aria-pressed="true"]),
+    .type-chips button:not([aria-pressed="true"]),
+    #rep button:not([aria-pressed="true"])
+  ):not(:disabled):hover {
+    border-color: #3b82f6;
+    color: var(--ink);
+  }
+  :root[data-tema="terang"] :is(
+    .chips button[aria-pressed="true"],
+    .type-chips button[aria-pressed="true"],
+    #paket .tab button[aria-pressed="true"]
+  ):not(:disabled):hover {
+    background: #2563eb;
+    border-color: transparent;
+    color: #fff;
+  }
 }
 /* garis tepi & latar tipis yang tadinya oren/emas */
 :root[data-tema="terang"] :is(.hero-pill, .promo-card, .promo-mini, .promo-banner, #banner, .slide, .slider > *, details[open], .st-diproses, .benefit-card, .sheet-upsell, .sheet-replace-pill, .member-pill, .modal-icon-gold, .avatar.member, .avatar-crown, .card:hover, .yt-card:hover) {
