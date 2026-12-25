@@ -71,3 +71,110 @@
     document.body.insertAdjacentHTML("beforeend", nav("bawah", true));
   }
 })();
+// Bar bawah: pil cair yang meluncur, bisa digeser pakai jari
+(() => {
+  const bar = document.querySelector("nav.bawah");
+  if (!bar) return;
+  const item = [...bar.querySelectorAll("a")];
+  document.head.insertAdjacentHTML("beforeend", `<style>
+    .bawah { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .bawah a { position: relative; z-index: 1; -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; }
+    .bawah a i, .bawah a[aria-current] i { background: transparent !important; color: inherit !important; }
+    .bawah a, .bawah a[aria-current] { color: var(--mute) !important; background: transparent !important; }
+    .bawah a.on { color: #1a0d00 !important; }
+    .bawah .pil { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; opacity: 0; border-radius: 16px;
+      background: linear-gradient(160deg, #ffb45c, var(--hot) 55%);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 4px 16px rgba(255,138,31,.45);
+      pointer-events: none; transition: transform .18s ease; }
+    .bawah .pil.pegang { transform: scale(1.12, 1.18); }
+  </style>`);
+  const pil = document.createElement("span");
+  pil.className = "pil";
+  bar.append(pil);
+  const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const asal = item.find(a => a.hasAttribute("aria-current"));
+  let pilih = asal, mulaiX = null, geser = false, abaikanKlik = false, tunda;
+
+  const posisi = a => ({ left: a.offsetLeft, width: a.offsetWidth });
+  const tandai = a => item.forEach(x => x.classList.toggle("on", x === a));
+  const taruh = (left, width) => Object.assign(pil.style, { left: left + "px", width: width + "px", opacity: 1 });
+
+  function luncur(a) {
+    const dari = { left: pil.offsetLeft, width: pil.offsetWidth };
+    const ke = posisi(a);
+    const ada = pil.style.opacity === "1";
+    pil.getAnimations().forEach(x => x.cancel());
+    taruh(ke.left, ke.width);
+    tandai(a);
+    if (!ada || diam) return;
+    // melar menutupi asal dan tujuan, lalu membal ke ukuran pas
+    const kiri = Math.min(dari.left, ke.left);
+    const kanan = Math.max(dari.left + dari.width, ke.left + ke.width);
+    pil.animate([
+      { left: dari.left + "px", width: dari.width + "px" },
+      { left: kiri + (kanan - kiri) * .08 + "px", width: (kanan - kiri) * .84 + "px", offset: .4 },
+      { left: ke.left + 3 + "px", width: ke.width - 6 + "px", offset: .75 },
+      { left: ke.left + "px", width: ke.width + "px" }
+    ], { duration: 380, easing: "ease-out" });
+  }
+
+  function reset() {
+    clearTimeout(tunda);
+    pilih = asal; mulaiX = null; geser = false;
+    pil.classList.remove("pegang");
+    if (asal) { const p = posisi(asal); taruh(p.left, p.width); }
+    else pil.style.opacity = 0;
+    tandai(asal);
+  }
+
+  function pindah(a) {
+    clearTimeout(tunda);
+    pilih = a;
+    luncur(a);
+    if (a !== asal) tunda = setTimeout(() => { location.href = a.href; }, diam ? 0 : 280);
+  }
+
+  const terdekat = x => item.reduce((a, b) => {
+    const jarak = el => { const r = el.getBoundingClientRect(); return Math.abs(x - (r.left + r.width / 2)); };
+    return jarak(b) < jarak(a) ? b : a;
+  });
+
+  bar.addEventListener("pointerdown", e => {
+    if (e.button) return;
+    clearTimeout(tunda);
+    mulaiX = e.clientX; geser = false; abaikanKlik = false;
+  });
+  bar.addEventListener("pointermove", e => {
+    if (mulaiX === null) return;
+    if (!geser && Math.abs(e.clientX - mulaiX) < 8) return;
+    if (!geser) { geser = true; bar.setPointerCapture(e.pointerId); pil.classList.add("pegang"); }
+    pil.getAnimations().forEach(x => x.cancel());
+    const r = bar.getBoundingClientRect();
+    const w = item[0].offsetWidth;
+    const kiri = item[0].offsetLeft;
+    const maks = item[item.length - 1].offsetLeft;
+    taruh(Math.max(kiri, Math.min(maks, e.clientX - r.left - w / 2)), w);
+    pilih = terdekat(e.clientX);
+    tandai(pilih);
+  });
+  bar.addEventListener("pointerup", () => {
+    mulaiX = null;
+    if (!geser) return;
+    geser = false; abaikanKlik = true;
+    pil.classList.remove("pegang");
+    pindah(pilih);
+  });
+  bar.addEventListener("pointercancel", reset);
+  bar.addEventListener("click", e => {
+    if (abaikanKlik) { abaikanKlik = false; e.preventDefault(); return; }
+    const a = e.target.closest("a");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a === asal) return;
+    e.preventDefault();
+    pindah(a);
+  });
+
+  addEventListener("resize", reset);
+  addEventListener("pageshow", reset);
+  document.fonts?.ready.then(reset);
+  reset();
+})();
