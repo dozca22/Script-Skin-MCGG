@@ -4,18 +4,98 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Dozca22</title>
+  <link rel="icon" href="/favicon.svg">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8">
+  <script src="/tema.js?v=2"></script>
+  <link rel="stylesheet" href="/style.css?v=16">
   <style>
-    main { max-width: 760px; }
+    main { max-width: 880px; }
     [hidden] { display: none !important; }
+
+    /* Header tweaks */
+    .admin-head-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      min-width: 0;
+    }
+    .admin-email {
+      font-size: 12px;
+      color: var(--mute);
+      font-weight: 600;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    @media (max-width: 520px) {
+      .admin-email { display: none; }
+    }
+    .btn-logout-mini {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    /* Quick stats strip */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat-card {
+      width: 100%;
+      text-align: left;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: grid;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .stat-card small {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mute);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-card strong {
+      font-size: 22px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .stat-card span {
+      font-size: 11px;
+      color: var(--mute);
+      font-weight: 600;
+    }
+    .stat-card.warn strong { color: var(--hot); }
+
+    /* Tabs */
     .admin-tabs {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 14px 0 6px;
+      padding: 12px 0 6px;
       scrollbar-width: none;
+      position: sticky;
+      top: var(--header-h);
+      z-index: 20;
+      background: var(--bg);
+      margin: 0 -16px;
+      padding-left: 16px;
+      padding-right: 16px;
+      border-bottom: 1px solid var(--line-soft);
     }
+    .admin-tabs::-webkit-scrollbar { display: none; }
     .admin-tabs button {
       flex: none;
       padding: 9px 14px;
@@ -23,29 +103,155 @@
       font-size: 13px;
       color: var(--mute);
       background: var(--panel);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
     }
     .admin-tabs button[aria-selected="true"] {
       background: var(--hot);
-      color: #1a0d00;
-      border-color: var(--hot);
+      color: #111827;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
     }
-    .admin-sec { margin-top: 14px; }
+    [data-tema="terang"] .admin-tabs button[aria-selected="true"] {
+      background: #2563eb;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+    .tab-badge {
+      display: inline-grid;
+      place-items: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--danger);
+      color: #fff;
+    }
+    .admin-tabs button[aria-selected="true"] .tab-badge {
+      background: rgba(0, 0, 0, 0.22);
+      color: inherit;
+    }
+
+    .admin-sec { margin-top: 14px; display: grid; gap: 14px; }
     .admin-sec[hidden] { display: none !important; }
+
     .card-form {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 18px;
       padding: 18px;
       display: grid;
+      gap: 12px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-head h3 { font-size: 18px; margin: 0; }
+    .card-sub { font-size: 12px; color: var(--mute); margin: 0; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mute);
+      margin-top: 2px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
-    .card-form h3 { font-size: 18px; margin-bottom: 4px; }
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--mute); margin-top: 4px; }
-    
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .toolbar-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .toolbar-row input { flex: 1; min-width: 180px; margin: 0; }
+    .toolbar-row select { width: auto; min-width: 140px; margin: 0; }
+
+    /* Shared mini buttons */
+    .btn-sm {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .btn-ok {
+      width: auto;
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+      color: var(--free);
+      background: var(--free-soft);
+      border-color: rgba(94, 224, 176, 0.35);
+    }
+    .btn-del {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+    [data-tema="terang"] .btn-ok {
+      border-color: rgba(11, 122, 89, 0.32);
+    }
+    [data-tema="terang"] .btn-del {
+      border-color: rgba(201, 42, 42, 0.3);
+    }
+
+    /* Edit mode banner */
+    .edit-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--hot-soft);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--hot);
+    }
+    [data-tema="terang"] .edit-banner {
+      color: var(--hot-txt);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+    .edit-banner .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .thumb-wrap {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
     .thumb-preview {
       width: 100%;
       max-width: 280px;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 16 / 9;
       object-fit: cover;
       border-radius: 12px;
       border: 1px solid var(--line);
@@ -53,6 +259,8 @@
       display: block;
     }
     .thumb-preview[hidden] { display: none !important; }
+
+    /* Opsi replace cards */
     .opsi-box {
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -64,18 +272,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 6px;
     }
-    .opsi-head b { font-size: 14px; color: var(--hot); }
-    .btn-del {
-      width: auto;
-      padding: 6px 10px;
-      font-size: 12px;
-      color: var(--danger);
-      background: var(--danger-soft);
-      border-color: rgba(248, 113, 113, 0.35);
+    .opsi-head b {
+      font-size: 14px;
+      color: var(--hot);
+      overflow-wrap: anywhere;
     }
-    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+    [data-tema="terang"] .opsi-head b { color: var(--hot-txt); }
+    .opsi-head-acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .opsi-fields { display: grid; gap: 8px; }
+    .opsi-box.collapsed .opsi-fields { display: none; }
+
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
     .preset-row button { width: auto; padding: 6px 12px; font-size: 12px; border-radius: 999px; }
     .fitur-row {
       display: flex;
@@ -95,192 +306,443 @@
       cursor: pointer;
     }
     .fitur-check input { width: auto; margin: 0; }
+
+    /* Sticky form action bar */
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid var(--line-soft);
+    }
+    .form-actions .btn-hot { flex: 2; min-width: 160px; padding: 13px 16px; }
+    .form-actions .btn-ghost { flex: 1; min-width: 110px; }
+
+    /* List rows */
     .post-row {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       align-items: center;
       padding: 12px 0;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--line-soft);
     }
     .post-row:last-child { border-bottom: none; }
     .post-row img {
-      width: 64px;
-      aspect-ratio: 4 / 3;
+      width: 72px;
+      aspect-ratio: 16 / 10;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--bg);
+      border: 1px solid var(--line-soft);
       flex: none;
     }
     .post-row-info { flex: 1; min-width: 0; }
-    .post-row-info b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .post-row-info b {
+      display: block;
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .post-row-info small { color: var(--mute); font-size: 12px; }
-    .post-row-actions { display: flex; gap: 6px; }
-    .post-row-actions button { width: auto; padding: 7px 11px; font-size: 12px; }
-    #statusBar {
-      position: sticky;
-      bottom: 12px;
-      margin-top: 18px;
-      padding: 11px 14px;
+    .post-row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    @media (max-width: 560px) {
+      .post-row { flex-wrap: wrap; }
+      .post-row-actions { width: 100%; justify-content: flex-start; }
+    }
+
+    /* Badges & quota controls */
+    .pill-status {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-aktif { background: var(--free-soft); color: var(--free); }
+    .pill-expired { background: var(--danger-soft); color: var(--danger); }
+    .pill-wait { background: var(--hot-soft); color: var(--hot); }
+    [data-tema="terang"] .pill-wait { color: var(--hot-txt); }
+    .pill-none { background: var(--panel-2); color: var(--mute); }
+
+    .quota-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 8px 0 10px;
+    }
+    .quota-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mute);
+      margin-right: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .quota-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--line);
+      margin: 0 2px;
+    }
+    .card-acts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    /* Request cards */
+    .req-edit-grid {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 560px) {
+      .req-edit-grid { grid-template-columns: 1fr; }
+    }
+    .req-edit-grid select,
+    .req-edit-grid input { margin: 0; }
+    .req-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    /* Price preview hint */
+    .harga-hint {
+      padding: 10px 12px;
       border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--mute);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .harga-hint strong { color: var(--hot); font-size: 15px; }
+    [data-tema="terang"] .harga-hint strong { color: var(--hot-txt); }
+
+    /* Toast status bar */
+    #statusBar {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 90;
+      max-width: min(92vw, 520px);
+      width: max-content;
+      padding: 11px 14px;
+      border-radius: 14px;
       background: var(--panel-2);
       border: 1px solid var(--line);
-      color: var(--free);
+      color: var(--ink);
       font-size: 13px;
       font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    #statusBar:empty { display: none !important; }
+    #statusBar[data-tipe="ok"] { border-color: var(--free); color: var(--free); }
+    #statusBar[data-tipe="err"] { border-color: var(--danger); color: var(--danger); }
+    #statusBar[data-tipe="info"] { border-color: var(--hot); color: var(--hot); }
+    [data-tema="terang"] #statusBar {
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(24, 24, 27, 0.16);
+    }
+    [data-tema="terang"] #statusBar[data-tipe="info"] { color: var(--hot-txt); }
+    #statusBar:empty, #statusBar[hidden] { display: none !important; }
+    #statusClose {
+      width: auto;
+      padding: 2px 7px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      opacity: 0.75;
+    }
+
+    /* Extra hover polish for admin buttons */
+    @media (hover: hover) {
+      .stat-card:hover {
+        border-color: var(--hot);
+        transform: translateY(-2px);
+      }
+      .btn-ok:not(:disabled):hover {
+        background: rgba(94, 224, 176, 0.22);
+        border-color: var(--free);
+        transform: translateY(-1px);
+      }
+      .btn-del:not(:disabled):hover {
+        background: rgba(248, 113, 113, 0.22);
+        border-color: var(--danger);
+        transform: translateY(-1px);
+      }
+      .btn-logout-mini:not(:disabled):hover {
+        background: rgba(248, 113, 113, 0.22);
+        border-color: var(--danger);
+      }
+      .admin-tabs button:not([aria-selected="true"]):hover {
+        border-color: var(--hot);
+        color: var(--ink);
+      }
+    }
   </style>
 </head>
 <body>
   <main>
     <div class="top">
-      <a href="index.html">ADMIN&nbsp;Dozca<span class="brand-dot">22</span></a>
-      <span id="akun" style="font-size:12px; color:var(--mute); font-weight:600; margin-left:auto;"></span>
+      <a href="/">ADMIN&nbsp;Dozca<span class="brand-dot">22</span></a>
+      <div class="admin-head-right" id="akun">
+        <span class="admin-email" id="adminEmail"></span>
+        <button type="button" id="logoutBtn" class="btn-logout-mini" hidden>Keluar</button>
+      </div>
     </div>
 
-    <div id="loginWrap" style="margin-top:18px;">
-      <button id="login" class="btn-hot" style="width:100%;">Login Admin dengan Google</button>
+    <div id="loginWrap" style="margin-top:24px;">
+      <div class="card-form" style="text-align:center; padding:28px 20px;">
+        <h3>Panel Admin Dozca22</h3>
+        <p class="card-sub">Masuk menggunakan akun Google admin untuk mengelola postingan, member, dan request.</p>
+        <button id="login" class="btn-hot" style="width:100%; max-width:300px; margin:6px auto 0;">Login Admin dengan Google</button>
+      </div>
     </div>
 
     <div id="panel" hidden>
+      <!-- Ringkasan cepat -->
+      <div class="admin-stats">
+        <button type="button" class="stat-card" data-jump="sec-list">
+          <small>Postingan</small>
+          <strong id="statPost">0</strong>
+          <span>Lihat daftar →</span>
+        </button>
+        <button type="button" class="stat-card" data-jump="sec-member">
+          <small>Member Aktif</small>
+          <strong id="statMemberAktif">0</strong>
+          <span id="statMemberTotal">dari 0 terdaftar</span>
+        </button>
+        <button type="button" class="stat-card warn" data-jump="sec-request">
+          <small>Request Menunggu</small>
+          <strong id="statReqWait">0</strong>
+          <span id="statReqTotal">dari 0 request</span>
+        </button>
+      </div>
+
       <div class="admin-tabs" role="tablist">
         <button type="button" data-sec="sec-form" aria-selected="true">+ Postingan</button>
         <button type="button" data-sec="sec-list" aria-selected="false">Daftar (<span id="jmlPost">0</span>)</button>
         <button type="button" data-sec="sec-member" aria-selected="false">Member (<span id="jmlMember">0</span>)</button>
-        <button type="button" data-sec="sec-satuan" aria-selected="false">Beli Satuan (WA)</button>
-        <button type="button" data-sec="sec-import" aria-selected="false">Import Blogger</button>
-        <button type="button" data-sec="sec-request" aria-selected="false">Request</button>
+        <button type="button" data-sec="sec-satuan" aria-selected="false">Satuan (WA)</button>
+        <button type="button" data-sec="sec-request" aria-selected="false">Request <span class="tab-badge" id="badgeReqWait" hidden>0</span></button>
+        <button type="button" data-sec="sec-import" aria-selected="false">Import</button>
       </div>
 
+      <!-- TAB 1: FORM POSTINGAN -->
       <section id="sec-form" class="admin-sec">
         <div class="card-form">
-          <h3 id="formjudul">Postingan baru</h3>
-          <label>Judul postingan<input id="judul" placeholder="Contoh: Aurora KOF Kula"></label>
+          <div class="card-head">
+            <h3 id="formjudul">Postingan baru</h3>
+            <button type="button" id="resetTop" class="btn-ghost btn-sm">Kosongkan Form</button>
+          </div>
+
+          <div id="editBanner" class="edit-banner" hidden>
+            <span id="editBannerTxt">Sedang mengedit postingan</span>
+            <div class="actions">
+              <a id="editOpenLink" class="btn-ghost btn-sm" target="_blank" rel="noopener">Buka ↗</a>
+              <button type="button" id="editCopyLink" class="btn-ghost btn-sm">Salin Link</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <label>Judul postingan<input id="judul" placeholder="Contoh: Aurora KOF Kula"></label>
+            <label>Kategori (pisah koma)<input id="kategori" placeholder="Commander, KOF"></label>
+          </div>
+
           <label>Link foto thumbnail (https://...)<input id="thumb" placeholder="https://..."></label>
-          <img id="thumbPrev" class="thumb-preview" alt="Preview thumbnail" hidden>
-          <label>Kategori (pisah koma)<input id="kategori" placeholder="Commander, KOF"></label>
-          <label>Link YouTube review<input id="review" placeholder="https://youtu.be/..."></label>
-          <label>Link YouTube cara pasang<input id="pasang" placeholder="https://youtu.be/..."></label>
+          <div class="thumb-wrap">
+            <img id="thumbPrev" class="thumb-preview" alt="Preview thumbnail" hidden>
+          </div>
+
+          <div class="grid-2">
+            <label>Link YouTube review<input id="review" placeholder="https://youtu.be/..."></label>
+            <label>Link YouTube cara pasang<input id="pasang" placeholder="https://youtu.be/..."></label>
+          </div>
+
           <label>Link file backup untuk semua replace (Commander)<input id="backup" placeholder="https://..."></label>
 
           <div>
             <label>Fitur (centang "Gratis" jika tersedia di versi gratis)</label>
             <div class="preset-row">
-              <button type="button" data-preset="commander">Preset Commander</button>
-              <button type="button" data-preset="chessboard">Preset Chessboard</button>
-              <button type="button" data-preset="efek">Preset Efek Hero</button>
-              <button type="button" id="tambahFitur">+ Tambah baris</button>
+              <button type="button" class="btn-ghost" data-preset="commander">Preset Commander</button>
+              <button type="button" class="btn-ghost" data-preset="chessboard">Preset Chessboard</button>
+              <button type="button" class="btn-ghost" data-preset="efek">Preset Efek Hero</button>
+              <button type="button" class="btn-ok" id="tambahFitur">+ Tambah baris</button>
             </div>
             <div id="fiturList"></div>
           </div>
 
           <div>
-            <label>Opsi Replace &amp; Link Download</label>
+            <div class="card-head" style="margin-bottom:6px;">
+              <label style="margin:0;">Opsi Replace &amp; Link Download</label>
+              <button type="button" id="toggleAllOpsi" class="btn-ghost btn-sm">Ringkas / Buka Semua</button>
+            </div>
             <div id="opsi"></div>
             <button type="button" id="tambah" class="btn-ghost" style="width:100%;">+ Tambah opsi replace</button>
           </div>
 
-          <button type="button" id="simpan" class="btn-hot" style="width:100%; padding:14px;">Publish</button>
-          <button type="button" id="batal" class="btn-ghost" style="width:100%;" hidden>Batal edit</button>
+          <div class="form-actions">
+            <button type="button" id="simpan" class="btn-hot">Publish</button>
+            <button type="button" id="batal" class="btn-ghost" hidden>Batal edit</button>
+          </div>
         </div>
       </section>
 
+      <!-- TAB 2: DAFTAR POSTINGAN -->
       <section id="sec-list" class="admin-sec" hidden>
         <div class="card-form">
-          <h3>Semua postingan</h3>
-          <input id="cari" placeholder="Cari judul postingan...">
+          <div class="card-head">
+            <h3>Semua postingan</h3>
+            <button type="button" id="muatPostBtn" class="btn-ghost btn-sm">Refresh</button>
+          </div>
+          <div class="toolbar-row">
+            <input id="cari" placeholder="Cari judul atau kategori...">
+            <select id="filterKat">
+              <option value="">Semua Kategori</option>
+            </select>
+          </div>
           <div id="daftar"></div>
         </div>
       </section>
 
+      <!-- TAB 3: MEMBER & AKUN -->
       <section id="sec-member" class="admin-sec" hidden>
         <div class="card-form">
           <h3>Aktifkan / Perpanjang Membership</h3>
-          <label>Email Google member<input id="email" type="email" placeholder="nama@gmail.com"></label>
-          <label>Pilih paket
-            <select id="paket">
-              <option value="weekly">1 Minggu — Rp15.000 Promo -5k (normal Rp20.000 • 7 hari, 5 kuota)</option>
-              <option value="biweekly">2 Minggu — Rp25.000 Promo -5k (normal Rp30.000 • 14 hari, 10 kuota)</option>
-              <option value="monthly">1 Bulan — Rp30.000 Promo -5k (normal Rp35.000 • 30 hari, 15 kuota)</option>
-            </select>
-          </label>
+          <div class="grid-2">
+            <label>Email Google member<input id="email" type="email" placeholder="nama@gmail.com"></label>
+            <label>Pilih paket
+              <select id="paket">
+                <option value="weekly">1 Minggu — Rp15k promo (normal Rp20k • 7 hari, 5 kuota)</option>
+                <option value="biweekly">2 Minggu — Rp25k promo (normal Rp30k • 14 hari, 10 kuota)</option>
+                <option value="monthly">1 Bulan — Rp30k promo (normal Rp35k • 30 hari, 15 kuota)</option>
+              </select>
+            </label>
+          </div>
           <button type="button" id="aktif" class="btn-hot">Aktifkan Member</button>
         </div>
 
-        <div class="card-form" style="margin-top:14px;">
+        <div class="card-form">
           <h3>Atur Kuota Member (Tambah / Kurangi)</h3>
-          <label>Email Google member<input id="emailKuota" type="email" placeholder="nama@gmail.com"></label>
-          <label>Jumlah kuota<input id="jmlKuotaTambah" type="number" min="1" max="100" value="1"></label>
+          <div class="grid-2">
+            <label>Email Google member<input id="emailKuota" type="email" placeholder="nama@gmail.com"></label>
+            <label>Jumlah kuota (1–100)<input id="jmlKuotaTambah" type="number" min="1" max="100" value="1"></label>
+          </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" id="btnTambahKuota" class="btn-hot" style="flex:1; min-width:140px;">+ Tambah Kuota</button>
             <button type="button" id="btnKurangKuota" class="btn-del" style="flex:1; min-width:140px; padding:12px 18px; font-size:14px; font-weight:800; border-radius:12px;">- Kurangi Kuota</button>
           </div>
         </div>
-        
-        <div class="card-form" style="margin-top:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <h3>Daftar Member Aktif &amp; Terdaftar</h3>
-            <button type="button" id="muatMemberBtn" style="width:auto; padding:7px 12px; font-size:12px;">Refresh</button>
+
+        <div class="card-form">
+          <div class="card-head">
+            <h3>Daftar Member (<span id="jmlMemberFilter">0</span>)</h3>
+            <button type="button" id="muatMemberBtn" class="btn-ghost btn-sm">Refresh</button>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="cariMember" placeholder="Cari email member..." style="flex:1; min-width:180px; margin:0;">
-            <select id="filterMember" style="width:auto; margin:0;">
+          <div class="toolbar-row">
+            <input id="cariMember" placeholder="Cari email member...">
+            <select id="filterMember">
               <option value="semua">Semua Status</option>
               <option value="aktif">Hanya Aktif</option>
               <option value="expired">Expired</option>
             </select>
           </div>
-          <div id="daftarMember"><p style="font-size:13px; margin:4px 0; color:var(--mute);">Memuat member...</p></div>
+          <div id="daftarMember"><p class="card-sub">Memuat member...</p></div>
         </div>
 
-        <div class="card-form" style="margin-top:14px;">
-          <h3>Semua Akun Terdaftar (<span id="jmlAkun">0</span>)</h3>
-          <button type="button" id="muatAkunBtn">Muat / Refresh Akun</button>
-          <input id="cariAkun" placeholder="Cari email akun...">
-          <div id="daftarAkun"></div>
+        <div class="card-form">
+          <div class="card-head">
+            <h3>Semua Akun Terdaftar (<span id="jmlAkun">0</span>)</h3>
+            <button type="button" id="muatAkunBtn" class="btn-ghost btn-sm">Muat / Refresh Akun</button>
+          </div>
+          <input id="cariAkun" placeholder="Cari email akun..." style="margin:0;">
+          <div id="daftarAkun"><p class="card-sub">Klik "Muat / Refresh Akun" untuk mengambil daftar semua pengguna.</p></div>
         </div>
       </section>
 
+      <!-- TAB 4: BELI SATUAN (WA) -->
       <section id="sec-satuan" class="admin-sec" hidden>
         <div class="card-form">
           <h3>Catat beli satuan (WA)</h3>
           <label>Email Google pembeli<input id="pembeli" type="email" placeholder="nama@gmail.com"></label>
-          <label>Pilih postingan<select id="spost"></select></label>
-          <label>Pilih opsi replace<select id="sopsi"></select></label>
+          <div class="grid-2">
+            <label>Pilih postingan<select id="spost"></select></label>
+            <label>Pilih opsi replace<select id="sopsi"></select></label>
+          </div>
+          <div class="harga-hint">
+            <span>Harga otomatis di riwayat transaksi:</span>
+            <strong id="hargaSatuan">Rp5.000</strong>
+          </div>
           <button type="button" id="catat" class="btn-hot">Catat Pembelian</button>
         </div>
       </section>
 
-      <section id="sec-import" class="admin-sec" hidden>
+      <!-- TAB 5: REQUEST SCRIPT -->
+      <section id="sec-request" class="admin-sec" hidden>
         <div class="card-form">
-          <h3>Import dari Blogger</h3>
-          <p style="font-size:13px; margin:0;">Pilih file <code>data-blogger.json</code>. Kategori kosong/null akan otomatis dibersihkan.</p>
-          <input id="berkas" type="file" accept=".json">
-          <button type="button" id="impor" class="btn-hot">Import Postingan</button>
-          <button type="button" id="slugLama" class="btn-ghost">Buat link judul untuk postingan lama</button>
+          <div class="card-head">
+            <h3>Daftar Request Script (<span id="jmlReqTxt">0</span>)</h3>
+            <button type="button" id="muatReq" class="btn-ghost btn-sm">Refresh</button>
+          </div>
+          <div class="toolbar-row">
+            <input id="cariReq" placeholder="Cari judul atau pemohon...">
+            <select id="filterReq">
+              <option value="semua">Semua Status</option>
+              <option value="Menunggu">Menunggu</option>
+              <option value="Diproses">Diproses</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+          <div id="daftarReq"><p class="card-sub">Memuat daftar request...</p></div>
         </div>
       </section>
 
-      <!-- DAFTAR REQUEST DI ADMIN (TERHUBUNG KE FIRESTORE) -->
-      <section id="sec-request" class="admin-sec" hidden>
+      <!-- TAB 6: IMPORT BLOGGER -->
+      <section id="sec-import" class="admin-sec" hidden>
         <div class="card-form">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <h3>Daftar Request Script (<span id="jmlReqTxt">0</span>)</h3>
-            <button type="button" id="muatReq" style="width:auto; padding:7px 12px; font-size:12px;">Refresh</button>
+          <h3>Import dari Blogger</h3>
+          <p class="card-sub">Pilih file <code>data-blogger.json</code>. Kategori kosong/null akan otomatis dibersihkan.</p>
+          <input id="berkas" type="file" accept=".json">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="impor" class="btn-hot" style="flex:1; min-width:160px;">Import Postingan</button>
+            <button type="button" id="slugLama" class="btn-ghost" style="flex:1; min-width:200px;">Buat link judul postingan lama</button>
           </div>
-          <div id="daftarReq"><p style="font-size:13px; margin:0; color:var(--mute);">Memuat daftar request...</p></div>
         </div>
       </section>
     </div>
 
-    <div id="statusBar"></div>
+    <div id="statusBar" hidden>
+      <span id="statusTxt"></span>
+      <button type="button" id="statusClose" aria-label="Tutup notifikasi">✕</button>
+    </div>
   </main>
 
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { 
-      getFirestore, collection, doc, getDoc, getDocs, deleteDoc, updateDoc, increment, query, orderBy, writeBatch, serverTimestamp, Timestamp 
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, getDocs, deleteDoc, updateDoc, increment, query, orderBy, writeBatch, serverTimestamp, Timestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { api } from "./api.js";
 
@@ -293,8 +755,37 @@
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const auth = getAuth(app), db = getFirestore(app);
     const $ = id => document.getElementById(id);
-    const info = t => ($("statusBar").textContent = t);
-    const aman = u => /^https:\/\//.test(u || "");
+    const aman = u => /^https:\/\//.test(u || "") ? u : "";
+    const hdFoto = (u, w = 800) => aman(u).replace(/^(https:\/\/(?:blogger\.googleusercontent\.com|\d+\.bp\.blogspot\.com|lh\d+\.googleusercontent\.com)\/[^?]*\/)(?:[sw]\d+(?:-h\d+)?(?:-[a-z0-9]+)*)(\/[^/]+)$/i, `$1w${w}$2`);
+    const postUrl = p => p?.slug ? `/post/${encodeURIComponent(p.slug)}` : `/post/?id=${encodeURIComponent(p?.id || "")}`;
+
+    let toastTimer = null;
+    function info(t, tipe = "ok", autoHide = true) {
+      const bar = $("statusBar");
+      const msg = String(t || "");
+      const guessed = /gagal|error|bukan|tidak ditemukan|harus|sudah 0/i.test(msg)
+        ? "err"
+        : /menyimpan|memuat|menambah|mengurangi|sedang|terimpor/i.test(msg)
+          ? "info"
+          : tipe;
+      $("statusTxt").textContent = msg;
+      bar.dataset.tipe = guessed;
+      bar.hidden = !msg;
+      clearTimeout(toastTimer);
+      if (msg && autoHide && guessed !== "info") {
+        toastTimer = setTimeout(() => { bar.hidden = true; }, 4500);
+      }
+    }
+    $("statusClose").onclick = () => { $("statusBar").hidden = true; clearTimeout(toastTimer); };
+
+    async function salin(teks, label = "Disalin") {
+      try {
+        await navigator.clipboard.writeText(teks);
+        info(`✓ ${label}: ${teks}`, "ok");
+      } catch {
+        info("Gagal menyalin otomatis. Salin manual: " + teks, "err", false);
+      }
+    }
 
     const PRESET_FITUR = {
       commander: [
@@ -319,38 +810,41 @@
       ]
     };
 
-    let editId = null, semua = [], semuaMember = [];
+    let editId = null, semua = [], semuaMember = [], semuaReq = [], semuaAkun = [];
 
     function bukaTab(secId) {
+      if (!document.getElementById(secId)) secId = "sec-form";
       document.querySelectorAll(".admin-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.sec === secId));
       document.querySelectorAll(".admin-sec").forEach(s => {
         s.hidden = s.id !== secId;
-        s.style.display = s.id === secId ? "block" : "none";
       });
-      if (secId === "sec-member") muatMembers();
-      if (secId === "sec-request") muatRequests();
+      try { sessionStorage.setItem("admin_tab", secId); } catch {}
+      if (secId === "sec-member" && !semuaMember.length) muatMembers();
+      if (secId === "sec-request" && !semuaReq.length) muatRequests();
     }
     document.querySelectorAll(".admin-tabs button").forEach(b => (b.onclick = () => bukaTab(b.dataset.sec)));
+    document.querySelectorAll("[data-jump]").forEach(b => (b.onclick = () => bukaTab(b.dataset.jump)));
 
     $("thumb").oninput = () => {
       const u = $("thumb").value.trim();
       $("thumbPrev").hidden = !aman(u);
-      if (aman(u)) $("thumbPrev").src = u;
+      if (aman(u)) $("thumbPrev").src = hdFoto(u, 800);
     };
 
-    $("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => info(e.code));
-    
+    $("login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => info("Gagal login: " + e.code, "err"));
+    $("logoutBtn").onclick = () => signOut(auth).then(() => info("Berhasil keluar.", "info"));
+
     onAuthStateChanged(auth, u => {
       const ok = u?.email === "dozca222@gmail.com";
       $("panel").hidden = !ok;
-      $("panel").style.display = ok ? "block" : "none";
-
       $("loginWrap").hidden = ok;
-      $("loginWrap").style.display = ok ? "none" : "block";
-
-      $("akun").textContent = ok ? u.email : "";
-      if (u) info(ok ? "Masuk sebagai admin" : u.email + " bukan admin");
+      $("adminEmail").textContent = ok ? u.email : "";
+      $("logoutBtn").hidden = !u;
+      if (u) info(ok ? "Masuk sebagai admin" : u.email + " bukan admin", ok ? "ok" : "err");
       if (ok) {
+        let lastTab = "sec-form";
+        try { lastTab = sessionStorage.getItem("admin_tab") || "sec-form"; } catch {}
+        bukaTab(lastTab);
         muat();
         muatMembers();
         muatRequests();
@@ -374,8 +868,9 @@
 
       const del = document.createElement("button");
       del.type = "button";
-      del.className = "btn-del";
+      del.className = "btn-del btn-sm";
       del.textContent = "✕";
+      del.title = "Hapus baris";
       del.onclick = () => row.remove();
 
       row.append(inp, lbl, del);
@@ -386,34 +881,83 @@
       btn.onclick = () => {
         $("fiturList").textContent = "";
         PRESET_FITUR[btn.dataset.preset].forEach(f => tambahBarisFitur(f.nama, f.gratis));
+        info(`Preset ${btn.dataset.preset} diterapkan.`, "info");
       };
     });
     $("tambahFitur").onclick = () => tambahBarisFitur();
 
-    function tambahOpsi(v = {}, mediafire = "") {
+    function tambahOpsi(v = {}, mediafire = "", collapsed = false) {
       const box = document.createElement("div");
-      box.className = "opsi-box";
+      box.className = "opsi-box" + (collapsed ? " collapsed" : "");
       box.innerHTML = `
         <div class="opsi-head">
-          <b>Opsi replace</b>
-          <button type="button" class="btn-del">Hapus</button>
+          <b class="opsi-title">Opsi replace</b>
+          <div class="opsi-head-acts">
+            <button type="button" class="btn-ghost btn-sm btn-toggle-opsi">${collapsed ? "Buka" : "Ringkas"}</button>
+            <button type="button" class="btn-ghost btn-sm btn-dup-opsi">Duplikat</button>
+            <button type="button" class="btn-del btn-sm btn-del-opsi">Hapus</button>
+          </div>
         </div>
-        <label>Nama replace<input placeholder="Default / Basic / Elite"></label>
-        <label>Link foto khusus (opsional)<input placeholder="https://..."></label>
-        <label>Link gratis (Move2link, boleh kosong)<input placeholder="https://..."></label>
-        <label>Link premium Move2link (non-member)<input placeholder="https://..."></label>
-        <label>Link premium MediaFire (member)<input placeholder="https://..."></label>
-        <label>Link backup khusus replace ini (Chessboard / Efek Hero)<input placeholder="https://..."></label>`;
+        <div class="opsi-fields">
+          <div class="grid-2">
+            <label>Nama replace<input placeholder="Default / Basic / Elite"></label>
+            <label>Link foto khusus (opsional)<input placeholder="https://..."></label>
+          </div>
+          <div class="grid-2">
+            <label>Link gratis (Move2link)<input placeholder="https://..."></label>
+            <label>Link premium Move2link (non-member)<input placeholder="https://..."></label>
+          </div>
+          <div class="grid-2">
+            <label>Link premium MediaFire (member)<input placeholder="https://..."></label>
+            <label>Link backup khusus replace ini<input placeholder="https://..."></label>
+          </div>
+        </div>`;
+
       const i = box.querySelectorAll("input");
       i[0].value = v.nama || "";
       i[1].value = v.foto || "";
       i[2].value = v.gratis || "";
       i[3].value = v.premium || "";
-      i[4].value = mediafire;
+      i[4].value = mediafire || "";
       i[5].value = v.backup || "";
-      box.querySelector(".btn-del").onclick = () => box.remove();
+
+      const title = box.querySelector(".opsi-title");
+      const updateTitle = () => {
+        const nm = i[0].value.trim();
+        title.textContent = nm ? `Opsi replace: ${nm}` : "Opsi replace";
+      };
+      updateTitle();
+      i[0].addEventListener("input", updateTitle);
+
+      const btnToggle = box.querySelector(".btn-toggle-opsi");
+      btnToggle.onclick = () => {
+        const isClosed = box.classList.toggle("collapsed");
+        btnToggle.textContent = isClosed ? "Buka" : "Ringkas";
+      };
+      box.querySelector(".btn-dup-opsi").onclick = () => {
+        tambahOpsi({
+          nama: i[0].value.trim() ? i[0].value.trim() + " Copy" : "",
+          foto: i[1].value.trim(),
+          gratis: i[2].value.trim(),
+          premium: i[3].value.trim(),
+          backup: i[5].value.trim()
+        }, i[4].value.trim(), false);
+        info("Opsi replace diduplikat.", "info");
+      };
+      box.querySelector(".btn-del-opsi").onclick = () => box.remove();
       $("opsi").append(box);
     }
+
+    $("toggleAllOpsi").onclick = () => {
+      const boxes = [...$("opsi").children];
+      if (!boxes.length) return;
+      const shouldCollapse = boxes.some(b => !b.classList.contains("collapsed"));
+      boxes.forEach(b => {
+        b.classList.toggle("collapsed", shouldCollapse);
+        const t = b.querySelector(".btn-toggle-opsi");
+        if (t) t.textContent = shouldCollapse ? "Buka" : "Ringkas";
+      });
+    };
 
     function reset() {
       editId = null;
@@ -427,65 +971,122 @@
       $("formjudul").textContent = "Postingan baru";
       $("simpan").textContent = "Publish";
       $("batal").hidden = true;
+      $("editBanner").hidden = true;
     }
     reset();
     $("tambah").onclick = () => tambahOpsi();
-    $("batal").onclick = () => { reset(); info("Edit dibatalkan"); };
+    $("resetTop").onclick = () => {
+      if ($("judul").value.trim() && !confirm("Kosongkan semua isi form saat ini?")) return;
+      reset();
+      info("Form dikosongkan.", "info");
+    };
+    $("batal").onclick = () => { reset(); info("Edit dibatalkan", "info"); };
 
     async function muat() {
-      const s = await getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")));
-      semua = s.docs.map(d => ({ id: d.id, ...d.data() }));
-      $("jmlPost").textContent = semua.length;
-      daftar();
-      $("spost").textContent = "";
-      semua.forEach(p => $("spost").add(new Option(p.judul, p.id)));
-      isiOpsi();
+      try {
+        const s = await getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")));
+        semua = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        $("jmlPost").textContent = semua.length;
+        $("statPost").textContent = semua.length;
+
+        // Populate category filter
+        const katSel = $("filterKat");
+        const prevKat = katSel.value;
+        const kats = [...new Set(semua.flatMap(p => (p.kategori || []).filter(Boolean)))].sort();
+        katSel.textContent = "";
+        katSel.add(new Option("Semua Kategori", ""));
+        kats.forEach(k => katSel.add(new Option(k, k)));
+        if (kats.includes(prevKat)) katSel.value = prevKat;
+
+        daftar();
+
+        const prevPost = $("spost").value;
+        $("spost").textContent = "";
+        semua.forEach(p => $("spost").add(new Option(p.judul, p.id)));
+        if (prevPost && semua.some(p => p.id === prevPost)) $("spost").value = prevPost;
+        isiOpsi();
+      } catch (e) {
+        info("Gagal memuat postingan: " + e.message, "err");
+      }
     }
+    $("muatPostBtn").onclick = () => muat().then(() => info("Daftar postingan diperbarui.", "ok"));
 
     function isiOpsi() {
+      const p = semua.find(x => x.id === $("spost").value);
       $("sopsi").textContent = "";
-      (semua.find(p => p.id === $("spost").value)?.opsi || []).forEach(o => $("sopsi").add(new Option(o.nama)));
+      (p?.opsi || []).forEach(o => $("sopsi").add(new Option(o.nama)));
+      const isChess = [].concat(p?.kategori || []).some(k => /chess/i.test(k));
+      $("hargaSatuan").textContent = isChess ? "Rp2.000" : "Rp5.000";
     }
     $("spost").onchange = isiOpsi;
 
     function daftar() {
-      const k = $("cari").value.toLowerCase();
+      const k = $("cari").value.toLowerCase().trim();
+      const katFilter = $("filterKat").value;
+      const hasil = semua.filter(p => {
+        const teks = `${p.judul || ""} ${(p.kategori || []).join(" ")}`.toLowerCase();
+        const matchCari = !k || teks.includes(k);
+        const matchKat = !katFilter || (p.kategori || []).includes(katFilter);
+        return matchCari && matchKat;
+      });
+
       $("daftar").textContent = "";
-      semua
-        .filter(p => p.judul.toLowerCase().includes(k))
-        .forEach(p => {
-          const r = document.createElement("div");
-          r.className = "post-row";
-          const img = document.createElement("img");
-          img.alt = "";
-          if (aman(p.thumb)) img.src = p.thumb;
-          const mid = document.createElement("div");
-          mid.className = "post-row-info";
-          const b = document.createElement("b");
-          b.textContent = p.judul;
-          const sm = document.createElement("small");
-          const kat = (p.kategori || []).filter(Boolean).join(", ") || "Tanpa kategori";
-          sm.textContent = `${kat} • ${(p.opsi || []).length} replace`;
-          mid.append(b, sm);
+      if (!hasil.length) {
+        $("daftar").innerHTML = '<p class="card-sub">Tidak ada postingan yang cocok.</p>';
+        return;
+      }
+      hasil.forEach(p => {
+        const r = document.createElement("div");
+        r.className = "post-row";
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        if (aman(p.thumb)) img.src = hdFoto(p.thumb, 320);
 
-          const acts = document.createElement("div");
-          acts.className = "post-row-actions";
-          const e = document.createElement("button");
-          e.type = "button";
-          e.textContent = "Edit";
-          e.onclick = () => edit(p);
-          const h = document.createElement("button");
-          h.type = "button";
-          h.className = "btn-del";
-          h.textContent = "Hapus";
-          h.onclick = () => hapus(p);
-          acts.append(e, h);
+        const mid = document.createElement("div");
+        mid.className = "post-row-info";
+        const b = document.createElement("b");
+        b.textContent = p.judul;
+        const sm = document.createElement("small");
+        const kat = (p.kategori || []).filter(Boolean).join(", ") || "Tanpa kategori";
+        sm.textContent = `${kat} • ${(p.opsi || []).length} replace`;
+        mid.append(b, sm);
 
-          r.append(img, mid, acts);
-          $("daftar").append(r);
-        });
+        const acts = document.createElement("div");
+        acts.className = "post-row-actions";
+
+        const open = document.createElement("a");
+        open.className = "btn-ghost btn-sm";
+        open.href = postUrl(p);
+        open.target = "_blank";
+        open.rel = "noopener";
+        open.textContent = "Buka ↗";
+
+        const cp = document.createElement("button");
+        cp.type = "button";
+        cp.className = "btn-ghost btn-sm";
+        cp.textContent = "Salin";
+        cp.onclick = () => salin(location.origin + postUrl(p), "Link postingan disalin");
+
+        const e = document.createElement("button");
+        e.type = "button";
+        e.className = "btn-ok btn-sm";
+        e.textContent = "Edit";
+        e.onclick = () => edit(p);
+
+        const h = document.createElement("button");
+        h.type = "button";
+        h.className = "btn-del btn-sm";
+        h.textContent = "Hapus";
+        h.onclick = () => hapus(p);
+
+        acts.append(open, cp, e, h);
+        r.append(img, mid, acts);
+        $("daftar").append(r);
+      });
     }
     $("cari").oninput = daftar;
+    $("filterKat").onchange = daftar;
 
     async function edit(p) {
       let links = {};
@@ -502,11 +1103,16 @@
       $("fiturList").textContent = "";
       (p.fitur || []).forEach(f => tambahBarisFitur(f.nama, f.gratis));
       $("opsi").textContent = "";
-      (p.opsi || []).forEach(o => tambahOpsi(o, links[o.nama] || ""));
+      (p.opsi || []).forEach((o, idx) => tambahOpsi(o, links[o.nama] || "", idx > 1));
       if (!p.opsi?.length) tambahOpsi({ nama: "Default" });
-      $("formjudul").textContent = "Edit: " + p.judul;
+      $("formjudul").textContent = "Edit postingan";
       $("simpan").textContent = "Simpan perubahan";
       $("batal").hidden = false;
+      $("editBanner").hidden = false;
+      $("editBannerTxt").textContent = `Sedang mengedit: ${p.judul}`;
+      const url = postUrl(p);
+      $("editOpenLink").href = url;
+      $("editCopyLink").onclick = () => salin(location.origin + url, "Link postingan disalin");
       bukaTab("sec-form");
       scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -516,8 +1122,8 @@
       const b = writeBatch(db);
       b.delete(doc(db, "posts", p.id));
       b.delete(doc(db, "premium", p.id));
-      try { await b.commit(); info("Terhapus: " + p.judul); await muat(); }
-      catch (e) { info("Gagal: " + e.code); }
+      try { await b.commit(); info("Terhapus: " + p.judul, "ok"); await muat(); }
+      catch (e) { info("Gagal: " + e.code, "err"); }
     }
 
     function buatSlug(judul, terpakai) {
@@ -530,6 +1136,7 @@
 
     $("slugLama").onclick = async () => {
       $("slugLama").disabled = true;
+      info("Membuat link judul untuk postingan lama...", "info", false);
       try {
         await muat();
         const terpakai = new Set(semua.map(p => p.slug));
@@ -544,8 +1151,8 @@
           await b.commit();
         }
         await muat();
-        info(`Link judul dibuat untuk ${kosong.length} postingan.`);
-      } catch (e) { info("Gagal: " + (e.code || e.message)); }
+        info(`Link judul dibuat untuk ${kosong.length} postingan.`, "ok");
+      } catch (e) { info("Gagal: " + (e.code || e.message), "err"); }
       $("slugLama").disabled = false;
     };
 
@@ -558,7 +1165,7 @@
         if (mediafire) links[nama] = mediafire;
       }
       const judul = $("judul").value.trim();
-      if (!judul || !opsi.length) return info("Isi judul dan minimal satu link opsi replace.");
+      if (!judul || !opsi.length) return info("Isi judul dan minimal satu link opsi replace.", "err");
 
       const fitur = [...$("fiturList").children]
         .map(row => ({
@@ -579,45 +1186,50 @@
         opsi
       };
       const id = editId || doc(collection(db, "posts")).id;
-      // slug dibuat sekali saja, supaya link lama tidak mati kalau judul diubah
       isi.slug = semua.find(p => p.id === id)?.slug || buatSlug(judul, new Set(semua.map(p => p.slug)));
       const batch = writeBatch(db);
       batch.set(doc(db, "posts", id), editId ? isi : { ...isi, dibuat: serverTimestamp() }, { merge: true });
       batch.set(doc(db, "premium", id), { links });
 
       $("simpan").disabled = true;
-      info("Menyimpan...");
+      info("Menyimpan postingan...", "info", false);
       try {
         await batch.commit();
-        info((editId ? "Tersimpan: " : "Terbit: ") + judul);
+        info((editId ? "Tersimpan: " : "Terbit: ") + judul, "ok");
         reset();
         await muat();
       } catch (e) {
-        info("Gagal: " + e.code);
+        info("Gagal: " + e.code, "err");
       }
       $("simpan").disabled = false;
     };
 
     async function kirim(tombol, path, data, pesan) {
       tombol.disabled = true;
-      info("Menyimpan...");
+      info("Menyimpan...", "info", false);
       try {
         const res = await api(auth.currentUser, path, data);
-        info(pesan(res));
+        info(pesan(res), "ok");
         await muatMembers();
       } catch (e) {
-        info("Gagal: " + e.message);
+        info("Gagal: " + e.message, "err");
       }
       tombol.disabled = false;
     }
 
-    $("aktif").onclick = () =>
-      kirim($("aktif"), "/admin/aktif", { email: $("email").value.trim(), paket: $("paket").value },
+    $("aktif").onclick = () => {
+      const email = $("email").value.trim().toLowerCase();
+      if (!email) return info("Isi email Google member dulu.", "err");
+      kirim($("aktif"), "/admin/aktif", { email, paket: $("paket").value },
         h => `${h.email} aktif sampai ${new Date(h.aktifSampai).toLocaleDateString("id-ID")}, kuota ${h.kuota}`);
+    };
 
-    $("catat").onclick = () =>
-      kirim($("catat"), "/admin/satuan", { email: $("pembeli").value.trim(), id: $("spost").value, opsi: $("sopsi").value },
+    $("catat").onclick = () => {
+      const email = $("pembeli").value.trim().toLowerCase();
+      if (!email) return info("Isi email Google pembeli dulu.", "err");
+      kirim($("catat"), "/admin/satuan", { email, id: $("spost").value, opsi: $("sopsi").value },
         h => "Tercatat untuk " + h.email);
+    };
 
     function tglWaktu(t) {
       if (!t) return "—";
@@ -635,7 +1247,7 @@
       const arah = delta < 0 ? -1 : 1;
       const n = Math.floor(Math.abs(Number(delta)));
       if (!Number.isFinite(n) || n < 1 || n > 100) {
-        info("Jumlah kuota harus angka 1 sampai 100.");
+        info("Jumlah kuota harus angka 1 sampai 100.", "err");
         return false;
       }
       const email = m.email || m.id;
@@ -643,7 +1255,7 @@
       const lama = Number(m.kuota) || 0;
 
       if (arah < 0 && lama <= 0) {
-        info(`Kuota "${email}" sudah 0, tidak bisa dikurangi lagi.`);
+        info(`Kuota "${email}" sudah 0, tidak bisa dikurangi lagi.`, "err");
         return false;
       }
 
@@ -659,19 +1271,19 @@
       if (!confirm(pesan)) return false;
 
       if (btn) btn.disabled = true;
-      info(`${arah > 0 ? `Menambah +${n}` : `Mengurangi -${selisih}`} kuota untuk ${email}...`);
+      info(`${arah > 0 ? `Menambah +${n}` : `Mengurangi -${selisih}`} kuota untuk ${email}...`, "info", false);
       try {
         if (arah > 0) {
           await updateDoc(doc(db, "members", m.id), { kuota: increment(n) });
-          info(`✓ +${n} kuota ditambahkan ke ${email} (total: ${baru})`);
+          info(`✓ +${n} kuota ditambahkan ke ${email} (total: ${baru})`, "ok");
         } else {
           await updateDoc(doc(db, "members", m.id), { kuota: baru });
-          info(`✓ -${selisih} kuota dikurangi dari ${email} (sisa: ${baru})`);
+          info(`✓ -${selisih} kuota dikurangi dari ${email} (sisa: ${baru})`, "ok");
         }
         await muatMembers();
         return true;
       } catch (err) {
-        info(`Gagal ${arah > 0 ? "tambah" : "kurangi"} kuota: ` + (err.message || err.code));
+        info(`Gagal ${arah > 0 ? "tambah" : "kurangi"} kuota: ` + (err.message || err.code), "err");
         return false;
       } finally {
         if (btn) btn.disabled = false;
@@ -681,16 +1293,16 @@
     async function prosesFormKuota(arah) {
       const email = $("emailKuota").value.trim().toLowerCase();
       const jml = Number($("jmlKuotaTambah").value);
-      if (!email) return info("Isi email member dulu.");
+      if (!email) return info("Isi email member dulu.", "err");
       if (!Number.isFinite(jml) || jml < 1 || jml > 100) {
-        return info("Jumlah kuota harus angka 1 sampai 100.");
+        return info("Jumlah kuota harus angka 1 sampai 100.", "err");
       }
       const btn = arah > 0 ? $("btnTambahKuota") : $("btnKurangKuota");
       btn.disabled = true;
       try {
         const snap = await getDoc(doc(db, "members", email));
         if (!snap.exists()) {
-          info(`Member "${email}" tidak ditemukan. Aktifkan membership dulu.`);
+          info(`Member "${email}" tidak ditemukan. Aktifkan membership dulu.`, "err");
           return;
         }
         const ok = await ubahKuota({ id: snap.id, ...snap.data() }, arah * Math.floor(jml), btn);
@@ -699,7 +1311,7 @@
           $("jmlKuotaTambah").value = "1";
         }
       } catch (err) {
-        info("Gagal cek member: " + (err.message || err.code));
+        info("Gagal cek member: " + (err.message || err.code), "err");
       } finally {
         btn.disabled = false;
       }
@@ -707,52 +1319,72 @@
 
     $("btnTambahKuota").onclick = () => prosesFormKuota(1);
     $("btnKurangKuota").onclick = () => prosesFormKuota(-1);
-    
-    let semuaAkun = [];
 
     function renderAkun() {
       const box = $("daftarAkun");
       const k = $("cariAkun").value.toLowerCase().trim();
+      const list = semuaAkun.filter(a => a.email.includes(k));
       box.textContent = "";
-      semuaAkun.filter(a => a.email.includes(k)).forEach(a => {
+      if (!list.length) {
+        box.innerHTML = '<p class="card-sub">Tidak ada akun yang cocok.</p>';
+        return;
+      }
+      list.forEach(a => {
         const m = semuaMember.find(x => x.id.toLowerCase() === a.email);
-        const sampai = m?.aktifSampai?.toDate ? m.aktifSampai.toDate() : new Date(m?.aktifSampai || 0);
-        const status = !m ? "Belum member" : sampai > new Date() ? "Aktif" : "Expired";
+        const aktif = m && cekAktif(m.aktifSampai);
+        const status = !m ? "Belum member" : aktif ? "Aktif" : "Expired";
+        const pillCls = !m ? "pill-none" : aktif ? "pill-aktif" : "pill-expired";
 
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08);";
-        const teks = document.createElement("div");
-        teks.style.cssText = "font-size:13px; min-width:0; overflow-wrap:anywhere;";
-        const email = document.createElement("b");
-        email.textContent = a.email;
-        const ket = document.createElement("div");
-        ket.style.color = "var(--mute)";
-        ket.textContent = status + (a.dibuat ? " • daftar " + new Date(a.dibuat).toLocaleDateString("id-ID") : "");
-        teks.append(email, ket);
+        row.className = "post-row";
+
+        const mid = document.createElement("div");
+        mid.className = "post-row-info";
+        const em = document.createElement("b");
+        em.textContent = a.email;
+        const ket = document.createElement("small");
+        ket.textContent = a.dibuat ? "Daftar " + new Date(a.dibuat).toLocaleDateString("id-ID") : "—";
+        mid.append(em, ket);
+
+        const badge = document.createElement("span");
+        badge.className = `pill-status ${pillCls}`;
+        badge.textContent = status;
+
+        const acts = document.createElement("div");
+        acts.className = "post-row-actions";
+        const cp = document.createElement("button");
+        cp.type = "button";
+        cp.className = "btn-ghost btn-sm";
+        cp.textContent = "Salin";
+        cp.onclick = () => salin(a.email, "Email disalin");
 
         const b = document.createElement("button");
         b.type = "button";
-        b.style.cssText = "width:auto; flex:none; padding:7px 12px; font-size:12px;";
+        b.className = "btn-ok btn-sm";
         b.textContent = "Pilih ke Form";
         b.onclick = () => {
           $("email").value = a.email;
+          $("email").focus();
           $("email").scrollIntoView({ behavior: "smooth", block: "center" });
         };
-        row.append(teks, b);
+        acts.append(badge, cp, b);
+        row.append(mid, acts);
         box.append(row);
       });
     }
 
     $("muatAkunBtn").onclick = async () => {
       $("muatAkunBtn").disabled = true;
-      $("daftarAkun").textContent = "Memuat akun...";
+      $("daftarAkun").innerHTML = '<p class="card-sub">Memuat akun...</p>';
       try {
         await muatMembers();
         semuaAkun = (await api(auth.currentUser, "/admin/akun")).akun;
         $("jmlAkun").textContent = semuaAkun.length;
         renderAkun();
+        info(`✓ ${semuaAkun.length} akun dimuat.`, "ok");
       } catch (e) {
         $("daftarAkun").textContent = "Gagal: " + e.message;
+        info("Gagal memuat akun: " + e.message, "err");
       }
       $("muatAkunBtn").disabled = false;
     };
@@ -761,7 +1393,7 @@
     async function muatMembers() {
       const box = $("daftarMember");
       if (!box) return;
-      box.textContent = "Memuat data member...";
+      box.innerHTML = '<p class="card-sub">Memuat data member...</p>';
       try {
         const snap = await getDocs(collection(db, "members"));
         semuaMember = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -770,10 +1402,14 @@
           const tb = b.aktifSampai?.toMillis ? b.aktifSampai.toMillis() : new Date(b.aktifSampai || 0).getTime();
           return tb - ta;
         });
+        const jmlAktif = semuaMember.filter(m => cekAktif(m.aktifSampai)).length;
         $("jmlMember").textContent = semuaMember.length;
+        $("statMemberAktif").textContent = jmlAktif;
+        $("statMemberTotal").textContent = `dari ${semuaMember.length} terdaftar`;
         renderMembers();
       } catch (e) {
         box.textContent = "Gagal memuat member: " + e.message;
+        info("Gagal memuat member: " + e.message, "err");
       }
     }
 
@@ -789,142 +1425,176 @@
         const matchFilter = f === "semua" ? true : (f === "aktif" ? aktif : !aktif);
         return matchCari && matchFilter;
       });
+      $("jmlMemberFilter").textContent = hasil.length;
 
       box.textContent = "";
       if (!hasil.length) {
-        box.innerHTML = '<p style="font-size:13px; margin:8px 0; color:var(--mute);">Tidak ada member yang cocok.</p>';
+        box.innerHTML = '<p class="card-sub">Tidak ada member yang cocok.</p>';
         return;
       }
 
       hasil.forEach(m => {
         const aktif = cekAktif(m.aktifSampai);
+        const emailStr = m.email || m.id;
         const card = document.createElement("div");
         card.className = "opsi-box";
         card.style.margin = "8px 0";
 
         const head = document.createElement("div");
         head.className = "opsi-head";
-
         const emailTxt = document.createElement("b");
-        emailTxt.textContent = m.email || m.id;
+        emailTxt.textContent = emailStr;
         emailTxt.style.color = "var(--ink)";
 
         const badge = document.createElement("span");
-        badge.style.cssText = `font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:${aktif ? "var(--free-soft)" : "var(--danger-soft)"}; color:${aktif ? "var(--free)" : "var(--danger)"};`;
+        badge.className = `pill-status ${aktif ? "pill-aktif" : "pill-expired"}`;
         badge.textContent = aktif ? "AKTIF" : "EXPIRED";
         head.append(emailTxt, badge);
 
         const infoRow = document.createElement("div");
-        infoRow.style.cssText = "font-size:12px; color:var(--mute); margin:6px 0 10px; line-height:1.5;";
-        infoRow.innerHTML = `Paket: <strong style="color:var(--ink);">${m.paket || "—"}</strong> • Kuota: <strong style="color:var(--gold);">${m.kuota ?? 0} script</strong><br>Aktif sampai: <span style="color:var(--ink);">${tglWaktu(m.aktifSampai)}</span>`;
-
-        const acts = document.createElement("div");
-        acts.style.cssText = "display:flex; gap:6px;";
-
-        const btnPilih = document.createElement("button");
-        btnPilih.type = "button";
-        btnPilih.className = "btn-ghost";
-        btnPilih.style.cssText = "width:auto; padding:6px 12px; font-size:12px;";
-        btnPilih.textContent = "Pilih ke Form";
-        btnPilih.onclick = () => {
-          $("email").value = m.email || m.id;
-          $("email").focus();
-          scrollTo({ top: 0, behavior: "smooth" });
-        };
-
-        const btnHapus = document.createElement("button");
-        btnHapus.type = "button";
-        btnHapus.className = "btn-del";
-        btnHapus.textContent = "Hapus";
-        btnHapus.onclick = async () => {
-          if (!confirm(`Hapus status member "${m.email || m.id}"?`)) return;
-          try {
-            await deleteDoc(doc(db, "members", m.id));
-            info("Member dihapus: " + (m.email || m.id));
-            muatMembers();
-          } catch (err) {
-            info("Gagal hapus: " + err.message);
-          }
-        };
-
-        const kuotaRow = document.createElement("div");
-        kuotaRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px;";
+        infoRow.style.cssText = "font-size:12px; color:var(--mute); margin:4px 0 8px; line-height:1.55;";
+        infoRow.innerHTML = `Paket: <strong style="color:var(--ink);">${m.paket || "—"}</strong> • Kuota: <strong style="color:var(--hot);">${m.kuota ?? 0} script</strong><br>Aktif sampai: <span style="color:var(--ink);">${tglWaktu(m.aktifSampai)}</span>`;
 
         const sisaKuota = Number(m.kuota) || 0;
 
-        [1, 2, 5].forEach(n => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.style.cssText = "width:auto; padding:6px 11px; font-size:12px; color:var(--free); background:var(--free-soft); border-color:rgba(94,224,176,0.35);";
-          b.textContent = `+${n}`;
-          b.title = `Tambah ${n} kuota`;
-          b.onclick = () => ubahKuota(m, n, b);
-          kuotaRow.append(b);
-        });
+        // Baris 1: tombol cepat tambah & kurangi dipisah jelas
+        const quickRow = document.createElement("div");
+        quickRow.className = "quota-group";
+
+        const lblT = document.createElement("span");
+        lblT.className = "quota-label";
+        lblT.textContent = "Tambah:";
+        quickRow.append(lblT);
 
         [1, 2, 5].forEach(n => {
           const b = document.createElement("button");
           b.type = "button";
-          b.style.cssText = "width:auto; padding:6px 11px; font-size:12px; color:var(--danger); background:var(--danger-soft); border-color:rgba(248,113,113,0.35);";
+          b.className = "btn-ok btn-sm";
+          b.textContent = `+${n}`;
+          b.title = `Tambah ${n} kuota`;
+          b.onclick = () => ubahKuota(m, n, b);
+          quickRow.append(b);
+        });
+
+        const sep = document.createElement("span");
+        sep.className = "quota-sep";
+        quickRow.append(sep);
+
+        const lblK = document.createElement("span");
+        lblK.className = "quota-label";
+        lblK.textContent = "Kurangi:";
+        quickRow.append(lblK);
+
+        [1, 2, 5].forEach(n => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn-del btn-sm";
           b.textContent = `-${n}`;
           b.title = `Kurangi ${n} kuota`;
           if (sisaKuota < n) b.disabled = true;
           b.onclick = () => ubahKuota(m, -n, b);
-          kuotaRow.append(b);
+          quickRow.append(b);
         });
 
+        // Baris 2: custom jumlah kuota
+        const customRow = document.createElement("div");
+        customRow.className = "quota-group";
         const inpCustom = document.createElement("input");
         inpCustom.type = "number";
         inpCustom.min = "1";
         inpCustom.max = "100";
         inpCustom.placeholder = "Custom";
-        inpCustom.style.cssText = "width:84px; margin:0; padding:6px 9px; font-size:12px;";
+        inpCustom.style.cssText = "width:90px; margin:0; padding:6px 9px; font-size:12px;";
 
         const btnCustom = document.createElement("button");
         btnCustom.type = "button";
-        btnCustom.className = "btn-hot";
-        btnCustom.style.cssText = "width:auto; padding:6px 12px; font-size:12px;";
+        btnCustom.className = "btn-hot btn-sm";
         btnCustom.textContent = "+ Tambah";
         btnCustom.onclick = () => {
           const v = Number(inpCustom.value);
           if (!inpCustom.value.trim() || !Number.isFinite(v) || v < 1 || v > 100) {
             inpCustom.focus();
-            return info("Isi jumlah kuota (1 sampai 100) dulu.");
+            return info("Isi jumlah kuota (1 sampai 100) dulu.", "err");
           }
           ubahKuota(m, Math.floor(v), btnCustom);
         };
 
         const btnKurang = document.createElement("button");
         btnKurang.type = "button";
-        btnKurang.className = "btn-del";
-        btnKurang.style.cssText = "width:auto; padding:6px 12px; font-size:12px;";
+        btnKurang.className = "btn-del btn-sm";
         btnKurang.textContent = "- Kurangi";
         if (sisaKuota < 1) btnKurang.disabled = true;
         btnKurang.onclick = () => {
           const v = Number(inpCustom.value);
           if (!inpCustom.value.trim() || !Number.isFinite(v) || v < 1 || v > 100) {
             inpCustom.focus();
-            return info("Isi jumlah kuota (1 sampai 100) dulu.");
+            return info("Isi jumlah kuota (1 sampai 100) dulu.", "err");
           }
           ubahKuota(m, -Math.floor(v), btnKurang);
         };
+        customRow.append(inpCustom, btnCustom, btnKurang);
 
-        kuotaRow.append(inpCustom, btnCustom, btnKurang);
-        acts.append(btnPilih, btnHapus);
-        card.append(head, infoRow, kuotaRow, acts);
+        // Baris aksi member
+        const acts = document.createElement("div");
+        acts.className = "card-acts";
+
+        const btnPilih = document.createElement("button");
+        btnPilih.type = "button";
+        btnPilih.className = "btn-ghost btn-sm";
+        btnPilih.textContent = "Perpanjang";
+        btnPilih.onclick = () => {
+          $("email").value = emailStr;
+          $("email").focus();
+          $("email").scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+
+        const btnKeKuota = document.createElement("button");
+        btnKeKuota.type = "button";
+        btnKeKuota.className = "btn-ghost btn-sm";
+        btnKeKuota.textContent = "Ke Form Kuota";
+        btnKeKuota.onclick = () => {
+          $("emailKuota").value = emailStr;
+          $("emailKuota").focus();
+          $("emailKuota").scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+
+        const btnSalin = document.createElement("button");
+        btnSalin.type = "button";
+        btnSalin.className = "btn-ghost btn-sm";
+        btnSalin.textContent = "Salin Email";
+        btnSalin.onclick = () => salin(emailStr, "Email disalin");
+
+        const btnHapus = document.createElement("button");
+        btnHapus.type = "button";
+        btnHapus.className = "btn-del btn-sm";
+        btnHapus.style.marginLeft = "auto";
+        btnHapus.textContent = "Hapus";
+        btnHapus.onclick = async () => {
+          if (!confirm(`Hapus status member "${emailStr}"?`)) return;
+          try {
+            await deleteDoc(doc(db, "members", m.id));
+            info("Member dihapus: " + emailStr, "ok");
+            muatMembers();
+          } catch (err) {
+            info("Gagal hapus: " + err.message, "err");
+          }
+        };
+
+        acts.append(btnPilih, btnKeKuota, btnSalin, btnHapus);
+        card.append(head, infoRow, quickRow, customRow, acts);
         box.append(card);
       });
     }
 
     $("cariMember").oninput = renderMembers;
     $("filterMember").onchange = renderMembers;
-    $("muatMemberBtn").onclick = muatMembers;
+    $("muatMemberBtn").onclick = () => muatMembers().then(() => info("Daftar member diperbarui.", "ok"));
 
     $("impor").onclick = async () => {
       const f = $("berkas").files[0];
-      if (!f) return info("Pilih file data-blogger.json dulu");
+      if (!f) return info("Pilih file data-blogger.json dulu.", "err");
       let data;
-      try { data = JSON.parse(await f.text()); } catch { return info("File bukan JSON yang benar"); }
+      try { data = JSON.parse(await f.text()); } catch { return info("File bukan JSON yang benar.", "err"); }
       $("impor").disabled = true;
       try {
         for (let i = 0; i < data.length; i += 100) {
@@ -940,24 +1610,23 @@
             batch.set(doc(db, "premium", id), { links: links || {} });
           });
           await batch.commit();
-          info(`Terimpor ${Math.min(i + 100, data.length)} dari ${data.length}`);
+          info(`Terimpor ${Math.min(i + 100, data.length)} dari ${data.length}`, "info", false);
         }
-        info(`Selesai: ${data.length} postingan terimpor`);
+        info(`Selesai: ${data.length} postingan terimpor.`, "ok");
         await muat();
       } catch (e) {
-        info("Gagal: " + e.code);
+        info("Gagal: " + e.code, "err");
       }
       $("impor").disabled = false;
     };
 
     async function muatRequests() {
       const box = $("daftarReq");
-      box.textContent = "Memuat daftar request dari database...";
+      box.innerHTML = '<p class="card-sub">Memuat daftar request dari database...</p>';
       try {
         const snap = await getDocs(collection(db, "requests"));
-        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-        list.sort((a, b) => {
+        semuaReq = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        semuaReq.sort((a, b) => {
           const va = a.votes || 0, vb = b.votes || 0;
           if (vb !== va) return vb - va;
           const ta = a.dibuat?.toMillis ? a.dibuat.toMillis() : new Date(a.dibuat || 0).getTime();
@@ -965,82 +1634,135 @@
           return tb - ta;
         });
 
-        $("jmlReqTxt").textContent = list.length;
-        box.textContent = "";
-        if (!list.length) {
-          box.innerHTML = '<p style="font-size:13px; margin:0; color:var(--mute);">Belum ada request yang diajukan oleh pengguna.</p>';
-          return;
-        }
-
-        list.forEach(r => {
-          const card = document.createElement("div");
-          card.className = "opsi-box";
-          card.style.margin = "8px 0";
-
-          const head = document.createElement("div");
-          head.className = "opsi-head";
-          const title = document.createElement("b");
-          title.textContent = `▲ ${r.votes || 0} • ${r.judul}`;
-          
-          const del = document.createElement("button");
-          del.type = "button";
-          del.className = "btn-del";
-          del.textContent = "Hapus";
-          del.onclick = async () => {
-            if (!confirm(`Hapus request "${r.judul}"? Tindakan ini tidak bisa dibatalkan.`)) return;
-            try {
-              await deleteDoc(doc(db, "requests", r.id));
-              info("Request dihapus: " + r.judul);
-              muatRequests();
-            } catch (e) { info("Gagal hapus: " + e.message); }
-          };
-          head.append(title, del);
-
-          const meta = document.createElement("small");
-          meta.style.cssText = "display:block; color:var(--mute); font-size:12px; margin-bottom:8px; line-height:1.4;";
-          const peminta = r.peminta || r.pemintaEmail || "Anonim";
-          meta.textContent = `${r.kategori} • Replace: ${r.replace || "Bebas"} • Pemohon: ${peminta}${r.catatan ? ' • Catatan: "' + r.catatan + '"' : ""}`;
-
-          const row = document.createElement("div");
-          row.style.cssText = "display:grid; gap:8px;";
-          
-          const sel = document.createElement("select");
-          ["Menunggu", "Diproses", "Selesai"].forEach(st => {
-            const opt = new Option(st, st);
-            if (r.status === st) opt.selected = true;
-            sel.add(opt);
-          });
-
-          const lnk = document.createElement("input");
-          lnk.placeholder = "Link postingan (contoh: post.html?id=...)";
-          lnk.value = r.linkPost || "";
-
-          const save = document.createElement("button");
-          save.type = "button";
-          save.className = "btn-hot";
-          save.textContent = "Simpan Perubahan";
-          save.onclick = async () => {
-            save.disabled = true;
-            try {
-              await updateDoc(doc(db, "requests", r.id), { 
-                status: sel.value, 
-                linkPost: lnk.value.trim() 
-              });
-              info(`Status "${r.judul}" berhasil diubah ke: ${sel.value}`);
-            } catch (e) { info("Gagal simpan: " + e.message); }
-            save.disabled = false;
-          };
-
-          row.append(sel, lnk, save);
-          card.append(head, meta, row);
-          box.append(card);
-        });
+        const jmlWait = semuaReq.filter(r => (r.status || "Menunggu") === "Menunggu").length;
+        $("statReqWait").textContent = jmlWait;
+        $("statReqTotal").textContent = `dari ${semuaReq.length} request`;
+        $("badgeReqWait").textContent = jmlWait;
+        $("badgeReqWait").hidden = jmlWait === 0;
+        renderRequests();
       } catch (e) {
         box.textContent = "Gagal memuat: " + e.message;
+        info("Gagal memuat request: " + e.message, "err");
       }
     }
 
-    $("muatReq").onclick = muatRequests;
+    function renderRequests() {
+      const box = $("daftarReq");
+      const k = ($("cariReq")?.value || "").toLowerCase().trim();
+      const f = $("filterReq")?.value || "semua";
+      const list = semuaReq.filter(r => {
+        const st = r.status || "Menunggu";
+        const teks = `${r.judul || ""} ${r.kategori || ""} ${r.peminta || r.pemintaEmail || ""} ${r.catatan || ""}`.toLowerCase();
+        return (!k || teks.includes(k)) && (f === "semua" || st === f);
+      });
+      $("jmlReqTxt").textContent = list.length;
+
+      box.textContent = "";
+      if (!list.length) {
+        box.innerHTML = '<p class="card-sub">Tidak ada request yang cocok.</p>';
+        return;
+      }
+
+      list.forEach(r => {
+        const stNow = r.status || "Menunggu";
+        const pillCls = stNow === "Selesai" ? "pill-aktif" : stNow === "Diproses" ? "pill-wait" : "pill-none";
+
+        const card = document.createElement("div");
+        card.className = "opsi-box";
+        card.style.margin = "8px 0";
+
+        const head = document.createElement("div");
+        head.className = "opsi-head";
+        const title = document.createElement("b");
+        title.textContent = `▲ ${r.votes || 0} • ${r.judul}`;
+        title.style.color = "var(--ink)";
+
+        const badge = document.createElement("span");
+        badge.className = `pill-status ${pillCls}`;
+        badge.textContent = stNow;
+        head.append(title, badge);
+
+        const meta = document.createElement("small");
+        meta.style.cssText = "display:block; color:var(--mute); font-size:12px; margin-bottom:10px; line-height:1.45;";
+        const peminta = r.peminta || r.pemintaEmail || "Anonim";
+        meta.textContent = `${r.kategori || "—"} • Replace: ${r.replace || "Bebas"} • Pemohon: ${peminta}${r.catatan ? ' • Catatan: "' + r.catatan + '"' : ""}`;
+
+        const grid = document.createElement("div");
+        grid.className = "req-edit-grid";
+
+        const sel = document.createElement("select");
+        ["Menunggu", "Diproses", "Selesai"].forEach(st => {
+          const opt = new Option(st, st);
+          if (stNow === st) opt.selected = true;
+          sel.add(opt);
+        });
+
+        const lnk = document.createElement("input");
+        lnk.placeholder = "Link postingan (contoh: /post/?id=... atau https://...)";
+        lnk.value = r.linkPost || "";
+        grid.append(sel, lnk);
+
+        const btnRow = document.createElement("div");
+        btnRow.className = "req-btn-row";
+
+        const save = document.createElement("button");
+        save.type = "button";
+        save.className = "btn-hot btn-sm";
+        save.textContent = "Simpan Perubahan";
+        save.onclick = async () => {
+          save.disabled = true;
+          try {
+            await updateDoc(doc(db, "requests", r.id), {
+              status: sel.value,
+              linkPost: lnk.value.trim()
+            });
+            r.status = sel.value;
+            r.linkPost = lnk.value.trim();
+            info(`Status "${r.judul}" diubah ke: ${sel.value}`, "ok");
+            muatRequests();
+          } catch (e) { info("Gagal simpan: " + e.message, "err"); }
+          save.disabled = false;
+        };
+
+        const buatPost = document.createElement("button");
+        buatPost.type = "button";
+        buatPost.className = "btn-ok btn-sm";
+        buatPost.textContent = "+ Buat Post";
+        buatPost.title = "Isi otomatis form postingan dari request ini";
+        buatPost.onclick = () => {
+          reset();
+          $("judul").value = r.judul || "";
+          $("kategori").value = r.kategori || "";
+          $("opsi").textContent = "";
+          tambahOpsi({ nama: r.replace || "Default" });
+          bukaTab("sec-form");
+          scrollTo({ top: 0, behavior: "smooth" });
+          info(`Form diisi dari request "${r.judul}".`, "info");
+        };
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-del btn-sm";
+        del.style.marginLeft = "auto";
+        del.textContent = "Hapus";
+        del.onclick = async () => {
+          if (!confirm(`Hapus request "${r.judul}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+          try {
+            await deleteDoc(doc(db, "requests", r.id));
+            info("Request dihapus: " + r.judul, "ok");
+            muatRequests();
+          } catch (e) { info("Gagal hapus: " + e.message, "err"); }
+        };
+
+        btnRow.append(save, buatPost, del);
+        card.append(head, meta, grid, btnRow);
+        box.append(card);
+      });
+    }
+
+    $("cariReq").oninput = renderRequests;
+    $("filterReq").onchange = renderRequests;
+    $("muatReq").onclick = () => muatRequests().then(() => info("Daftar request diperbarui.", "ok"));
   </script>
 </body>
 </html>
