@@ -596,7 +596,22 @@
           <div>
             <div class="card-head" style="margin-bottom:6px;">
               <label style="margin:0;">Opsi Replace &amp; Link Download</label>
-              <button type="button" id="toggleAllOpsi" class="btn-ghost btn-sm">Ringkas / Buka Semua</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" id="imporOpsiBtn" class="btn-ok btn-sm">Impor JSON Opsi</button>
+                <button type="button" id="toggleAllOpsi" class="btn-ghost btn-sm">Ringkas / Buka Semua</button>
+              </div>
+            </div>
+            <div id="imporOpsiBox" class="opsi-box" hidden style="margin-bottom:10px;">
+              <div class="opsi-head">
+                <b>Impor Massal Opsi dari JSON</b>
+                <button type="button" id="tutupImporOpsi" class="btn-ghost btn-sm">Tutup</button>
+              </div>
+              <p class="card-sub" style="margin-bottom:8px;">Tempel hasil JSON dari Auto Script Chessboard di sini.</p>
+              <textarea id="imporOpsiTxt" rows="5" placeholder='[{"nama":"Default","gratis":"https://...","premium":"https://..."}]' style="width:100%; font-family:monospace; font-size:12px; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink);"></textarea>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                <button type="button" id="terapImporGanti" class="btn-hot btn-sm">Ganti semua opsi</button>
+                <button type="button" id="terapImporTambah" class="btn-ok btn-sm">Tambahkan ke daftar</button>
+              </div>
             </div>
             <div id="opsi"></div>
             <button type="button" id="tambah" class="btn-ghost" style="width:100%;">+ Tambah opsi replace</button>
@@ -958,6 +973,40 @@
         if (t) t.textContent = shouldCollapse ? "Buka" : "Ringkas";
       });
     };
+$("imporOpsiBtn").onclick = () => {
+      $("imporOpsiBox").hidden = !$("imporOpsiBox").hidden;
+      if (!$("imporOpsiBox").hidden) $("imporOpsiTxt").focus();
+    };
+    $("tutupImporOpsi").onclick = () => { $("imporOpsiBox").hidden = true; };
+
+    function terapkanImporOpsi(gantiSemua) {
+      let data;
+      try {
+        data = JSON.parse($("imporOpsiTxt").value.trim());
+      } catch {
+        return info("Format JSON tidak valid. Pastikan salin utuh dari awal [ sampai akhir ].", "err");
+      }
+      const list = Array.isArray(data) ? data : (Array.isArray(data?.opsi) ? data.opsi : null);
+      if (!list || !list.length) return info("JSON kosong atau tidak berisi daftar opsi.", "err");
+
+      if (gantiSemua) $("opsi").textContent = "";
+      const linksObj = (!Array.isArray(data) && data?.links) || {};
+      list.forEach((o, idx) => {
+        if (!o || !o.nama) return;
+        tambahOpsi({
+          nama: o.nama || "",
+          foto: o.foto || "",
+          gratis: o.gratis || "",
+          premium: o.premium || "",
+          backup: o.backup || ""
+        }, o.mediafire || linksObj[o.nama] || "", idx > 1);
+      });
+      $("imporOpsiBox").hidden = true;
+      $("imporOpsiTxt").value = "";
+      info(`✓ ${list.length} opsi replace dimuat! Cek lalu klik Publish / Simpan.`, "ok");
+    }
+    $("terapImporGanti").onclick = () => terapkanImporOpsi(true);
+    $("terapImporTambah").onclick = () => terapkanImporOpsi(false);
 
     function reset() {
       editId = null;
