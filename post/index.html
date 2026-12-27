@@ -67,12 +67,13 @@
           </section>
         </div>
 
-        <div class="buy-sticky">
-          <aside class="buy-card">
-            <h2 class="buy-card-title" id="judulPilih">Pilih skin yang mau di-replace</h2>
-            <p class="buy-card-sub" id="subPilih">Pilih salah satu varian di bawah untuk membuka link download.</p>
+        <div class="search-wrap rep-search" id="repSearchBox" hidden>
+              <input type="search" id="repSearch" placeholder="Cari nama skin..." autocomplete="off" aria-label="Cari skin yang mau di-replace">
+              <button type="button" class="clear-btn" id="repClear" aria-label="Hapus pencarian" hidden>✕</button>
+            </div>
 
             <div id="rep"></div>
+            <div id="repKosong" class="rep-empty" hidden>Varian tidak ditemukan.</div>
             <div id="opsiKosong" class="empty-box" hidden style="padding:20px 14px;">
               Link download untuk postingan ini belum tersedia.
             </div>
@@ -538,6 +539,7 @@
         }
 
         if (!opsi.length) {
+          $("repSearchBox").hidden = true;
           $("rep").hidden = true;
           $("subPilih").hidden = true;
           $("pilih").hidden = true;
@@ -553,6 +555,7 @@
           opsi.forEach(o => {
             const b = document.createElement("button");
             b.type = "button";
+            b.dataset.nama = o.nama || "";
             b.setAttribute("aria-pressed", "false");
             if (aman(o.foto)) {
               const i = document.createElement("img");
@@ -574,6 +577,31 @@
             b.onclick = () => pilih(o, b);
             $("rep").append(b);
           });
+
+          if (opsi.length > 9) {
+            $("repSearchBox").hidden = false;
+            $("repSearch").placeholder = `Cari dari ${opsi.length} pilihan...`;
+
+            const filterOpsi = () => {
+              const q = $("repSearch").value.trim().toLowerCase();
+              $("repClear").hidden = !q;
+              let cocokCount = 0;
+              $("rep").querySelectorAll("button").forEach(b => {
+                const cocok = !q || (b.dataset.nama || "").toLowerCase().includes(q);
+                b.hidden = !cocok;
+                if (cocok) cocokCount++;
+              });
+              $("rep").hidden = cocokCount === 0;
+              $("repKosong").hidden = cocokCount > 0;
+            };
+
+            $("repSearch").oninput = filterOpsi;
+            $("repClear").onclick = () => {
+              $("repSearch").value = "";
+              filterOpsi();
+              $("repSearch").focus();
+            };
+          }
 
           if (opsi.length === 1) {
             pilih(opsi[0], $("rep").firstElementChild);
