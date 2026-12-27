@@ -1018,10 +1018,12 @@ h1.judul {
   border-radius: var(--r-pill);
 }
 #rep::-webkit-scrollbar-thumb:hover { background: var(--mute-2); }
+
 #rep[hidden] { display: none; }
 #rep button[hidden] { display: none; }
 
 #rep button {
+  min-width: 0;
   padding: 0;
   overflow: hidden;
   border-radius: 12px;
