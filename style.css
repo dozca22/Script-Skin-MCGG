@@ -1021,6 +1021,36 @@ h1.judul {
 #rep[hidden] { display: none; }
 #rep button[hidden] { display: none; }
 
+#rep button {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  text-align: center;
+}
+#rep button[aria-pressed="true"] {
+  border-color: var(--hot);
+  background: var(--hot-soft);
+}
+#rep img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+#rep .rep-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 8px;
+  font-size: 13px;
+  font-weight: 800;
+}
+#rep .rep-label small {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+#rep .rep-label small.ada-free { color: var(--free); }
+
 .rep-empty {
   text-align: center;
   padding: 20px 12px;
