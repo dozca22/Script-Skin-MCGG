@@ -181,8 +181,17 @@
 
   <!-- Lightbox preview thumbnail -->
   <div class="img-lightbox" id="imgLightbox" aria-hidden="true">
-    <button type="button" class="img-lightbox-close" id="imgLbClose" aria-label="Tutup preview">✕</button>
-    <img id="imgLbSrc" alt="">
+    <div class="img-lb-bar" id="imgLbBar">
+      <div class="img-lb-zoom">
+        <button type="button" class="img-lb-btn" id="imgLbOut" aria-label="Perkecil">−</button>
+        <button type="button" class="img-lb-btn img-lb-pct" id="imgLbReset" aria-label="Reset zoom">100%</button>
+        <button type="button" class="img-lb-btn" id="imgLbIn" aria-label="Perbesar">+</button>
+      </div>
+      <button type="button" class="img-lightbox-close" id="imgLbClose" aria-label="Tutup preview">✕</button>
+    </div>
+    <div class="img-lb-stage" id="imgLbStage">
+      <img id="imgLbSrc" alt="" draggable="false">
+    </div>
   </div>
   
   <script type="module">
@@ -680,27 +689,146 @@
         $("kerangka").hidden = true;
         $("info").textContent = "Gagal memuat: " + e.code;
       });
-  </script>
-  <script type="module" src="/akun.js?v=3"></script>
-  <script type="module">
-    const lb = $("imgLightbox"), lbImg = $("imgLbSrc");
+    const lb = $("imgLightbox"), lbStage = $("imgLbStage"), lbImg = $("imgLbSrc");
+    const lbIn = $("imgLbIn"), lbOut = $("imgLbOut"), lbPct = $("imgLbReset");
+    let scale = 1, tx = 0, ty = 0;
+    const ptrs = new Map();
+    let startDist = 0, startScale = 1, lastMidX = 0, lastMidY = 0, moved = false, lastTap = 0;
+
+    function clampOffset() {
+      if (scale <= 1) { tx = 0; ty = 0; return; }
+      const maxX = Math.max(0, (lbImg.offsetWidth * scale - lbStage.clientWidth) / 2);
+      const maxY = Math.max(0, (lbImg.offsetHeight * scale - lbStage.clientHeight) / 2);
+      tx = Math.min(maxX, Math.max(-maxX, tx));
+      ty = Math.min(maxY, Math.max(-maxY, ty));
+    }
+
+    function renderLb() {
+      lbImg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+      lbImg.classList.toggle("zoomed", scale > 1);
+      lbPct.textContent = Math.round(scale * 100) + "%";
+      lbOut.disabled = scale <= 1;
+      lbIn.disabled = scale >= 4;
+    }
+
+    function setZoom(next, cx, cy) {
+      const target = Math.min(4, Math.max(1, next));
+      if (target === 1) {
+        scale = 1; tx = 0; ty = 0;
+        return renderLb();
+      }
+      const rect = lbStage.getBoundingClientRect();
+      const scx = rect.left + rect.width / 2;
+      const scy = rect.top + rect.height / 2;
+      const px = (cx ?? scx) - scx;
+      const py = (cy ?? scy) - scy;
+      const ratio = target / scale;
+      tx = px - (px - tx) * ratio;
+      ty = py - (py - ty) * ratio;
+      scale = target;
+      clampOffset();
+      renderLb();
+    }
+
     function bukaLb() {
-      if (!$("foto").getAttribute("src")) return;
-      lbImg.src = hdFoto($("foto").src, 1600);
+      const src = $("foto").getAttribute("src");
+      if (!src) return;
+      lbImg.src = hdFoto(src, 2048);
       lbImg.alt = $("foto").alt || "";
+      scale = 1; tx = 0; ty = 0;
+      ptrs.clear();
+      renderLb();
       lb.classList.add("open");
       lb.setAttribute("aria-hidden", "false");
     }
+
     function tutupLb() {
       lb.classList.remove("open");
       lb.setAttribute("aria-hidden", "true");
+      ptrs.clear();
     }
+
     $("foto").parentElement.onclick = bukaLb;
-    $("imgLbClose").onclick = e => { e.stopPropagation(); tutupLb(); };
-    lb.onclick = tutupLb;
+    $("imgLbClose").onclick = tutupLb;
+    $("imgLbBar").onclick = e => { if (e.target === $("imgLbBar")) tutupLb(); };
+    lbIn.onclick = () => setZoom(scale + 0.6);
+    lbOut.onclick = () => setZoom(scale - 0.6);
+    lbPct.onclick = () => setZoom(1);
+
+    lbStage.addEventListener("wheel", e => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
+      setZoom(scale * factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    lbStage.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      try { lbStage.setPointerCapture(e.pointerId); } catch {}
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved = false;
+      if (ptrs.size === 1) {
+        lastMidX = e.clientX; lastMidY = e.clientY;
+        if (scale > 1) lbImg.classList.add("dragging");
+      } else if (ptrs.size === 2) {
+        const [a, b] = [...ptrs.values()];
+        startDist = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
+        startScale = scale;
+        lastMidX = (a.x + b.x) / 2;
+        lastMidY = (a.y + b.y) / 2;
+        lbImg.classList.add("dragging");
+      }
+    });
+
+    lbStage.addEventListener("pointermove", e => {
+      if (!ptrs.has(e.pointerId)) return;
+      const prev = ptrs.get(e.pointerId);
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 1) {
+        if (Math.hypot(e.clientX - prev.x, e.clientY - prev.y) > 4) moved = true;
+        const dx = e.clientX - lastMidX, dy = e.clientY - lastMidY;
+        lastMidX = e.clientX; lastMidY = e.clientY;
+        if (scale > 1) { tx += dx; ty += dy; clampOffset(); renderLb(); }
+      } else if (ptrs.size === 2) {
+        moved = true;
+        const [a, b] = [...ptrs.values()];
+        const midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2;
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        tx += midX - lastMidX;
+        ty += midY - lastMidY;
+        lastMidX = midX; lastMidY = midY;
+        setZoom(startScale * (dist / startDist), midX, midY);
+      }
+    });
+
+    const lepasPtr = e => {
+      const satuTap = ptrs.size === 1 && !moved;
+      ptrs.delete(e.pointerId);
+      if (ptrs.size < 2) lbImg.classList.remove("dragging");
+      if (ptrs.size === 1) {
+        const [p] = [...ptrs.values()];
+        lastMidX = p.x; lastMidY = p.y;
+      }
+      if (satuTap && e.type === "pointerup") {
+        if (e.target === lbStage) tutupLb();
+        else if (e.target === lbImg) {
+          const now = Date.now();
+          if (now - lastTap < 300) {
+            lastTap = 0;
+            setZoom(scale > 1 ? 1 : 2.2, e.clientX, e.clientY);
+          } else {
+            lastTap = now;
+          }
+        }
+      }
+    };
+    lbStage.addEventListener("pointerup", lepasPtr);
+    lbStage.addEventListener("pointercancel", lepasPtr);
+
     addEventListener("keydown", e => {
       if (e.key === "Escape" && lb.classList.contains("open")) tutupLb();
     });
+  </script>
+  <script type="module" src="/akun.js?v=3"></script>
   </script>
 </body>
 </html>
