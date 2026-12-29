@@ -276,6 +276,9 @@ async function listRequestsPublic(env, email) {
       catatan: r.catatan || "",
       status: r.status || "Menunggu",
       linkPost: r.linkPost || "",
+      balasan: r.balasan || "",
+      balasanPada: r.balasanPada ? r.balasanPada.toISOString() : null,
+      balasanDiedit: !!r.balasanDiedit,
       votes: r.votes || 0,
       dibuat: r.dibuat ? r.dibuat.toISOString() : null,
       sudahVote: !!(vh && Array.isArray(r.voters) && (r.voters.includes(vh) || r.voters.includes(email.toLowerCase())))
@@ -294,6 +297,9 @@ async function listRequestsAdmin(env) {
       catatan: r.catatan || "",
       status: r.status || "Menunggu",
       linkPost: r.linkPost || "",
+      balasan: r.balasan || "",
+      balasanPada: r.balasanPada ? r.balasanPada.toISOString() : null,
+      balasanDiedit: !!r.balasanDiedit,
       peminta: r.peminta || "-",
       votes: r.votes || 0,
       dibuat: r.dibuat ? r.dibuat.toISOString() : null
@@ -336,11 +342,17 @@ async function buatRequest(env, email, data) {
         tulis(`requests/${slug}`, {
           judul, kategori, replace, catatan: cat,
           status: "Menunggu", linkPost: "",
+          balasan: "", balasanPada: null, balasanDiedit: false,
           peminta: email, votes: 1, voters: [vh], dibuat: sekarang
         }),
         tulis(`limits/${email}`, { reqAt: sekarang })
       ],
-      balas: { id: slug, judul, kategori, replace, catatan: cat, status: "Menunggu", linkPost: "", votes: 1, dibuat: sekarang.toISOString(), sudahVote: true }
+      balas: {
+        id: slug, judul, kategori, replace, catatan: cat,
+        status: "Menunggu", linkPost: "",
+        balasan: "", balasanPada: null, balasanDiedit: false,
+        votes: 1, dibuat: sekarang.toISOString(), sudahVote: true
+      }
     };
   });
 
@@ -409,9 +421,26 @@ async function adminRequest(env, data) {
   const hasil = await transaksi(env, async ambil => {
     const [r] = await ambil(`requests/${id}`);
     if (!r) throw new Gagal("Request tidak ditemukan", 404);
+    let balasan = r.balasan || "";
+    let balasanPada = r.balasanPada || null;
+    let balasanDiedit = !!r.balasanDiedit;
+
+    if (data.balasan !== undefined) {
+      const teksBalas = String(data.balasan || "").trim().slice(0, 500);
+      if (!teksBalas) {
+        balasan = "";
+        balasanPada = null;
+        balasanDiedit = false;
+      } else if (teksBalas !== balasan) {
+        balasanDiedit = !!balasan;
+        balasan = teksBalas;
+        balasanPada = new Date();
+      }
+    }
+
     return {
-      writes: [tulis(`requests/${id}`, { ...r, status, linkPost })],
-      balas: { id, status, linkPost }
+      writes: [tulis(`requests/${id}`, { ...r, status, linkPost, balasan, balasanPada, balasanDiedit })],
+      balas: { id, status, linkPost, balasan, balasanPada: balasanPada ? balasanPada.toISOString() : null, balasanDiedit }
     };
   });
   reqCache.sampai = 0;
