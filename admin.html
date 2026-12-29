@@ -7,7 +7,7 @@
   <link rel="icon" href="/favicon.svg?v=2">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
   <script src="/tema.js?v=3"></script>
-  <link rel="stylesheet" href="/style.css?v=16">
+  <link rel="stylesheet" href="/style.css?v=17">
   <style>
     main { max-width: 880px; }
     [hidden] { display: none !important; }
@@ -665,6 +665,23 @@
             <button type="button" id="tambah" class="btn-ghost" style="width:100%;">+ Tambah opsi replace</button>
           </div>
 
+          <div id="changelogBox" class="opsi-box" hidden style="margin:4px 0 0;">
+            <div class="opsi-head">
+              <b>Changelog &amp; Update Postingan</b>
+              <span id="autoChangeBadge" class="pill-status pill-none">Belum ada perubahan</span>
+            </div>
+            <p id="autoChangePreview" class="card-sub" style="margin-bottom:8px;">Perubahan link download, opsi replace, foto, atau fitur akan terdeteksi otomatis saat disimpan.</p>
+            <label>Catatan update manual (opsional)<input id="changelogKet" placeholder="Contoh: Fix bug audio ultimate / update link MediaFire"></label>
+            <label class="fitur-check" style="margin-top:8px; color:var(--ink); font-size:13px;">
+              <input type="checkbox" id="naikkanAtas">
+              Naikkan ke daftar paling atas &amp; tampilkan badge UPDATE
+            </label>
+            <div id="changelogHistWrap" hidden style="margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft);">
+              <small style="display:block; color:var(--mute); font-weight:700; margin-bottom:6px;">Riwayat changelog saat ini:</small>
+              <div id="changelogHist" style="display:grid; gap:6px;"></div>
+            </div>
+          </div>
+
           <div class="form-actions">
             <button type="button" id="simpan" class="btn-hot">Publish</button>
             <button type="button" id="batal" class="btn-ghost" hidden>Batal edit</button>
@@ -1069,6 +1086,12 @@ $("imporOpsiBtn").onclick = () => {
       $("simpan").textContent = "Publish";
       $("batal").hidden = true;
       $("editBanner").hidden = true;
+      $("changelogBox").hidden = true;
+      $("changelogKet").value = "";
+      $("naikkanAtas").checked = false;
+      window._editSnap = null;
+      window._editChangelog = [];
+      window._bumpManual = false;
     }
     reset();
     $("tambah").onclick = () => tambahOpsi();
@@ -1202,6 +1225,17 @@ $("imporOpsiBtn").onclick = () => {
       $("opsi").textContent = "";
       (p.opsi || []).forEach((o, idx) => tambahOpsi(o, links[o.nama] || "", idx > 1));
       if (!p.opsi?.length) tambahOpsi({ nama: "Default" });
+
+      // Siapkan snapshot & riwayat changelog untuk deteksi otomatis
+      window._editSnap = bacaStateForm();
+      window._editChangelog = Array.isArray(p.changelog) ? p.changelog.slice() : [];
+      window._bumpManual = false;
+      $("changelogKet").value = "";
+      $("naikkanAtas").checked = false;
+      $("changelogBox").hidden = false;
+      renderChangelogHist();
+      perbaruiPreviewPerubahan();
+
       $("formjudul").textContent = "Edit postingan";
       $("simpan").textContent = "Simpan perubahan";
       $("batal").hidden = false;
@@ -1213,6 +1247,138 @@ $("imporOpsiBtn").onclick = () => {
       bukaTab("sec-form");
       scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    function bacaStateForm() {
+      const opsi = [], links = {};
+      for (const box of $("opsi").children) {
+        const [nama, foto, gratis, premium, mediafire, backup] = [...box.querySelectorAll("input")].map(i => i.value.trim());
+        if (!nama) continue;
+        opsi.push({ nama, foto, gratis, premium, backup });
+        if (mediafire) links[nama] = mediafire;
+      }
+      const fitur = [...$("fiturList").children]
+        .map(row => ({
+          nama: row.querySelector('input[type="text"]').value.trim(),
+          gratis: row.querySelector('input[type="checkbox"]').checked
+        }))
+        .filter(f => f.nama);
+      return {
+        judul: $("judul").value.trim(),
+        thumb: $("thumb").value.trim(),
+        review: $("review").value.trim(),
+        pasang: $("pasang").value.trim() || "https://youtu.be/CTdfR_I-BEI",
+        backup: $("backup").value.trim(),
+        kategori: $("kategori").value.split(",").map(s => s.trim()).filter(Boolean).join(", "),
+        fitur,
+        opsi,
+        links
+      };
+    }
+
+    function deteksiPerubahan() {
+      const awal = window._editSnap;
+      if (!awal) return { items: [], adaLinkBerubah: false };
+      const kini = bacaStateForm();
+      const items = [];
+      let adaLinkBerubah = false;
+
+      if (kini.judul !== awal.judul) items.push("Judul diperbarui");
+      if (kini.kategori !== awal.kategori) items.push("Kategori diperbarui");
+      if (kini.thumb !== awal.thumb) items.push("Thumbnail diperbarui");
+      if (kini.review !== awal.review || kini.pasang !== awal.pasang) items.push("Video preview/tutorial diperbarui");
+      if (kini.backup !== awal.backup) {
+        items.push("Link file backup diperbarui");
+        adaLinkBerubah = true;
+      }
+      if (JSON.stringify(kini.fitur) !== JSON.stringify(awal.fitur)) items.push("Daftar fitur diperbarui");
+
+      const mapAwal = new Map(awal.opsi.map(o => [o.nama, o]));
+      const mapKini = new Map(kini.opsi.map(o => [o.nama, o]));
+      const tambahO = [], hapusO = [], linkO = [], fotoO = [];
+
+      for (const [nm, o] of mapKini) {
+        const old = mapAwal.get(nm);
+        if (!old) {
+          tambahO.push(nm);
+          adaLinkBerubah = true;
+          continue;
+        }
+        const dlBerubah =
+          o.gratis !== old.gratis ||
+          o.premium !== old.premium ||
+          o.backup !== old.backup ||
+          (kini.links[nm] || "") !== (awal.links[nm] || "");
+        if (dlBerubah) {
+          linkO.push(nm);
+          adaLinkBerubah = true;
+        }
+        if (o.foto !== old.foto) fotoO.push(nm);
+      }
+      for (const nm of mapAwal.keys()) {
+        if (!mapKini.has(nm)) {
+          hapusO.push(nm);
+          adaLinkBerubah = true;
+        }
+      }
+
+      if (tambahO.length) items.push(`Tambah opsi replace: ${tambahO.join(", ")}`);
+      if (hapusO.length) items.push(`Hapus opsi replace: ${hapusO.join(", ")}`);
+      if (linkO.length) items.push(`Link download diperbarui (${linkO.join(", ")})`);
+      if (fotoO.length) items.push(`Foto replace diperbarui (${fotoO.join(", ")})`);
+
+      return { items, adaLinkBerubah };
+    }
+
+    function renderChangelogHist() {
+      const wrap = $("changelogHistWrap");
+      const box = $("changelogHist");
+      const list = window._editChangelog || [];
+      wrap.hidden = !list.length;
+      box.textContent = "";
+      list.forEach((c, idx) => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; justify-content:space-between; align-items:flex-start; gap:8px; font-size:12px; color:var(--mute); padding:6px 8px; border-radius:8px; background:var(--panel);";
+        const txt = document.createElement("span");
+        const tgl = c.tgl ? new Date(c.tgl).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "";
+        txt.innerHTML = `<strong style="color:var(--ink);">${tgl}</strong> — `;
+        txt.append(c.ket || "");
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-del btn-sm";
+        del.style.padding = "2px 7px";
+        del.textContent = "×";
+        del.title = "Hapus catatan ini";
+        del.onclick = () => {
+          window._editChangelog.splice(idx, 1);
+          renderChangelogHist();
+        };
+        row.append(txt, del);
+        box.append(row);
+      });
+    }
+
+    function perbaruiPreviewPerubahan() {
+      if (!editId) return;
+      const { items, adaLinkBerubah } = deteksiPerubahan();
+      const badge = $("autoChangeBadge");
+      const prev = $("autoChangePreview");
+      if (items.length) {
+        badge.className = "pill-status pill-wait";
+        badge.textContent = `${items.length} perubahan`;
+        prev.textContent = "Terdeteksi otomatis: " + items.join(" • ");
+      } else {
+        badge.className = "pill-status pill-none";
+        badge.textContent = "Belum ada perubahan";
+        prev.textContent = "Perubahan link download, opsi replace, foto, atau fitur akan terdeteksi otomatis saat disimpan.";
+      }
+      if (!window._bumpManual && adaLinkBerubah) {
+        $("naikkanAtas").checked = true;
+      }
+    }
+
+    $("naikkanAtas").addEventListener("change", () => { window._bumpManual = true; });
+    $("sec-form").addEventListener("input", () => { if (editId) perbaruiPreviewPerubahan(); });
+    $("sec-form").addEventListener("change", () => { if (editId) perbaruiPreviewPerubahan(); });
 
     async function hapus(p) {
       if (!confirm('Hapus "' + p.judul + '"? Tidak bisa dibatalkan.')) return;
@@ -1282,6 +1448,21 @@ $("imporOpsiBtn").onclick = () => {
         fitur,
         opsi
       };
+      if (editId) {
+        const { items } = deteksiPerubahan();
+        const manual = $("changelogKet").value.trim();
+        const riwayat = Array.isArray(window._editChangelog) ? window._editChangelog.slice() : [];
+        const bagian = [];
+        if (manual) bagian.push(manual);
+        if (items.length) bagian.push(items.join(" • "));
+        if (bagian.length) {
+          riwayat.unshift({ tgl: new Date().toISOString(), ket: bagian.join(" — ") });
+        }
+        isi.changelog = riwayat.slice(0, 20);
+        if ($("naikkanAtas").checked) {
+          isi.diubah = serverTimestamp();
+        }
+      }
       const id = editId || doc(collection(db, "posts")).id;
       isi.slug = semua.find(p => p.id === id)?.slug || buatSlug(judul, new Set(semua.map(p => p.slug)));
       const batch = writeBatch(db);

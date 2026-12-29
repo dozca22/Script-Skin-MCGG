@@ -13,7 +13,7 @@
   <title>Dozca22</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
   <script src="/tema.js?v=3"></script>
-  <link rel="stylesheet" href="/style.css?v=18">
+  <link rel="stylesheet" href="/style.css?v=17">
   <script src="/kerangka.js?v=3" defer></script>
   <script src="/efek.js" defer></script>
   <script src="/slider.js" defer></script>
@@ -59,6 +59,18 @@
             <p id="tabelKosong" hidden style="font-size:13px; margin:12px 0 0; color:var(--mute);">
               Daftar fitur detail belum ditambahkan. Versi Premium mendukung download instan (member) &amp; paket lengkap.
             </p>
+          </section>
+
+          <section class="panel" id="changelogPanel" hidden>
+            <div class="changelog-head">
+              <h2>Riwayat Update</h2>
+              <span class="changelog-sub" id="changelogLast"></span>
+            </div>
+            <ul class="changelog-list" id="changelogList"></ul>
+            <details class="changelog-more" id="changelogMore" hidden>
+              <summary id="changelogMoreBtn">Lihat riwayat sebelumnya</summary>
+              <ul class="changelog-list" id="changelogOlder"></ul>
+            </details>
           </section>
 
           <section class="panel" id="ytPanel" hidden>
@@ -552,6 +564,44 @@
           tgl.className = "post-date";
           tgl.textContent = "• " + post.dibuat.toDate().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
           $("kat").append(tgl);
+        }
+        const duMs = post.diubah?.toMillis ? post.diubah.toMillis() : (post.diubah ? new Date(post.diubah).getTime() || 0 : 0);
+        const dbMs = post.dibuat?.toMillis ? post.dibuat.toMillis() : (post.dibuat ? new Date(post.dibuat).getTime() || 0 : 0);
+        if (duMs && duMs > dbMs + 60000) {
+          const up = document.createElement("span");
+          up.className = "post-updated";
+          up.textContent = "↻ Diupdate " + new Date(duMs).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+          $("kat").append(up);
+        }
+
+        const logs = Array.isArray(post.changelog) ? post.changelog.filter(c => c && c.ket) : [];
+        if (logs.length) {
+          const buatItem = c => {
+            const li = document.createElement("li");
+            li.className = "changelog-item";
+            const d = document.createElement("span");
+            d.className = "changelog-date";
+            d.textContent = c.tgl ? new Date(c.tgl).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "Update";
+            const t = document.createElement("span");
+            t.className = "changelog-note";
+            t.textContent = c.ket;
+            li.append(d, t);
+            return li;
+          };
+          $("changelogList").textContent = "";
+          $("changelogOlder").textContent = "";
+          logs.slice(0, 4).forEach(c => $("changelogList").append(buatItem(c)));
+          if (logs.length > 4) {
+            logs.slice(4).forEach(c => $("changelogOlder").append(buatItem(c)));
+            $("changelogMoreBtn").textContent = `Lihat ${logs.length - 4} update sebelumnya`;
+            $("changelogMore").hidden = false;
+          }
+          if (duMs) {
+            $("changelogLast").textContent = "Terakhir: " + new Date(duMs).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+          } else if (logs[0]?.tgl) {
+            $("changelogLast").textContent = "Terakhir: " + new Date(logs[0].tgl).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+          }
+          $("changelogPanel").hidden = false;
         }
 
         if (!opsi.length) {

@@ -3050,3 +3050,115 @@ html:has(.img-lightbox.open) { overflow: hidden; }
   background: var(--hot);
   color: #ffffff;
 }
+
+/* ===== BADGE UPDATE & PANEL CHANGELOG POSTINGAN ===== */
+.badge-update {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #111827;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+:root[data-tema="terang"] .badge-update {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+}
+
+.post-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--hot-soft);
+  color: var(--hot);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+:root[data-tema="terang"] .post-updated {
+  color: var(--hot-txt);
+  border-color: rgba(37, 99, 235, 0.32);
+}
+
+.changelog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.changelog-head h2 { margin: 0; }
+.changelog-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.changelog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.changelog-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.changelog-date {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--hot);
+  white-space: nowrap;
+}
+:root[data-tema="terang"] .changelog-date {
+  color: var(--hot-txt);
+}
+.changelog-note {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.changelog-more {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.changelog-more[open] {
+  border-color: transparent;
+}
+.changelog-more summary {
+  padding: 8px 4px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.changelog-more .changelog-list {
+  margin-top: 6px;
+}
+@media (max-width: 480px) {
+  .changelog-item {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}

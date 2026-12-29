@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="/commander.webp" fetchpriority="high">
   <script src="/tema.js?v=3"></script>
-  <link rel="stylesheet" href="/style.css?v=16">
+  <link rel="stylesheet" href="/style.css?v=17">
   <script src="/kerangka.js?v=3" defer></script>
   <script src="/efek.js" defer></script>
 </head>
@@ -169,6 +169,13 @@
     const ICO_FREE = `<span class="ico-badge free" title="Tersedia Gratis" aria-label="Tersedia Gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></span>`;
     const ICO_VIP  = `<span class="ico-badge vip" title="Tersedia Premium" aria-label="Tersedia Premium"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11 5.5 4L12 5l3.5 6L21 7l-1.6 9H4.6L3 7z"/></svg></span>`;
 
+    const keMs = t => t?.toMillis ? t.toMillis() : (t ? new Date(t).getTime() || 0 : 0);
+    const waktuUrut = p => Math.max(keMs(p.diubah), keMs(p.dibuat));
+    const baruDiupdate = p => {
+      const du = keMs(p.diubah);
+      return !!(du && du > keMs(p.dibuat) + 60000 && (Date.now() - du) <= 14 * 86400000);
+    };
+
     function buatKartu(id, p) {
       const a = document.createElement("a");
       a.className = "card";
@@ -189,6 +196,12 @@
       if (adaGratis) badges.insertAdjacentHTML("beforeend", ICO_FREE);
       if (opsi.length) badges.insertAdjacentHTML("beforeend", ICO_VIP);
       media.append(img, badges);
+      if (baruDiupdate(p)) {
+        const up = document.createElement("span");
+        up.className = "badge-update";
+        up.textContent = "UPDATE";
+        media.append(up);
+      }
 
       const body = document.createElement("div");
       body.className = "card-body";
@@ -209,10 +222,14 @@
       return a;
     }
 
-    getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(6)))
+    getDocs(collection(db, "posts"))
       .then(s => {
         rail.textContent = "";
-        s.docs.forEach(d => rail.append(buatKartu(d.id, d.data())));
+        const urut = s.docs
+          .map(d => ({ id: d.id, data: d.data() }))
+          .sort((a, b) => waktuUrut(b.data) - waktuUrut(a.data))
+          .slice(0, 6);
+        urut.forEach(x => rail.append(buatKartu(x.id, x.data)));
       })
       .catch(() => {
         rail.innerHTML = '<div class="empty-box">Gagal memuat postingan terbaru. Coba muat ulang halaman.</div>';

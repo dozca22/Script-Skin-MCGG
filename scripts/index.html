@@ -13,7 +13,7 @@
   <title>Semua Script - Dozca22</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
   <script src="/tema.js?v=3"></script>
-  <link rel="stylesheet" href="/style.css?v=16">
+  <link rel="stylesheet" href="/style.css?v=17">
   <script src="/kerangka.js?v=3" defer></script>
   <script src="/efek.js" defer></script>
   <script src="/slider.js" defer></script>
@@ -172,6 +172,12 @@
         if (adaGratis) badges.insertAdjacentHTML("beforeend", ICO_FREE);
         if (opsi.length) badges.insertAdjacentHTML("beforeend", ICO_VIP);
         media.append(img, badges);
+        if (baruDiupdate(p)) {
+          const up = document.createElement("span");
+          up.className = "badge-update";
+          up.textContent = "UPDATE";
+          media.append(up);
+        }
 
         const body = document.createElement("div");
         body.className = "card-body";
@@ -221,9 +227,17 @@
     $("urut").onchange = gambar;
     $("clearCari").onclick = () => { $("cari").value = ""; $("cari").focus(); gambar(); };
 
-    getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")))
+    const keMs = t => t?.toMillis ? t.toMillis() : (t ? new Date(t).getTime() || 0 : 0);
+    const waktuUrut = p => Math.max(keMs(p.diubah), keMs(p.dibuat));
+    const baruDiupdate = p => {
+      const du = keMs(p.diubah);
+      return !!(du && du > keMs(p.dibuat) + 60000 && (Date.now() - du) <= 14 * 86400000);
+    };
+
+    getDocs(collection(db, "posts"))
       .then(s => {
         semua = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        semua.sort((a, b) => waktuUrut(b) - waktuUrut(a));
         siap = true;
         buatChip();
         gambar();
