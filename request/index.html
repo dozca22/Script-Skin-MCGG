@@ -13,7 +13,7 @@
   <title>Request Script - Dozca22</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
   <script src="/tema.js?v=3"></script>
-  <link rel="stylesheet" href="/style.css?v=16">
+  <link rel="stylesheet" href="/style.css?v=17">
   <script src="/kerangka.js?v=3" defer></script>
   <script src="/efek.js" defer></script>
 </head>
@@ -246,6 +246,34 @@
           body.append(a);
         }
 
+        if (item.balasan) {
+          const rep = document.createElement("div");
+          rep.className = "req-reply";
+
+          const repHead = document.createElement("div");
+          repHead.className = "req-reply-head";
+
+          const badge = document.createElement("span");
+          badge.className = "atmin-badge";
+          badge.textContent = "Atmin";
+          repHead.append(badge);
+
+          const waktu = tgl(item.balasanPada);
+          if (waktu || item.balasanDiedit) {
+            const repMeta = document.createElement("span");
+            repMeta.className = "req-reply-meta";
+            repMeta.textContent = [waktu, item.balasanDiedit ? "(diedit)" : ""].filter(Boolean).join(" ");
+            repHead.append(repMeta);
+          }
+
+          const repTxt = document.createElement("p");
+          repTxt.className = "req-reply-text";
+          repTxt.textContent = item.balasan;
+
+          rep.append(repHead, repTxt);
+          body.append(rep);
+        }
+
         card.append(vb, body);
         $("list").append(card);
       });
@@ -275,7 +303,6 @@
         return;
       }
 
-      const emailUser = user.email.toLowerCase();
       const judul = $("judul").value.trim();
       if (judul.length < 3) return setPesan(`${LABEL_JUDUL[kat]} minimal 3 huruf.`, true);
 
