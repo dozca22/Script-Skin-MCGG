@@ -3091,6 +3091,9 @@ html:has(.img-lightbox.open) { overflow: hidden; }
   border-color: rgba(37, 99, 235, 0.32);
 }
 
+.buy-sticky #changelogPanel {
+  margin-top: 18px;
+}
 .changelog-head {
   display: flex;
   justify-content: space-between;
