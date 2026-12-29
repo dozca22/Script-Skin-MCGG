@@ -500,6 +500,54 @@
         color: var(--ink);
       }
     }
+    
+    /* Balesan Atmin di admin */
+    .req-reply-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--hot);
+      display: grid;
+      gap: 6px;
+    }
+    .req-reply-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .req-reply-txt {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.45;
+    }
+    .req-reply-editor {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+    .req-reply-editor textarea {
+      margin: 0;
+      font-size: 13px;
+      resize: vertical;
+    }
+    .req-reply-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      }
   </style>
 </head>
 <body>
@@ -1701,7 +1749,7 @@ $("imporOpsiBtn").onclick = () => {
       const f = $("filterReq")?.value || "semua";
       const list = semuaReq.filter(r => {
         const st = r.status || "Menunggu";
-        const teks = `${r.judul || ""} ${r.kategori || ""} ${r.peminta || r.pemintaEmail || ""} ${r.catatan || ""}`.toLowerCase();
+        const teks = `${r.judul || ""} ${r.kategori || ""} ${r.peminta || r.pemintaEmail || ""} ${r.catatan || ""} ${r.balasan || ""}`.toLowerCase();
         return (!k || teks.includes(k)) && (f === "semua" || st === f);
       });
       $("jmlReqTxt").textContent = list.length;
@@ -1751,13 +1799,151 @@ $("imporOpsiBtn").onclick = () => {
         lnk.value = r.linkPost || "";
         grid.append(sel, lnk);
 
+        /* --- Kotak Balasan Atmin & Editor (Balas / Edit / Hapus) --- */
+        const replyWrap = document.createElement("div");
+
+        const editor = document.createElement("div");
+        editor.className = "req-reply-editor";
+        editor.hidden = true;
+
+        const ta = document.createElement("textarea");
+        ta.rows = 3;
+        ta.maxLength = 500;
+        ta.placeholder = "Tulis balasan atmin untuk request ini...";
+        ta.value = r.balasan || "";
+
+        const edFoot = document.createElement("div");
+        edFoot.className = "req-reply-foot";
+
+        const charCnt = document.createElement("small");
+        charCnt.style.color = "var(--mute)";
+        charCnt.textContent = `${ta.value.length}/500`;
+        ta.oninput = () => (charCnt.textContent = `${ta.value.length}/500`);
+
+        const edBtns = document.createElement("div");
+        edBtns.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
+
+        const btnSimpanBalas = document.createElement("button");
+        btnSimpanBalas.type = "button";
+        btnSimpanBalas.className = "btn-hot btn-sm";
+        btnSimpanBalas.textContent = r.balasan ? "Simpan Edit" : "Kirim Balasan";
+
+        const btnBatalBalas = document.createElement("button");
+        btnBatalBalas.type = "button";
+        btnBatalBalas.className = "btn-ghost btn-sm";
+        btnBatalBalas.textContent = "Batal";
+
+        edBtns.append(btnSimpanBalas, btnBatalBalas);
+        edFoot.append(charCnt, edBtns);
+        editor.append(ta, edFoot);
+
+        let replyBox = null;
+        if (r.balasan) {
+          replyBox = document.createElement("div");
+          replyBox.className = "req-reply-box";
+
+          const rHead = document.createElement("div");
+          rHead.className = "req-reply-head";
+
+          const rInfo = document.createElement("small");
+          rInfo.style.cssText = "font-weight:700; color:var(--hot);";
+          const wkt = r.balasanPada ? tglWaktu(r.balasanPada) : "";
+          rInfo.textContent = `Balasan Atmin${wkt ? " • " + wkt : ""}${r.balasanDiedit ? " (diedit)" : ""}`;
+
+          const rActs = document.createElement("div");
+          rActs.style.cssText = "display:flex; gap:6px;";
+
+          const btnEditBalas = document.createElement("button");
+          btnEditBalas.type = "button";
+          btnEditBalas.className = "btn-ok btn-sm";
+          btnEditBalas.textContent = "Edit";
+          btnEditBalas.onclick = () => {
+            ta.value = r.balasan || "";
+            charCnt.textContent = `${ta.value.length}/500`;
+            replyBox.hidden = true;
+            editor.hidden = false;
+            ta.focus();
+          };
+
+          const btnHapusBalas = document.createElement("button");
+          btnHapusBalas.type = "button";
+          btnHapusBalas.className = "btn-del btn-sm";
+          btnHapusBalas.textContent = "Hapus Balasan";
+          btnHapusBalas.onclick = async () => {
+            if (!confirm(`Hapus balasan atmin pada "${r.judul}"?`)) return;
+            btnHapusBalas.disabled = true;
+            try {
+              await updateDoc(doc(db, "requests", r.id), {
+                balasan: "",
+                balasanPada: null,
+                balasanDiedit: false
+              });
+              r.balasan = "";
+              r.balasanPada = null;
+              r.balasanDiedit = false;
+              api(auth.currentUser, "/admin/requests").catch(() => {});
+              info(`Balasan di "${r.judul}" dihapus.`, "ok");
+              renderRequests();
+            } catch (e) {
+              info("Gagal hapus balasan: " + e.message, "err");
+              btnHapusBalas.disabled = false;
+            }
+          };
+
+          rActs.append(btnEditBalas, btnHapusBalas);
+          rHead.append(rInfo, rActs);
+
+          const rTxt = document.createElement("p");
+          rTxt.className = "req-reply-txt";
+          rTxt.textContent = r.balasan;
+
+          replyBox.append(rHead, rTxt);
+          replyWrap.append(replyBox);
+        }
+
+        btnBatalBalas.onclick = () => {
+          editor.hidden = true;
+          if (replyBox) replyBox.hidden = false;
+        };
+
+        btnSimpanBalas.onclick = async () => {
+          const teks = ta.value.trim();
+          if (!teks) return info("Isi balasan dulu, atau klik Hapus Balasan.", "err");
+          if (teks === (r.balasan || "")) {
+            editor.hidden = true;
+            if (replyBox) replyBox.hidden = false;
+            return info("Tidak ada perubahan pada balasan.", "info");
+          }
+          btnSimpanBalas.disabled = true;
+          const isEdit = !!r.balasan;
+          try {
+            await updateDoc(doc(db, "requests", r.id), {
+              balasan: teks,
+              balasanPada: serverTimestamp(),
+              balasanDiedit: isEdit
+            });
+            r.balasan = teks;
+            r.balasanPada = new Date();
+            r.balasanDiedit = isEdit;
+            api(auth.currentUser, "/admin/requests").catch(() => {});
+            info(isEdit ? `✓ Balasan "${r.judul}" diperbarui.` : `✓ Balasan dikirim ke "${r.judul}".`, "ok");
+            renderRequests();
+          } catch (e) {
+            info("Gagal simpan balasan: " + e.message, "err");
+            btnSimpanBalas.disabled = false;
+          }
+        };
+
+        replyWrap.append(editor);
+
+        /* --- Tombol aksi utama kartu --- */
         const btnRow = document.createElement("div");
         btnRow.className = "req-btn-row";
 
         const save = document.createElement("button");
         save.type = "button";
         save.className = "btn-hot btn-sm";
-        save.textContent = "Simpan Perubahan";
+        save.textContent = "Simpan Status";
         save.onclick = async () => {
           save.disabled = true;
           try {
@@ -1767,10 +1953,23 @@ $("imporOpsiBtn").onclick = () => {
             });
             r.status = sel.value;
             r.linkPost = lnk.value.trim();
+            api(auth.currentUser, "/admin/requests").catch(() => {});
             info(`Status "${r.judul}" diubah ke: ${sel.value}`, "ok");
             muatRequests();
           } catch (e) { info("Gagal simpan: " + e.message, "err"); }
           save.disabled = false;
+        };
+
+        const btnBalas = document.createElement("button");
+        btnBalas.type = "button";
+        btnBalas.className = "btn-ghost btn-sm";
+        btnBalas.textContent = r.balasan ? "✏️ Edit Balasan" : "💬 Balas";
+        btnBalas.onclick = () => {
+          ta.value = r.balasan || "";
+          charCnt.textContent = `${ta.value.length}/500`;
+          if (replyBox) replyBox.hidden = true;
+          editor.hidden = false;
+          ta.focus();
         };
 
         const buatPost = document.createElement("button");
@@ -1798,13 +1997,14 @@ $("imporOpsiBtn").onclick = () => {
           if (!confirm(`Hapus request "${r.judul}"? Tindakan ini tidak bisa dibatalkan.`)) return;
           try {
             await deleteDoc(doc(db, "requests", r.id));
+            api(auth.currentUser, "/admin/requests").catch(() => {});
             info("Request dihapus: " + r.judul, "ok");
             muatRequests();
           } catch (e) { info("Gagal hapus: " + e.message, "err"); }
         };
 
-        btnRow.append(save, buatPost, del);
-        card.append(head, meta, grid, btnRow);
+        btnRow.append(save, btnBalas, buatPost, del);
+        card.append(head, meta, grid, replyWrap, btnRow);
         box.append(card);
       });
     }
