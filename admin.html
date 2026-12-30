@@ -676,6 +676,9 @@
               <input type="checkbox" id="naikkanAtas">
               Naikkan ke daftar paling atas &amp; tampilkan badge UPDATE
             </label>
+            <div id="hapusUpdateWrap" hidden style="margin-top:8px;">
+              <button type="button" id="btnHapusUpdate" class="btn-del btn-sm">Hilangkan label UPDATE &amp; kembalikan posisi</button>
+            </div>
             <div id="changelogHistWrap" hidden style="margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft);">
               <small style="display:block; color:var(--mute); font-weight:700; margin-bottom:6px;">Riwayat changelog saat ini:</small>
               <div id="changelogHist" style="display:grid; gap:6px;"></div>
@@ -822,7 +825,7 @@
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, getDoc, getDocs, deleteDoc, updateDoc, increment, query, orderBy, writeBatch, serverTimestamp, Timestamp
+      getFirestore, collection, doc, getDoc, getDocs, deleteDoc, deleteField, updateDoc, increment, query, orderBy, writeBatch, serverTimestamp, Timestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { api } from "./api.js";
 
@@ -1087,6 +1090,7 @@ $("imporOpsiBtn").onclick = () => {
       $("batal").hidden = true;
       $("editBanner").hidden = true;
       $("changelogBox").hidden = true;
+      $("hapusUpdateWrap").hidden = true;
       $("changelogKet").value = "";
       $("naikkanAtas").checked = false;
       window._editSnap = null;
@@ -1155,6 +1159,12 @@ $("imporOpsiBtn").onclick = () => {
         $("daftar").innerHTML = '<p class="card-sub">Tidak ada postingan yang cocok.</p>';
         return;
       }
+      const keMs = t => t?.toMillis ? t.toMillis() : (t ? new Date(t).getTime() || 0 : 0);
+      const punyaUpdate = p => {
+        const du = keMs(p.diubah);
+        return !!(du && du > keMs(p.dibuat) + 60000);
+      };
+
       hasil.forEach(p => {
         const r = document.createElement("div");
         r.className = "post-row";
@@ -1167,6 +1177,13 @@ $("imporOpsiBtn").onclick = () => {
         mid.className = "post-row-info";
         const b = document.createElement("b");
         b.textContent = p.judul;
+        if (punyaUpdate(p)) {
+          const badge = document.createElement("span");
+          badge.className = "pill-status pill-wait";
+          badge.style.cssText = "margin-left:6px; font-size:10px; padding:2px 7px; vertical-align:middle;";
+          badge.textContent = "UPDATE";
+          b.append(badge);
+        }
         const sm = document.createElement("small");
         const kat = (p.kategori || []).filter(Boolean).join(", ") || "Tanpa kategori";
         sm.textContent = `${kat} • ${(p.opsi || []).length} replace`;
@@ -1188,6 +1205,16 @@ $("imporOpsiBtn").onclick = () => {
         cp.textContent = "Salin";
         cp.onclick = () => salin(location.origin + postUrl(p), "Link postingan disalin");
 
+        if (punyaUpdate(p)) {
+          const rmUp = document.createElement("button");
+          rmUp.type = "button";
+          rmUp.className = "btn-ghost btn-sm";
+          rmUp.textContent = "Hapus UPDATE";
+          rmUp.title = "Hilangkan label UPDATE & kembalikan posisi ke semula";
+          rmUp.onclick = () => hapusUpdatePost(p, rmUp);
+          acts.append(rmUp);
+        }
+
         const e = document.createElement("button");
         e.type = "button";
         e.className = "btn-ok btn-sm";
@@ -1207,6 +1234,25 @@ $("imporOpsiBtn").onclick = () => {
     }
     $("cari").oninput = daftar;
     $("filterKat").onchange = daftar;
+
+    async function hapusUpdatePost(p, btn) {
+      if (!confirm(`Hilangkan label UPDATE & kembalikan posisi "${p.judul}" ke urutan semula?\n(Riwayat changelog tetap tersimpan.)`)) return;
+      if (btn) btn.disabled = true;
+      info(`Menghapus label UPDATE "${p.judul}"...`, "info", false);
+      try {
+        await updateDoc(doc(db, "posts", p.id), { diubah: deleteField() });
+        if (editId === p.id) {
+          $("hapusUpdateWrap").hidden = true;
+          $("naikkanAtas").checked = false;
+        }
+        await muat();
+        info(`✓ Label UPDATE dihapus & posisi "${p.judul}" dikembalikan.`, "ok");
+      } catch (e) {
+        info("Gagal menghapus label UPDATE: " + (e.message || e.code), "err");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
 
     async function edit(p) {
       let links = {};
@@ -1233,6 +1279,10 @@ $("imporOpsiBtn").onclick = () => {
       $("changelogKet").value = "";
       $("naikkanAtas").checked = false;
       $("changelogBox").hidden = false;
+      const duMsEdit = p.diubah?.toMillis ? p.diubah.toMillis() : (p.diubah ? new Date(p.diubah).getTime() || 0 : 0);
+      const dbMsEdit = p.dibuat?.toMillis ? p.dibuat.toMillis() : (p.dibuat ? new Date(p.dibuat).getTime() || 0 : 0);
+      $("hapusUpdateWrap").hidden = !(duMsEdit && duMsEdit > dbMsEdit + 60000);
+      $("btnHapusUpdate").onclick = () => hapusUpdatePost(p, $("btnHapusUpdate"));
       renderChangelogHist();
       perbaruiPreviewPerubahan();
 
