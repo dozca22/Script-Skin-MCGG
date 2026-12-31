@@ -730,7 +730,10 @@
         <div class="card-form">
           <div class="card-head">
             <h3>Semua postingan</h3>
-            <button type="button" id="muatPostBtn" class="btn-ghost btn-sm">Refresh</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="exportPostsBtn" class="btn-ok btn-sm" title="Download posts.json publik (tanpa link MediaFire member) untuk di-upload ke GitHub">Export posts.json</button>
+              <button type="button" id="muatPostBtn" class="btn-ghost btn-sm">Refresh</button>
+            </div>
           </div>
           <div class="toolbar-row">
             <input id="cari" placeholder="Cari judul atau kategori...">
@@ -1246,6 +1249,44 @@ $("imporOpsiBtn").onclick = () => {
       }
     }
     $("muatPostBtn").onclick = () => muat().then(() => info("Daftar postingan diperbarui.", "ok"));
+    $("exportPostsBtn").onclick = () => {
+      if (!semua.length) return info("Daftar postingan belum dimuat.", "err");
+      const keIso = t => {
+        if (!t) return "";
+        if (typeof t?.toDate === "function") return t.toDate().toISOString();
+        const ms = typeof t?.toMillis === "function" ? t.toMillis() : new Date(t).getTime();
+        return Number.isFinite(ms) && ms > 0 ? new Date(ms).toISOString() : "";
+      };
+      const out = semua.map(p => ({
+        id: p.id,
+        judul: p.judul || "",
+        slug: p.slug || "",
+        thumb: p.thumb || "",
+        review: p.review || "",
+        pasang: p.pasang || "",
+        backup: p.backup || "",
+        fitur: Array.isArray(p.fitur) ? p.fitur.map(f => ({ nama: f?.nama || "", gratis: !!f?.gratis })) : [],
+        opsi: Array.isArray(p.opsi) ? p.opsi.filter(o => o?.nama).map(o => ({
+          nama: o.nama,
+          foto: o.foto || "",
+          gratis: o.gratis || "",
+          premium: o.premium || "",
+          backup: o.backup || ""
+        })) : [],
+        kategori: Array.isArray(p.kategori) ? p.kategori.filter(Boolean) : [],
+        dibuat: keIso(p.dibuat),
+        diubah: keIso(p.diubah),
+        changelog: Array.isArray(p.changelog) ? p.changelog : []
+      })).sort((a, b) => (b.diubah || b.dibuat || "").localeCompare(a.diubah || a.dibuat || ""));
+      const blob = new Blob([JSON.stringify(out)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "posts.json";
+      document.body.append(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      info(`✓ Exported ${out.length} postingan ke posts.json (tanpa link MediaFire member). Upload/timpa ke GitHub!`, "ok");
+    };
 
     function isiOpsi() {
       const p = semua.find(x => x.id === $("spost").value);

@@ -134,6 +134,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { ambilKatalog } from "./katalog.js?v=1";
 
     const app = initializeApp({
       apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
@@ -252,15 +253,21 @@
         .forEach(x => rail.append(buatKartu(x.id, x)));
     };
 
-    const cachedRail = bacaCache("posts_cache_v1") || bacaCache("posts_latest_v1");
-    if (cachedRail) {
-      tampilRail(cachedRail);
-    } else {
-      Promise.all([
-        getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(12))),
-        getDocs(query(collection(db, "posts"), orderBy("diubah", "desc"), limit(6))).catch(() => ({ docs: [] }))
-      ])
-        .then(([sBuat, sUbah]) => {
+    ambilKatalog()
+      .then(items => {
+        if (items && items.length) {
+          tampilRail(items);
+          return;
+        }
+        const cachedRail = bacaCache("posts_cache_v1") || bacaCache("posts_latest_v1");
+        if (cachedRail) {
+          tampilRail(cachedRail);
+          return;
+        }
+        return Promise.all([
+          getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(12))),
+          getDocs(query(collection(db, "posts"), orderBy("diubah", "desc"), limit(6))).catch(() => ({ docs: [] }))
+        ]).then(([sBuat, sUbah]) => {
           const map = new Map();
           [...sBuat.docs, ...sUbah.docs].forEach(d => {
             if (!map.has(d.id)) map.set(d.id, ringkasPost(d.id, d.data()));
@@ -268,11 +275,11 @@
           const list = [...map.values()].sort((a, b) => waktuUrut(b) - waktuUrut(a));
           simpanCache("posts_latest_v1", list);
           tampilRail(list);
-        })
-        .catch(() => {
-          rail.innerHTML = '<div class="empty-box">Gagal memuat postingan terbaru. Coba muat ulang halaman.</div>';
         });
-    }
+      })
+      .catch(() => {
+        rail.innerHTML = '<div class="empty-box">Gagal memuat postingan terbaru. Coba muat ulang halaman.</div>';
+      });
     document.querySelectorAll('a[href="#membership"]').forEach(link => {
       link.addEventListener("click", e => {
         const target = document.getElementById("membership");

@@ -210,6 +210,7 @@
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, limit, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { ambilKatalog, cariDiKatalog, keMs as keMsKatalog } from "/katalog.js?v=1";
     import { api } from "/api.js";
 
     const firebaseConfig = {
@@ -508,35 +509,46 @@
         });
       };
 
-      const cached = bacaCache("posts_cache_v1") || bacaCache("posts_latest_v1");
-      if (cached) {
-        tampilTerkait(cached);
-        return;
-      }
-
-      const keMs = t => t?.toMillis ? t.toMillis() : (t ? new Date(t).getTime() || 0 : 0);
-      getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(8)))
-        .then(s => {
-          const items = s.docs.map(d => {
-            const data = d.data();
-            return {
-              id: d.id,
-              judul: data.judul || "",
-              slug: data.slug || "",
-              thumb: data.thumb || "",
-              kategori: Array.isArray(data.kategori) ? data.kategori.filter(Boolean) : [],
-              opsi: Array.isArray(data.opsi) ? data.opsi.map(o => ({ nama: o?.nama || "", gratis: aman(o?.gratis) })) : [],
-              dibuat: keMs(data.dibuat),
-              diubah: keMs(data.diubah)
-            };
+      ambilKatalog()
+        .then(items => {
+          if (items && items.length) {
+            tampilTerkait(items);
+            return;
+          }
+          const cached = bacaCache("posts_cache_v1") || bacaCache("posts_latest_v1");
+          if (cached) {
+            tampilTerkait(cached);
+            return;
+          }
+          const keMs = t => t?.toMillis ? t.toMillis() : (t ? new Date(t).getTime() || 0 : 0);
+          return getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(8))).then(s => {
+            const list = s.docs.map(d => {
+              const data = d.data();
+              return {
+                id: d.id,
+                judul: data.judul || "",
+                slug: data.slug || "",
+                thumb: data.thumb || "",
+                kategori: Array.isArray(data.kategori) ? data.kategori.filter(Boolean) : [],
+                opsi: Array.isArray(data.opsi) ? data.opsi.map(o => ({ nama: o?.nama || "", gratis: aman(o?.gratis) })) : [],
+                dibuat: keMs(data.dibuat),
+                diubah: keMs(data.diubah)
+              };
+            });
+            try { localStorage.setItem("posts_latest_v1", JSON.stringify({ t: Date.now(), items: list })); } catch {}
+            tampilTerkait(list);
           });
-          try { localStorage.setItem("posts_latest_v1", JSON.stringify({ t: Date.now(), items })); } catch {}
-          tampilTerkait(items);
         })
         .catch(() => {});
     }
 
     const cariPost = async () => {
+      const katalog = await ambilKatalog();
+      const ketemu = cariDiKatalog(katalog, id, slug);
+      if (ketemu) {
+        id = ketemu.id;
+        return { exists: () => true, data: () => ketemu };
+      }
       if (id || !slug) return getDoc(doc(db, "posts", id || "x"));
       const hasil = await getDocs(query(collection(db, "posts"), where("slug", "==", slug), limit(1)));
       if (hasil.empty) return { exists: () => false };
@@ -591,10 +603,11 @@
           a.textContent = gantiCommander(k);
           $("kat").append(a);
         });
-        if (post.dibuat?.toDate) {
+        const dibuatMs = keMsKatalog(post.dibuat);
+        if (dibuatMs) {
           const tgl = document.createElement("span");
           tgl.className = "post-date";
-          tgl.textContent = "• " + post.dibuat.toDate().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+          tgl.textContent = "• " + new Date(dibuatMs).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
           $("kat").append(tgl);
         }
         const duMs = post.diubah?.toMillis ? post.diubah.toMillis() : (post.diubah ? new Date(post.diubah).getTime() || 0 : 0);

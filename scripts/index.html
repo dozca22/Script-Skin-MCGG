@@ -70,6 +70,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { ambilKatalog } from "/katalog.js?v=1";
 
     const app = initializeApp({
       apiKey: "AIzaSyCsw_ysTE2y_IRpddZ-KSWRPYyod4ve6C4",
@@ -262,21 +263,27 @@
       gambar();
     };
 
-    const cachedAll = bacaCache("posts_cache_v1");
-    if (cachedAll) {
-      mulaiDaftar(cachedAll);
-    } else {
-      getDocs(collection(db, "posts"))
-        .then(s => {
-          const items = s.docs.map(d => ringkasPost(d.id, d.data()));
-          simpanCache("posts_cache_v1", items);
+    ambilKatalog()
+      .then(items => {
+        if (items && items.length) {
           mulaiDaftar(items);
-        })
-        .catch(e => {
-          $("grid").innerHTML = "";
-          $("info").textContent = "Gagal memuat: " + e.code;
+          return;
+        }
+        const cachedAll = bacaCache("posts_cache_v1");
+        if (cachedAll) {
+          mulaiDaftar(cachedAll);
+          return;
+        }
+        return getDocs(collection(db, "posts")).then(s => {
+          const list = s.docs.map(d => ringkasPost(d.id, d.data()));
+          simpanCache("posts_cache_v1", list);
+          mulaiDaftar(list);
         });
-    }
+      })
+      .catch(e => {
+        $("grid").innerHTML = "";
+        $("info").textContent = "Gagal memuat: " + (e.code || e.message || e);
+      });
   </script>
   <script type="module" src="/akun.js?v=3"></script>
 </body>

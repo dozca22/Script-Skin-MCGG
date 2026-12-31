@@ -112,6 +112,7 @@ async function fs(env, url, body, method) {
     headers: { Authorization: "Bearer " + await tokenServer(env) } });
   if (r.status === 409) throw new Gagal("BENTROK", 409);
   if (r.status === 404 && m === "DELETE") return {};
+  if (r.status === 429) throw new Gagal("Kuota database harian sedang habis, coba lagi setelah reset (sekitar 15:00 WIB)", 429);
   if (!r.ok) throw new Gagal("Database bermasalah", 500);
   return r.json();
 }
@@ -120,6 +121,7 @@ async function ambilSatu(env, path) {
   const r = await fetch(`${API}${DB}/${path}`, { method: "GET",
     headers: { Authorization: "Bearer " + await tokenServer(env) } });
   if (r.status === 404) return null;
+  if (r.status === 429) throw new Gagal("Kuota database harian sedang habis, coba lagi setelah reset (sekitar 15:00 WIB)", 429);
   if (!r.ok) throw new Gagal("Database bermasalah", 500);
   const d = await r.json();
   return d.fields ? objek(d.fields) : null;
