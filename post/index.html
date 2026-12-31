@@ -91,6 +91,12 @@
             <div class="dl-stack" id="aksiBox">
               <button id="g" class="btn-free" disabled>Download gratis</button>
               <button id="p" class="btn-premium-main" disabled>★ Beli Premium</button>
+              <div id="mfManualBox" hidden style="padding:12px 13px; border-radius:14px; background:var(--hot-soft); border:1px solid rgba(251,191,36,0.35);">
+                <p id="mfManualTxt" style="margin:0 0 8px; font-size:12.5px; line-height:1.45; color:var(--ink);">
+                  <b>Info untuk Member:</b> Akses otomatis link MediaFire sedang gangguan sementara (kuota database harian habis). Sementara minta link manual lewat WhatsApp atmin ya.
+                </p>
+                <a id="mfManualWa" class="btn-ok" target="_blank" rel="noopener noreferrer" style="display:block; text-align:center; font-size:13px; text-decoration:none; padding:10px 12px; border-radius:10px; font-weight:700;">Minta Link MediaFire via WhatsApp ↗</a>
+              </div>
               <div class="backup-box">
                 <div class="backup-garis">File backup</div>
                 <p>Buat hapus script atau balikin ke tampilan semula.</p>
@@ -252,12 +258,43 @@
       return `https://wa.me/${WA}?text=${encodeURIComponent(pesan)}`;
     }
 
+    const linkWaManualMember = (namaOpsi = "") => {
+      const judul = post ? gantiCommander(post.judul) : "";
+      const email = auth.currentUser?.email || "";
+      const baris = [
+        "Halo atmin, saya member mau minta link MediaFire manual karena akses otomatis sedang gangguan.",
+        judul && `Script: ${judul}`,
+        namaOpsi && `Replace: ${namaOpsi}`,
+        email && `Email member: ${email}`
+      ].filter(Boolean).join("\n");
+      return `https://wa.me/${WA}?text=${encodeURIComponent(baris)}`;
+    };
+
+    const tampilInfoWaManual = (pesan, namaOpsi = "") => {
+      const box = $("mfManualBox");
+      if (!box) return;
+      if (pesan) {
+        const p = $("mfManualTxt");
+        p.textContent = "";
+        const b = document.createElement("b");
+        b.textContent = "Info untuk Member: ";
+        p.append(b, document.createTextNode(pesan));
+      }
+      $("mfManualWa").href = linkWaManualMember(namaOpsi || pilihan?.nama || "");
+      box.hidden = false;
+    };
+
     onAuthStateChanged(auth, async u => {
       akun = null;
       if (u) {
         sibuk($("p"), true);
-        try { akun = await api(u, "/saya"); }
-        catch { $("status").textContent = "Gagal cek membership, coba refresh."; }
+        try {
+          akun = await api(u, "/saya");
+          $("mfManualBox").hidden = true;
+        } catch (e) {
+          $("status").textContent = "Akses otomatis member sedang gangguan sementara.";
+          tampilInfoWaManual("Akses otomatis link MediaFire sedang gangguan sementara (kuota database harian habis). Sementara minta link manual lewat WhatsApp atmin ya.");
+        }
         sibuk($("p"), false);
       }
       const promo = document.querySelector('[data-slide="promo"]');
@@ -424,9 +461,18 @@
           } catch {}
         }
         atur();
+        $("mfManualBox").hidden = true;
         location.href = hasil.url;
       } catch (e) {
-        alert(e.message);
+        const msg = String(e?.message || "");
+        if (/database|kuota|429|belum tersedia|habis/i.test(msg)) {
+          tampilInfoWaManual(
+            `${msg || "Akses otomatis link MediaFire sedang gangguan sementara."} Sementara minta link MediaFire manual lewat WhatsApp atmin ya.`,
+            nama
+          );
+        } else {
+          alert(msg || "Gagal mengambil link download.");
+        }
       }
       sibuk($("p"), false);
     };
@@ -436,6 +482,7 @@
       document.querySelectorAll("#rep button").forEach(x => x.setAttribute("aria-pressed", x === b));
       $("pilih").innerHTML = "Target replace: <strong></strong>";
       $("pilih").querySelector("strong").textContent = o.nama;
+      if (!$("mfManualBox").hidden) $("mfManualWa").href = linkWaManualMember(o.nama);
       const linkBackup = aman(o.backup) || aman(post.backup) || "";
       $("bk").hidden = !linkBackup;
       if (linkBackup) $("bk").href = linkBackup;
