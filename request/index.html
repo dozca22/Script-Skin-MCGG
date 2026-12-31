@@ -17,72 +17,180 @@
   <script src="/kerangka.js?v=3" defer></script>
   <script src="/efek.js" defer></script>
   <style>
-    .req-tabs { margin-bottom: 14px; }
+    /* Segmented Tabs Gratis vs Prioritas */
+    .req-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      margin-bottom: 16px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .req-tabs button {
+      width: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--mute);
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      cursor: pointer;
+      transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+    }
+    .req-tabs button small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: .8;
+    }
+    .req-tabs button[aria-pressed="true"] {
+      background: var(--hot);
+      color: #111827;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+    }
+    [data-tema="terang"] .req-tabs button[aria-pressed="true"] {
+      background: #2563eb;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.26);
+    }
+    .req-tabs button[aria-pressed="true"] small {
+      opacity: .9;
+    }
+
+    /* Info Box Mode Gratis & Prioritas */
     .req-mode-note {
       font-size: 13px;
       color: var(--mute);
       background: var(--bg);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 11px 13px;
       margin: 0 0 14px;
       line-height: 1.5;
     }
     .req-mode-note b { color: var(--ink); }
+
     .prio-banner {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), transparent 70%), var(--bg);
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.11), transparent 65%), var(--bg);
       border: 1px solid rgba(251, 191, 36, 0.35);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 13px;
       margin-bottom: 14px;
       display: grid;
-      gap: 8px;
+      gap: 10px;
     }
     [data-tema="terang"] .prio-banner {
       border-color: rgba(37, 99, 235, 0.28);
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), transparent 70%), var(--bg);
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.08), transparent 65%), var(--bg);
     }
     .prio-banner-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
       font-size: 14px;
       font-weight: 800;
       color: var(--hot);
     }
     [data-tema="terang"] .prio-banner-head { color: var(--hot-txt); }
+    .prio-tag-mini {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--hot-soft);
+      color: var(--hot);
+      white-space: nowrap;
+    }
+    [data-tema="terang"] .prio-tag-mini { color: var(--hot-txt); }
+
     .prio-perks {
+      list-style: none;
       margin: 0;
-      padding-left: 18px;
+      padding: 0;
       font-size: 12.5px;
       color: var(--mute);
       display: grid;
-      gap: 3px;
+      gap: 4px;
+      line-height: 1.4;
     }
-    .prio-prices {
+    .prio-perks li {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
-      padding-top: 4px;
+      align-items: flex-start;
     }
-    .prio-price-chip {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
+    .prio-perks li::before {
+      content: "✓";
+      color: var(--free);
+      font-weight: 800;
+      flex: none;
+    }
+    .prio-perks b { color: var(--ink); }
+
+    .prio-price-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .prio-price-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
       background: var(--panel);
       border: 1px solid var(--line);
-      color: var(--ink);
+      font-size: 12px;
     }
+    .prio-price-item span {
+      color: var(--mute);
+      font-weight: 600;
+    }
+    .prio-price-item b {
+      color: var(--hot);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    [data-tema="terang"] .prio-price-item b { color: var(--hot-txt); }
+
+    /* Grid Kategori Biar Simetris */
+    #katChips, #pKatChips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 540px) {
+      #katChips, #pKatChips {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    #katChips button, #pKatChips button {
+      width: 100%;
+      margin: 0;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* Ringkasan Harga Form Prioritas */
     .prio-summary {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 12px;
       background: var(--bg);
       border: 1px solid var(--line);
@@ -92,9 +200,11 @@
     }
     .prio-summary strong {
       color: var(--hot);
-      font-size: 15px;
+      font-size: 14.5px;
     }
     [data-tema="terang"] .prio-summary strong { color: var(--hot-txt); }
+
+    /* Card Prioritas di Daftar Antrean */
     .req-card.is-prio {
       border-color: rgba(251, 191, 36, 0.45);
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), transparent 60%), var(--panel);
@@ -149,7 +259,7 @@
 
     <!-- Form Request -->
     <section class="form-card">
-      <div class="tab req-tabs" role="tablist" id="reqModeTabs">
+      <div class="req-tabs" role="tablist" id="reqModeTabs">
         <button type="button" role="tab" data-tab="gratis" aria-pressed="true">
           Request Gratis
           <small>Antrean Vote</small>
@@ -163,7 +273,7 @@
       <!-- TAB 1: REQUEST GRATIS -->
       <div id="panelGratis">
         <p class="req-mode-note">
-          <b>Gratis (Antrean Vote):</b> Request dikerjakan sesuai jumlah vote terbanyak &amp; waktu luang admin (belum ada estimasi pasti). Cek daftar dulu — kalau sudah ada, cukup klik <b>▲ Vote</b>.
+          <b>Gratis (Antrean Vote):</b> Request dikerjakan sesuai jumlah vote terbanyak &amp; waktu luang atmin (belum ada estimasi pasti). Cek daftar dulu — kalau sudah ada, cukup klik <b>▲ Vote</b>.
         </p>
 
         <div id="loginGate" class="login-gate">
@@ -203,19 +313,19 @@
       <div id="panelPrioritas" hidden>
         <div class="prio-banner">
           <div class="prio-banner-head">
-            <span>👑 Request Prioritas (Berbayar)</span>
-            <span style="font-size:12px; opacity:.9;">Langsung antrean atas</span>
+            <span>👑 Request Prioritas</span>
+            <span class="prio-tag-mini">⚡ Tanpa Antre Vote</span>
           </div>
           <ul class="prio-perks">
-            <li>Diprioritaskan langsung oleh admin tanpa perlu kumpulin vote</li>
-            <li>Tanpa batasan limit 1 request / 24 jam</li>
-            <li>Masuk daftar antrean paling atas dengan badge <b>👑 Prioritas</b> setelah pembayaran</li>
+            <li><span>Langsung dikerjakan atmin tanpa kumpulin vote</span></li>
+            <li><span>Bebas limit 1 request / 24 jam</span></li>
+            <li><span>Muncul di antrean paling atas dengan badge <b>👑 Prioritas</b></span></li>
           </ul>
-          <div class="prio-prices">
-            <span class="prio-price-chip">Commander: Rp5.000</span>
-            <span class="prio-price-chip">Chessboard: Rp2.000</span>
-            <span class="prio-price-chip">Efek Hero: Rp5.000</span>
-            <span class="prio-price-chip">Lainnya: Menyesuaikan</span>
+          <div class="prio-price-grid">
+            <div class="prio-price-item"><span>Commander</span><b>Rp5.000</b></div>
+            <div class="prio-price-item"><span>Chessboard</span><b>Rp2.000</b></div>
+            <div class="prio-price-item"><span>Efek Hero</span><b>Rp5.000</b></div>
+            <div class="prio-price-item"><span>Lainnya</span><b>Tanya atmin</b></div>
           </div>
         </div>
 
@@ -252,7 +362,7 @@
               <strong id="pHargaTxt">Rp5.000</strong>
             </div>
 
-            <button type="submit" id="pKirim" class="btn-hot" style="width:100%;">Kirim ke WhatsApp Admin (Bayar &amp; Proses) →</button>
+            <button type="submit" id="pKirim" class="btn-hot" style="width:100%;">Lanjut ke WhatsApp Atmin →</button>
             <p id="pPesan" class="form-msg"></p>
           </form>
         </div>
@@ -295,7 +405,7 @@
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const auth = getAuth(app);
 
-    const WA_ADMIN = "6285604017578";
+    const WA_ATMIN = "6285604017578";
     const $ = id => document.getElementById(id);
     const amanLink = u => /^(https:\/\/|\/?post(\/|\.html)\?id=)/.test(u || "") ? u : "";
     const gantiCommander = t => (t || "").replace(/\b(efek\s+hero|hero)\b/gi, m => /^efek/i.test(m) ? m : (m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander"));
@@ -321,7 +431,7 @@
       "Commander": "Rp5.000",
       "Chessboard": "Rp2.000",
       "Efek Hero": "Rp5.000",
-      "Lainnya": "Menyesuaikan (tanya admin)"
+      "Lainnya": "Menyesuaikan (tanya atmin)"
     };
 
     let items = [], kat = "Commander", pKat = "Commander", filterSt = "Semua", user = null;
@@ -635,12 +745,12 @@
         "Mohon info pembayarannya (QRIS/DANA) ya min."
       ].filter(Boolean).join("\n");
 
-      const waUrl = `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(teksWa)}`;
+      const waUrl = `https://wa.me/${WA_ATMIN}?text=${encodeURIComponent(teksWa)}`;
       window.open(waUrl, "_blank", "noopener");
 
       const msgEl = $("pPesan");
       msgEl.className = "form-msg";
-      msgEl.textContent = "✓ Membuka WhatsApp admin... Setelah pembayaran dikonfirmasi, requestmu akan masuk antrean 👑 Prioritas. ";
+      msgEl.textContent = "✓ Membuka WhatsApp atmin... Setelah pembayaran dikonfirmasi, requestmu akan masuk antrean 👑 Prioritas. ";
       const a = document.createElement("a");
       a.className = "wa-fallback";
       a.href = waUrl;
