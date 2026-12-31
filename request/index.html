@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/favicon.svg?v=2">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="Request script skin MCGG di Dozca22 dan vote request favoritmu.">
+  <meta name="description" content="Request script skin MCGG di Dozca22 — pilih gratis (vote) atau prioritas berbayar.">
   <meta property="og:title" content="Request Script - Dozca22">
-  <meta property="og:description" content="Ajukan request script skin MCGG atau vote yang sudah ada.">
+  <meta property="og:description" content="Ajukan request script skin MCGG gratis atau prioritas berbayar.">
   <meta property="og:image" content="https://dozca22.github.io/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <title>Request Script - Dozca22</title>
@@ -16,6 +16,124 @@
   <link rel="stylesheet" href="/style.css?v=17">
   <script src="/kerangka.js?v=3" defer></script>
   <script src="/efek.js" defer></script>
+  <style>
+    .req-tabs { margin-bottom: 14px; }
+    .req-mode-note {
+      font-size: 13px;
+      color: var(--mute);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 0 0 14px;
+      line-height: 1.5;
+    }
+    .req-mode-note b { color: var(--ink); }
+    .prio-banner {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), transparent 70%), var(--bg);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    [data-tema="terang"] .prio-banner {
+      border-color: rgba(37, 99, 235, 0.28);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), transparent 70%), var(--bg);
+    }
+    .prio-banner-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--hot);
+    }
+    [data-tema="terang"] .prio-banner-head { color: var(--hot-txt); }
+    .prio-perks {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--mute);
+      display: grid;
+      gap: 3px;
+    }
+    .prio-prices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 4px;
+    }
+    .prio-price-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .prio-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      margin: 6px 0 12px;
+      font-size: 13px;
+      color: var(--mute);
+    }
+    .prio-summary strong {
+      color: var(--hot);
+      font-size: 15px;
+    }
+    [data-tema="terang"] .prio-summary strong { color: var(--hot-txt); }
+    .req-card.is-prio {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), transparent 60%), var(--panel);
+    }
+    [data-tema="terang"] .req-card.is-prio {
+      border-color: rgba(37, 99, 235, 0.35);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), transparent 60%), var(--panel);
+    }
+    .prio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--hot);
+      color: #111827;
+    }
+    [data-tema="terang"] .prio-badge {
+      background: #2563eb;
+      color: #fff;
+    }
+    .dup-hint {
+      font-size: 12px;
+      color: var(--hot);
+      margin: -4px 0 10px;
+      line-height: 1.45;
+    }
+    [data-tema="terang"] .dup-hint { color: var(--hot-txt); }
+    .wa-fallback {
+      display: inline-block;
+      margin-top: 6px;
+      color: var(--hot);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    [data-tema="terang"] .wa-fallback { color: var(--hot-txt); }
+  </style>
 </head>
 <body>
   <main>
@@ -26,45 +144,118 @@
 
     <div class="page-head">
       <h1>Request Script</h1>
-      <p>Cek daftar dulu — kalau skin yang kamu mau sudah ada, tinggal klik <strong>▲ Vote</strong> supaya diprioritaskan.</p>
+      <p>Pilih <strong>Request Gratis</strong> (sistem vote, tunggu giliran) atau <strong>👑 Request Prioritas</strong> (berbayar, langsung dikerjakan tanpa antre vote).</p>
     </div>
 
     <!-- Form Request -->
     <section class="form-card">
-      <h2>Ajukan Request Baru</h2>
-
-      <!-- GATE LOGIN (Tampil jika belum login) -->
-      <div id="loginGate" class="login-gate">
-        <p>Login Google dulu untuk mengirim request atau ikut vote.</p>
-        <a href="/login/?ref=/request/" class="google" style="max-width:260px; text-decoration:none; display:inline-flex;">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Masuk dengan Google
-        </a>
+      <div class="tab req-tabs" role="tablist" id="reqModeTabs">
+        <button type="button" role="tab" data-tab="gratis" aria-pressed="true">
+          Request Gratis
+          <small>Antrean Vote</small>
+        </button>
+        <button type="button" role="tab" data-tab="prioritas" aria-pressed="false">
+          👑 Request Prioritas
+          <small>Berbayar • Cepat</small>
+        </button>
       </div>
 
-      <!-- FORM REQUEST (Tampil jika sudah login) -->
-      <div id="reqFormWrap" hidden>
-        <div style="font-size:12px; color:var(--mute); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
-          <span>Mengirim sebagai: <b id="userEmailTxt" style="color:var(--ink);"></b></span>
-          <span style="color:var(--hot); font-weight:700;">Batasan: 1 request aktif / 24 jam</span>
+      <!-- TAB 1: REQUEST GRATIS -->
+      <div id="panelGratis">
+        <p class="req-mode-note">
+          <b>Gratis (Antrean Vote):</b> Request dikerjakan sesuai jumlah vote terbanyak &amp; waktu luang admin (belum ada estimasi pasti). Cek daftar dulu — kalau sudah ada, cukup klik <b>▲ Vote</b>.
+        </p>
+
+        <div id="loginGate" class="login-gate">
+          <p>Login Google dulu untuk mengirim request gratis atau ikut vote.</p>
+          <a href="/login/?ref=/request/" class="google" style="max-width:260px; text-decoration:none; display:inline-flex;">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Masuk dengan Google
+          </a>
         </div>
 
-        <form id="reqForm">
-          <label>Kategori</label>
-          <div class="type-chips" id="katChips">
-            <button type="button" data-kat="Commander" aria-pressed="true">Commander</button>
-            <button type="button" data-kat="Chessboard" aria-pressed="false">Chessboard</button>
-            <button type="button" data-kat="Efek Hero" aria-pressed="false">Efek Hero</button>
-            <button type="button" data-kat="Lainnya" aria-pressed="false">Lainnya</button>
+        <div id="reqFormWrap" hidden>
+          <div style="font-size:12px; color:var(--mute); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+            <span>Mengirim sebagai: <b id="userEmailTxt" style="color:var(--ink);"></b></span>
+            <span style="color:var(--hot); font-weight:700;">Batasan: 1 request aktif / 24 jam</span>
           </div>
 
-          <label><span id="labelJudul">Nama commander &amp; skin</span><input id="judul" maxlength="80" placeholder="Contoh: Aurora KOF" required></label>
-          <label>Target replace (opsional)<input id="replace" maxlength="40" placeholder="Default / Basic / Bebas"></label>
-          <label>Catatan (opsional)<textarea id="catatan" rows="2" maxlength="200" placeholder="Misal: utamakan efek audio..."></textarea></label>
-          <div class="char-count"><span id="hitung">0</span>/200</div>
+          <form id="reqForm">
+            <label>Kategori</label>
+            <div class="type-chips" id="katChips">
+              <button type="button" data-kat="Commander" aria-pressed="true">Commander</button>
+              <button type="button" data-kat="Chessboard" aria-pressed="false">Chessboard</button>
+              <button type="button" data-kat="Efek Hero" aria-pressed="false">Efek Hero</button>
+              <button type="button" data-kat="Lainnya" aria-pressed="false">Lainnya</button>
+            </div>
 
-          <button type="submit" id="kirim" class="btn-hot" style="width:100%;">Kirim Request</button>
-          <p id="pesan" class="form-msg"></p>
-        </form>
+            <label><span id="labelJudul">Nama commander &amp; skin</span><input id="judul" maxlength="80" placeholder="Contoh: Aurora KOF" required></label>
+            <label>Target replace (opsional)<input id="replace" maxlength="40" placeholder="Default / Basic / Bebas"></label>
+            <label>Catatan (opsional)<textarea id="catatan" rows="2" maxlength="200" placeholder="Misal: utamakan efek audio..."></textarea></label>
+            <div class="char-count"><span id="hitung">0</span>/200</div>
+
+            <button type="submit" id="kirim" class="btn-hot" style="width:100%;">Kirim Request Gratis</button>
+            <p id="pesan" class="form-msg"></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 2: REQUEST PRIORITAS (BERBAYAR) -->
+      <div id="panelPrioritas" hidden>
+        <div class="prio-banner">
+          <div class="prio-banner-head">
+            <span>👑 Request Prioritas (Berbayar)</span>
+            <span style="font-size:12px; opacity:.9;">Langsung antrean atas</span>
+          </div>
+          <ul class="prio-perks">
+            <li>Diprioritaskan langsung oleh admin tanpa perlu kumpulin vote</li>
+            <li>Tanpa batasan limit 1 request / 24 jam</li>
+            <li>Masuk daftar antrean paling atas dengan badge <b>👑 Prioritas</b> setelah pembayaran</li>
+          </ul>
+          <div class="prio-prices">
+            <span class="prio-price-chip">Commander: Rp5.000</span>
+            <span class="prio-price-chip">Chessboard: Rp2.000</span>
+            <span class="prio-price-chip">Efek Hero: Rp5.000</span>
+            <span class="prio-price-chip">Lainnya: Menyesuaikan</span>
+          </div>
+        </div>
+
+        <div id="prioLoginGate" class="login-gate">
+          <p>Login Google dulu supaya request prioritas bisa dicatat di akun yang benar.</p>
+          <a href="/login/?ref=%2Frequest%2F%3Ftab%3Dprioritas" class="google" style="max-width:260px; text-decoration:none; display:inline-flex;">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Masuk dengan Google
+          </a>
+        </div>
+
+        <div id="prioFormWrap" hidden>
+          <div style="font-size:12px; color:var(--mute); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+            <span>Mengirim sebagai: <b id="prioUserEmailTxt" style="color:var(--ink);"></b></span>
+            <span style="color:var(--free); font-weight:700;">👑 Bebas limit • Antrean teratas</span>
+          </div>
+
+          <form id="prioForm">
+            <label>Kategori</label>
+            <div class="type-chips" id="pKatChips">
+              <button type="button" data-kat="Commander" aria-pressed="true">Commander</button>
+              <button type="button" data-kat="Chessboard" aria-pressed="false">Chessboard</button>
+              <button type="button" data-kat="Efek Hero" aria-pressed="false">Efek Hero</button>
+              <button type="button" data-kat="Lainnya" aria-pressed="false">Lainnya</button>
+            </div>
+
+            <label><span id="pLabelJudul">Nama commander &amp; skin</span><input id="pJudul" maxlength="80" placeholder="Contoh: Aurora KOF" required></label>
+            <p id="pDupHint" class="dup-hint" hidden></p>
+            <label>Target replace (opsional)<input id="pReplace" maxlength="40" placeholder="Default / Basic / Bebas"></label>
+            <label>Catatan (opsional)<textarea id="pCatatan" rows="2" maxlength="200" placeholder="Misal: utamakan efek audio &amp; entrance..."></textarea></label>
+            <div class="char-count"><span id="pHitung">0</span>/200</div>
+
+            <div class="prio-summary">
+              <span>Estimasi tarif (<b id="pKatTxt" style="color:var(--ink);">Commander</b>):</span>
+              <strong id="pHargaTxt">Rp5.000</strong>
+            </div>
+
+            <button type="submit" id="pKirim" class="btn-hot" style="width:100%;">Kirim ke WhatsApp Admin (Bayar &amp; Proses) →</button>
+            <p id="pPesan" class="form-msg"></p>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -104,6 +295,7 @@
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const auth = getAuth(app);
 
+    const WA_ADMIN = "6285604017578";
     const $ = id => document.getElementById(id);
     const amanLink = u => /^(https:\/\/|\/?post(\/|\.html)\?id=)/.test(u || "") ? u : "";
     const gantiCommander = t => (t || "").replace(/\b(efek\s+hero|hero)\b/gi, m => /^efek/i.test(m) ? m : (m === "HERO" ? "COMMANDER" : m[0] === "H" ? "Commander" : "commander"));
@@ -113,27 +305,58 @@
       return isNaN(d) ? "" : d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
     };
 
-    let items = [], kat = "Commander", filterSt = "Semua", user = null;
-
-    const q = new URLSearchParams(location.search).get("q");
-    if (q) $("judul").value = q.slice(0, 80);
-
-    $("catatan").oninput = () => ($("hitung").textContent = $("catatan").value.length);
-
     const LABEL_JUDUL = {
       "Commander": "Nama commander & skin",
       "Chessboard": "Nama chessboard",
       "Efek Hero": "Nama efek hero",
       "Lainnya": "Nama script / item"
     };
-
-    // [contoh nama, contoh target replace]
     const CONTOH = {
       "Commander": ["Contoh: Aurora KOF", "Default / Basic / Bebas"],
       "Chessboard": ["Contoh: Bali / Exorcist / Molten Throne / Bebas", "Default/Ruins/Blazing/Bebas"],
       "Efek Hero": ["Contoh: Efek Brody Fairy Tail/YZ Exo/Bebas", "Default/Bebas"],
       "Lainnya": ["Contoh: Aurora KOF", "Default / Basic / Bebas"]
     };
+    const HARGA_PRIO = {
+      "Commander": "Rp5.000",
+      "Chessboard": "Rp2.000",
+      "Efek Hero": "Rp5.000",
+      "Lainnya": "Menyesuaikan (tanya admin)"
+    };
+
+    let items = [], kat = "Commander", pKat = "Commander", filterSt = "Semua", user = null;
+
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q");
+    if (q) {
+      $("judul").value = q.slice(0, 80);
+      $("pJudul").value = q.slice(0, 80);
+    }
+
+    // Switch Tab Gratis / Prioritas
+    function bukaTab(tab, updateUrl = false) {
+      const isPrio = tab === "prioritas" || tab === "berbayar";
+      const nama = isPrio ? "prioritas" : "gratis";
+      $("panelGratis").hidden = isPrio;
+      $("panelPrioritas").hidden = !isPrio;
+      $("reqModeTabs").querySelectorAll("[data-tab]").forEach(b => {
+        b.setAttribute("aria-pressed", b.dataset.tab === nama);
+      });
+      if (updateUrl) {
+        const u = new URL(location.href);
+        if (isPrio) u.searchParams.set("tab", "prioritas");
+        else u.searchParams.delete("tab");
+        history.replaceState(null, "", u.pathname + u.search);
+      }
+    }
+    bukaTab(params.get("tab"), false);
+    $("reqModeTabs").onclick = e => {
+      const b = e.target.closest("[data-tab]");
+      if (b) bukaTab(b.dataset.tab, true);
+    };
+
+    $("catatan").oninput = () => ($("hitung").textContent = $("catatan").value.length);
+    $("pCatatan").oninput = () => ($("pHitung").textContent = $("pCatatan").value.length);
 
     $("katChips").onclick = e => {
       const b = e.target.closest("[data-kat]");
@@ -144,6 +367,41 @@
       $("katChips").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
     };
 
+    $("pKatChips").onclick = e => {
+      const b = e.target.closest("[data-kat]");
+      if (!b) return;
+      pKat = b.dataset.kat;
+      $("pLabelJudul").textContent = LABEL_JUDUL[pKat];
+      [$("pJudul").placeholder, $("pReplace").placeholder] = CONTOH[pKat];
+      $("pKatTxt").textContent = pKat;
+      $("pHargaTxt").textContent = HARGA_PRIO[pKat];
+      $("pKatChips").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    };
+
+    function cekDuplikatPrio() {
+      const val = $("pJudul").value.trim().toLowerCase();
+      const hint = $("pDupHint");
+      if (!val || val.length < 3) {
+        hint.hidden = true;
+        return null;
+      }
+      const cocok = items.find(x => (x.judul || "").toLowerCase() === val);
+      if (!cocok) {
+        hint.hidden = true;
+        return null;
+      }
+      hint.hidden = false;
+      if ((cocok.status || "Menunggu") === "Selesai") {
+        hint.textContent = `⚠️ Script "${gantiCommander(cocok.judul)}" sudah Selesai! Cek daftar antrean di bawah sebelum membayar.`;
+      } else if (cocok.prioritas) {
+        hint.textContent = `ℹ️ "${gantiCommander(cocok.judul)}" sudah masuk antrean Prioritas.`;
+      } else {
+        hint.textContent = `ℹ️ "${gantiCommander(cocok.judul)}" sudah ada di antrean gratis — kirim form ini ke WA jika ingin upgrade jadi Prioritas.`;
+      }
+      return cocok;
+    }
+    $("pJudul").oninput = cekDuplikatPrio;
+
     $("statusChips").onclick = e => {
       const b = e.target.closest("[data-st]");
       if (!b) return;
@@ -153,9 +411,10 @@
     };
     $("urut").onchange = gambar;
 
-    function setPesan(teks, error = false) {
-      $("pesan").textContent = teks;
-      $("pesan").className = error ? "form-msg err" : "form-msg";
+    function setPesan(elId, teks, error = false) {
+      const el = $(elId);
+      el.textContent = teks;
+      el.className = error ? "form-msg err" : "form-msg";
     }
 
     async function muat() {
@@ -165,6 +424,7 @@
         const hasil = await r.json();
         if (!r.ok) throw new Error(hasil.pesan || "Gagal");
         items = hasil.items;
+        cekDuplikatPrio();
         gambar();
       } catch (e) {
         $("list").innerHTML = '<div class="empty-box">Gagal memuat request. Coba refresh halaman.</div>';
@@ -174,14 +434,21 @@
 
     function gambar() {
       let hasil = items.filter(x => filterSt === "Semua" || (x.status || "Menunggu") === filterSt);
+      const keMs = d => d?.toMillis ? d.toMillis() : new Date(d || 0).getTime();
+
       if ($("urut").value === "baru") {
-        hasil = [...hasil].sort((a, b) => {
-          const ta = a.dibuat?.toMillis ? a.dibuat.toMillis() : new Date(a.dibuat || 0).getTime();
-          const tb = b.dibuat?.toMillis ? b.dibuat.toMillis() : new Date(b.dibuat || 0).getTime();
-          return tb - ta;
-        });
+        hasil = [...hasil].sort((a, b) => keMs(b.dibuat) - keMs(a.dibuat));
       } else {
-        hasil = [...hasil].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+        const prioRank = x => {
+          if (!x.prioritas) return 0;
+          if (filterSt === "Selesai") return 1;
+          return (x.status || "Menunggu") === "Selesai" ? 0 : 1;
+        };
+        hasil = [...hasil].sort((a, b) =>
+          prioRank(b) - prioRank(a)
+          || (b.votes || 0) - (a.votes || 0)
+          || keMs(b.dibuat) - keMs(a.dibuat)
+        );
       }
 
       $("info").textContent = hasil.length ? `${hasil.length} request` : "";
@@ -193,7 +460,7 @@
 
       hasil.forEach(item => {
         const card = document.createElement("div");
-        card.className = "req-card";
+        card.className = "req-card" + (item.prioritas ? " is-prio" : "");
 
         const vb = document.createElement("button");
         vb.type = "button";
@@ -212,6 +479,12 @@
 
         const top = document.createElement("div");
         top.className = "req-top";
+        if (item.prioritas) {
+          const pr = document.createElement("span");
+          pr.className = "prio-badge";
+          pr.textContent = "👑 Prioritas";
+          top.append(pr);
+        }
         const st = document.createElement("span");
         const stKey = (item.status || "Menunggu").toLowerCase();
         st.className = "st-pill st-" + (["menunggu", "diproses", "selesai"].includes(stKey) ? stKey : "menunggu");
@@ -298,22 +571,19 @@
 
     $("reqForm").onsubmit = async e => {
       e.preventDefault();
-      if (!user) {
-        setPesan("Silakan login terlebih dahulu.", true);
-        return;
-      }
+      if (!user) return setPesan("pesan", "Silakan login terlebih dahulu.", true);
 
       const judul = $("judul").value.trim();
-      if (judul.length < 3) return setPesan(`${LABEL_JUDUL[kat]} minimal 3 huruf.`, true);
+      if (judul.length < 3) return setPesan("pesan", `${LABEL_JUDUL[kat]} minimal 3 huruf.`, true);
 
-      const judulSama = items.find(x => x.judul.toLowerCase() === judul.toLowerCase());
+      const judulSama = items.find(x => (x.judul || "").toLowerCase() === judul.toLowerCase());
       if (judulSama) {
-        setPesan(`Script "${gantiCommander(judulSama.judul)}" sudah ada di antrean. Silakan berikan Vote pada antrean yang ada!`, true);
+        setPesan("pesan", `Script "${gantiCommander(judulSama.judul)}" sudah ada di antrean. Silakan berikan Vote pada antrean yang ada!`, true);
         return;
       }
 
       $("kirim").disabled = true;
-      setPesan("Menyimpan request...");
+      setPesan("pesan", "Menyimpan request...");
       try {
         const baru = await api(user, "/request", {
           judul,
@@ -326,12 +596,58 @@
         $("replace").value = "";
         $("catatan").value = "";
         $("hitung").textContent = "0";
-        setPesan("✓ Request berhasil dikirim!");
+        setPesan("pesan", "✓ Request gratis berhasil dikirim!");
         gambar();
       } catch (err) {
-        setPesan("Gagal: " + err.message, true);
+        setPesan("pesan", "Gagal: " + err.message, true);
       }
       $("kirim").disabled = false;
+    };
+
+    $("prioForm").onsubmit = e => {
+      e.preventDefault();
+      if (!user) return setPesan("pPesan", "Silakan login terlebih dahulu.", true);
+
+      const judul = $("pJudul").value.trim();
+      if (judul.length < 3) return setPesan("pPesan", `${LABEL_JUDUL[pKat]} minimal 3 huruf.`, true);
+
+      const replace = $("pReplace").value.trim() || "Bebas";
+      const catatan = $("pCatatan").value.trim();
+      const harga = HARGA_PRIO[pKat];
+      const sudahAda = cekDuplikatPrio();
+
+      if (sudahAda && (sudahAda.status || "Menunggu") === "Selesai") {
+        if (!confirm(`Script "${gantiCommander(sudahAda.judul)}" sudah berstatus Selesai di daftar. Tetap lanjut kirim ke WhatsApp?`)) {
+          return;
+        }
+      }
+
+      const teksWa = [
+        "Halo atmin, saya mau Request Script PRIORITAS (Berbayar):",
+        `• Kategori: ${pKat}`,
+        `• Nama / Skin: ${judul}`,
+        `• Target Replace: ${replace}`,
+        `• Catatan: ${catatan || "-"}`,
+        `• Estimasi Tarif: ${harga}`,
+        `• Akun Google: ${user.email}`,
+        sudahAda && (sudahAda.status || "Menunggu") !== "Selesai" ? "• Keterangan: Upgrade request yang sudah ada ke Prioritas" : "",
+        "",
+        "Mohon info pembayarannya (QRIS/DANA) ya min."
+      ].filter(Boolean).join("\n");
+
+      const waUrl = `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(teksWa)}`;
+      window.open(waUrl, "_blank", "noopener");
+
+      const msgEl = $("pPesan");
+      msgEl.className = "form-msg";
+      msgEl.textContent = "✓ Membuka WhatsApp admin... Setelah pembayaran dikonfirmasi, requestmu akan masuk antrean 👑 Prioritas. ";
+      const a = document.createElement("a");
+      a.className = "wa-fallback";
+      a.href = waUrl;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "Klik di sini jika WhatsApp tidak terbuka otomatis →";
+      msgEl.append(a);
     };
 
     onAuthStateChanged(auth, u => {
@@ -340,12 +656,18 @@
 
       $("loginGate").hidden = logged;
       $("loginGate").style.display = logged ? "none" : "flex";
-
       $("reqFormWrap").hidden = !logged;
       $("reqFormWrap").style.display = logged ? "block" : "none";
 
+      $("prioLoginGate").hidden = logged;
+      $("prioLoginGate").style.display = logged ? "none" : "flex";
+      $("prioFormWrap").hidden = !logged;
+      $("prioFormWrap").style.display = logged ? "block" : "none";
+
       if (logged) {
-        $("userEmailTxt").textContent = u.displayName ? `${u.displayName} (${u.email})` : u.email;
+        const label = u.displayName ? `${u.displayName} (${u.email})` : u.email;
+        $("userEmailTxt").textContent = label;
+        $("prioUserEmailTxt").textContent = label;
       }
       muat();
     });
