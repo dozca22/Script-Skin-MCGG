@@ -1,4 +1,4 @@
-// Server Dozca22 Premium (ringan, tahan spam, + fitur Request Script & Vote).
+// Server Dozca22 Premium (ringan, tahan spam, + fitur Request Script, Vote & Prioritas).
 // Kunci rahasia disimpan di Secret bernama FIREBASE_KEY.
 const PROYEK = "dozca22-155f2";
 const ADMIN = "dozca222@gmail.com";
@@ -260,7 +260,13 @@ async function muatRequests(env, paksa = false) {
     id: x.name.split("/").pop(),
     ...objek(x.fields)
   }));
-  list.sort((a, b) => (b.votes || 0) - (a.votes || 0) || (b.dibuat || 0) - (a.dibuat || 0));
+  const prioAktif = x => (x.prioritas && (x.status || "Menunggu") !== "Selesai") ? 1 : 0;
+  list.sort((a, b) =>
+    prioAktif(b) - prioAktif(a)
+    || Number(!!b.prioritas) - Number(!!a.prioritas)
+    || (b.votes || 0) - (a.votes || 0)
+    || (b.dibuat || 0) - (a.dibuat || 0)
+  );
   reqCache = { list, sampai: Date.now() + 30000 };
   return list;
 }
@@ -277,6 +283,7 @@ async function listRequestsPublic(env, email) {
       replace: r.replace || "Bebas",
       catatan: r.catatan || "",
       status: r.status || "Menunggu",
+      prioritas: !!r.prioritas,
       linkPost: r.linkPost || "",
       balasan: r.balasan || "",
       balasanPada: r.balasanPada ? r.balasanPada.toISOString() : null,
@@ -298,6 +305,7 @@ async function listRequestsAdmin(env) {
       replace: r.replace || "Bebas",
       catatan: r.catatan || "",
       status: r.status || "Menunggu",
+      prioritas: !!r.prioritas,
       linkPost: r.linkPost || "",
       balasan: r.balasan || "",
       balasanPada: r.balasanPada ? r.balasanPada.toISOString() : null,
@@ -314,6 +322,7 @@ async function buatRequest(env, email, data) {
   const kategori = KAT_REQ.includes(data.kategori) ? data.kategori : "Commander";
   const replace = String(data.replace || "Bebas").trim().slice(0, 40) || "Bebas";
   const cat = String(data.catatan || "").trim().slice(0, 200);
+  const prioritas = email === ADMIN && !!data.prioritas;
   if (judul.length < 3) throw new Gagal("Nama hero / skin minimal 3 huruf");
 
   const slug = buatSlug(kategori + "-" + judul);
@@ -343,7 +352,7 @@ async function buatRequest(env, email, data) {
       writes: [
         tulis(`requests/${slug}`, {
           judul, kategori, replace, catatan: cat,
-          status: "Menunggu", linkPost: "",
+          status: "Menunggu", prioritas, linkPost: "",
           balasan: "", balasanPada: null, balasanDiedit: false,
           peminta: email, votes: 1, voters: [vh], dibuat: sekarang
         }),
@@ -351,7 +360,7 @@ async function buatRequest(env, email, data) {
       ],
       balas: {
         id: slug, judul, kategori, replace, catatan: cat,
-        status: "Menunggu", linkPost: "",
+        status: "Menunggu", prioritas, linkPost: "",
         balasan: "", balasanPada: null, balasanDiedit: false,
         votes: 1, dibuat: sekarang.toISOString(), sudahVote: true
       }
@@ -423,6 +432,7 @@ async function adminRequest(env, data) {
   const hasil = await transaksi(env, async ambil => {
     const [r] = await ambil(`requests/${id}`);
     if (!r) throw new Gagal("Request tidak ditemukan", 404);
+    const prioritas = data.prioritas !== undefined ? !!data.prioritas : !!r.prioritas;
     let balasan = r.balasan || "";
     let balasanPada = r.balasanPada || null;
     let balasanDiedit = !!r.balasanDiedit;
@@ -441,8 +451,8 @@ async function adminRequest(env, data) {
     }
 
     return {
-      writes: [tulis(`requests/${id}`, { ...r, status, linkPost, balasan, balasanPada, balasanDiedit })],
-      balas: { id, status, linkPost, balasan, balasanPada: balasanPada ? balasanPada.toISOString() : null, balasanDiedit }
+      writes: [tulis(`requests/${id}`, { ...r, status, prioritas, linkPost, balasan, balasanPada, balasanDiedit })],
+      balas: { id, status, prioritas, linkPost, balasan, balasanPada: balasanPada ? balasanPada.toISOString() : null, balasanDiedit }
     };
   });
   reqCache.sampai = 0;
