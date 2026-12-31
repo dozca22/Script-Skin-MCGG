@@ -222,18 +222,57 @@
       return a;
     }
 
-    getDocs(collection(db, "posts"))
-      .then(s => {
-        rail.textContent = "";
-        const urut = s.docs
-          .map(d => ({ id: d.id, data: d.data() }))
-          .sort((a, b) => waktuUrut(b.data) - waktuUrut(a.data))
-          .slice(0, 6);
-        urut.forEach(x => rail.append(buatKartu(x.id, x.data)));
-      })
-      .catch(() => {
-        rail.innerHTML = '<div class="empty-box">Gagal memuat postingan terbaru. Coba muat ulang halaman.</div>';
-      });
+    const CACHE_TTL = 15 * 60 * 1000;
+    const bacaCache = key => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(key) || "null");
+        if (raw && Array.isArray(raw.items) && Date.now() - raw.t < CACHE_TTL) return raw.items;
+      } catch {}
+      return null;
+    };
+    const simpanCache = (key, items) => {
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), items })); } catch {}
+    };
+    const ringkasPost = (id, d) => ({
+      id,
+      judul: d.judul || "",
+      slug: d.slug || "",
+      thumb: d.thumb || "",
+      kategori: Array.isArray(d.kategori) ? d.kategori.filter(Boolean) : [],
+      opsi: Array.isArray(d.opsi) ? d.opsi.map(o => ({ nama: o?.nama || "", gratis: aman(o?.gratis) })) : [],
+      dibuat: keMs(d.dibuat),
+      diubah: keMs(d.diubah)
+    });
+    const tampilRail = items => {
+      rail.textContent = "";
+      items
+        .slice()
+        .sort((a, b) => waktuUrut(b) - waktuUrut(a))
+        .slice(0, 6)
+        .forEach(x => rail.append(buatKartu(x.id, x)));
+    };
+
+    const cachedRail = bacaCache("posts_cache_v1") || bacaCache("posts_latest_v1");
+    if (cachedRail) {
+      tampilRail(cachedRail);
+    } else {
+      Promise.all([
+        getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(12))),
+        getDocs(query(collection(db, "posts"), orderBy("diubah", "desc"), limit(6))).catch(() => ({ docs: [] }))
+      ])
+        .then(([sBuat, sUbah]) => {
+          const map = new Map();
+          [...sBuat.docs, ...sUbah.docs].forEach(d => {
+            if (!map.has(d.id)) map.set(d.id, ringkasPost(d.id, d.data()));
+          });
+          const list = [...map.values()].sort((a, b) => waktuUrut(b) - waktuUrut(a));
+          simpanCache("posts_latest_v1", list);
+          tampilRail(list);
+        })
+        .catch(() => {
+          rail.innerHTML = '<div class="empty-box">Gagal memuat postingan terbaru. Coba muat ulang halaman.</div>';
+        });
+    }
     document.querySelectorAll('a[href="#membership"]').forEach(link => {
       link.addEventListener("click", e => {
         const target = document.getElementById("membership");

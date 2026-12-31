@@ -45,9 +45,12 @@
     /* Quick stats strip */
     .admin-stats {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
       margin-top: 14px;
+    }
+    @media (max-width: 680px) {
+      .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .stat-card {
       width: 100%;
@@ -78,6 +81,31 @@
       font-weight: 600;
     }
     .stat-card.warn strong { color: var(--hot); }
+    .stat-card.danger strong { color: var(--danger); }
+    .stat-card.ok strong { color: var(--free); }
+    .mf-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--mute);
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--line-soft);
+    }
+    .mf-missing {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--danger);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     /* Tabs */
     .admin-tabs {
@@ -586,6 +614,11 @@
           <strong id="statReqWait">0</strong>
           <span id="statReqTotal">dari 0 request</span>
         </button>
+        <button type="button" class="stat-card" id="statCardMf">
+          <small>MediaFire Kurang</small>
+          <strong id="statMfKurang">-</strong>
+          <span id="statMfKet">memuat status...</span>
+        </button>
       </div>
 
       <div class="admin-tabs" role="tablist">
@@ -704,7 +737,15 @@
             <select id="filterKat">
               <option value="">Semua Kategori</option>
             </select>
+            <select id="filterMf">
+              <option value="">Semua Status MediaFire</option>
+              <option value="belum">Belum lengkap (ada kurang)</option>
+              <option value="kosong">Belum ada sama sekali</option>
+              <option value="sebagian">Sebagian kurang</option>
+              <option value="lengkap">Lengkap semua</option>
+            </select>
           </div>
+          <div id="mfSummary" class="mf-summary" hidden></div>
           <div id="daftar"></div>
         </div>
       </section>
@@ -893,7 +934,7 @@
       ]
     };
 
-    let editId = null, semua = [], semuaMember = [], semuaReq = [], semuaAkun = [];
+    let editId = null, semua = [], semuaPremium = {}, premiumLoaded = false, semuaMember = [], semuaReq = [], semuaAkun = [];
 
     function bukaTab(secId) {
       if (!document.getElementById(secId)) secId = "sec-form";
@@ -907,6 +948,11 @@
     }
     document.querySelectorAll(".admin-tabs button").forEach(b => (b.onclick = () => bukaTab(b.dataset.sec)));
     document.querySelectorAll("[data-jump]").forEach(b => (b.onclick = () => bukaTab(b.dataset.jump)));
+    $("statCardMf").onclick = () => {
+      $("filterMf").value = "belum";
+      daftar();
+      bukaTab("sec-list");
+    };
 
     $("thumb").oninput = () => {
       const u = $("thumb").value.trim();
@@ -1106,12 +1152,78 @@ $("imporOpsiBtn").onclick = () => {
     };
     $("batal").onclick = () => { reset(); info("Edit dibatalkan", "info"); };
 
+    function statusMediaFire(p) {
+      const opsiList = (p?.opsi || []).filter(o => o?.nama);
+      const links = semuaPremium[p?.id] || {};
+      const ada = [];
+      const kurang = [];
+      for (const o of opsiList) {
+        if (aman((links[o.nama] || "").trim())) ada.push(o.nama);
+        else kurang.push(o.nama);
+      }
+      const total = opsiList.length;
+      if (!total) return { status: "kosong", total: 0, ada, kurang };
+      if (!kurang.length) return { status: "lengkap", total, ada, kurang };
+      if (!ada.length) return { status: "kosong", total, ada, kurang };
+      return { status: "sebagian", total, ada, kurang };
+    }
+
+    function updateRingkasanMf() {
+      const card = $("statCardMf");
+      const val = $("statMfKurang");
+      const ket = $("statMfKet");
+      const sum = $("mfSummary");
+      if (!premiumLoaded) {
+        card.className = "stat-card";
+        val.textContent = "!";
+        ket.textContent = "gagal muat link member";
+        sum.hidden = false;
+        sum.textContent = "Gagal memuat koleksi link MediaFire member (premium). Cek izin Firestore atau klik Refresh.";
+        return;
+      }
+      let lengkap = 0, sebagian = 0, kosong = 0;
+      for (const p of semua) {
+        const st = statusMediaFire(p).status;
+        if (st === "lengkap") lengkap++;
+        else if (st === "sebagian") sebagian++;
+        else kosong++;
+      }
+      const kurangTotal = sebagian + kosong;
+      val.textContent = kurangTotal;
+      if (kurangTotal > 0) {
+        card.className = "stat-card danger";
+        ket.textContent = `dari ${semua.length} • cek daftar →`;
+      } else {
+        card.className = "stat-card ok";
+        ket.textContent = semua.length ? "semua lengkap ✓" : "belum ada postingan";
+      }
+      sum.hidden = !semua.length;
+      sum.innerHTML = `<span><b>Link MediaFire member:</b></span>`
+        + `<span class="pill-status pill-aktif">Lengkap: ${lengkap}</span>`
+        + `<span class="pill-status pill-wait">Sebagian: ${sebagian}</span>`
+        + `<span class="pill-status pill-expired">Kosong: ${kosong}</span>`;
+    }
+
     async function muat() {
       try {
-        const s = await getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc")));
+        const [s, premRes] = await Promise.all([
+          getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"))),
+          getDocs(collection(db, "premium")).then(snap => ({ ok: true, snap })).catch(err => ({ ok: false, err }))
+        ]);
         semua = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (premRes.ok) {
+          const map = {};
+          premRes.snap.docs.forEach(d => { map[d.id] = d.data()?.links || {}; });
+          semuaPremium = map;
+          premiumLoaded = true;
+        } else {
+          semuaPremium = {};
+          premiumLoaded = false;
+          console.warn("Gagal memuat koleksi premium:", premRes.err);
+        }
         $("jmlPost").textContent = semua.length;
         $("statPost").textContent = semua.length;
+        updateRingkasanMf();
 
         // Populate category filter
         const katSel = $("filterKat");
@@ -1147,11 +1259,17 @@ $("imporOpsiBtn").onclick = () => {
     function daftar() {
       const k = $("cari").value.toLowerCase().trim();
       const katFilter = $("filterKat").value;
+      const mfFilter = $("filterMf").value;
       const hasil = semua.filter(p => {
         const teks = `${p.judul || ""} ${(p.kategori || []).join(" ")}`.toLowerCase();
         const matchCari = !k || teks.includes(k);
         const matchKat = !katFilter || (p.kategori || []).includes(katFilter);
-        return matchCari && matchKat;
+        let matchMf = true;
+        if (mfFilter && premiumLoaded) {
+          const st = statusMediaFire(p).status;
+          matchMf = mfFilter === "belum" ? st !== "lengkap" : st === mfFilter;
+        }
+        return matchCari && matchKat && matchMf;
       });
 
       $("daftar").textContent = "";
@@ -1184,10 +1302,34 @@ $("imporOpsiBtn").onclick = () => {
           badge.textContent = "UPDATE";
           b.append(badge);
         }
+        let mf = null;
+        if (premiumLoaded) {
+          mf = statusMediaFire(p);
+          const mfBadge = document.createElement("span");
+          const mfCls = mf.status === "lengkap" ? "pill-aktif" : mf.status === "sebagian" ? "pill-wait" : "pill-expired";
+          mfBadge.className = `pill-status ${mfCls}`;
+          mfBadge.style.cssText = "margin-left:6px; font-size:10px; padding:2px 7px; vertical-align:middle;";
+          mfBadge.textContent = mf.total === 0
+            ? "Tanpa opsi"
+            : mf.status === "lengkap"
+              ? `MF ✓ (${mf.ada.length}/${mf.total})`
+              : `MF ${mf.ada.length}/${mf.total}`;
+          mfBadge.title = mf.kurang.length
+            ? `Belum ada link MediaFire member: ${mf.kurang.join(", ")}`
+            : mf.total ? "Semua opsi sudah ada link MediaFire member" : "Postingan belum memiliki opsi replace";
+          b.append(mfBadge);
+        }
         const sm = document.createElement("small");
         const kat = (p.kategori || []).filter(Boolean).join(", ") || "Tanpa kategori";
         sm.textContent = `${kat} • ${(p.opsi || []).length} replace`;
         mid.append(b, sm);
+        if (mf && mf.kurang.length) {
+          const miss = document.createElement("span");
+          miss.className = "mf-missing";
+          miss.textContent = `Belum ada MF: ${mf.kurang.join(", ")}`;
+          miss.title = miss.textContent;
+          mid.append(miss);
+        }
 
         const acts = document.createElement("div");
         acts.className = "post-row-actions";
@@ -1234,6 +1376,7 @@ $("imporOpsiBtn").onclick = () => {
     }
     $("cari").oninput = daftar;
     $("filterKat").onchange = daftar;
+    $("filterMf").onchange = daftar;
 
     async function hapusUpdatePost(p, btn) {
       if (!confirm(`Hilangkan label UPDATE & kembalikan posisi "${p.judul}" ke urutan semula?\n(Riwayat changelog tetap tersimpan.)`)) return;

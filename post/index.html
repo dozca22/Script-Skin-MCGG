@@ -450,56 +450,88 @@
     }
 
     function muatTerkait(kategoriUtama) {
+      const CACHE_TTL = 15 * 60 * 1000;
+      const bacaCache = key => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(key) || "null");
+          if (raw && Array.isArray(raw.items) && Date.now() - raw.t < CACHE_TTL) return raw.items;
+        } catch {}
+        return null;
+      };
+      const tampilTerkait = items => {
+        const lainnya = items.filter(x => x.id !== id);
+        let list = kategoriUtama
+          ? lainnya.filter(x => (x.kategori || []).filter(Boolean).includes(kategoriUtama))
+          : [];
+        if (list.length < 4) {
+          const ids = new Set(list.map(x => x.id));
+          list = [...list, ...lainnya.filter(x => !ids.has(x.id))];
+        }
+        list = list.slice(0, 4);
+        if (!list.length) return;
+
+        $("terkaitWrap").hidden = false;
+        list.forEach(p => {
+          const a = document.createElement("a");
+          a.className = "card";
+          a.href = "/post/?id=" + encodeURIComponent(p.id);
+
+          const media = document.createElement("div");
+          media.className = "card-media";
+          const img = document.createElement("img");
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.alt = gantiCommander(p.judul);
+          if (aman(p.thumb)) img.src = hdFoto(p.thumb, 800);
+
+          const opsi = Array.isArray(p.opsi) ? p.opsi : [];
+          const adaGratis = opsi.some(o => aman(o.gratis));
+          const badges = document.createElement("div");
+          badges.className = "card-badges";
+          if (adaGratis) badges.insertAdjacentHTML("beforeend", ICO_FREE);
+          if (opsi.length) badges.insertAdjacentHTML("beforeend", ICO_VIP);
+          media.append(img, badges);
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+          const b = document.createElement("b");
+          b.textContent = gantiCommander(p.judul);
+          const meta = document.createElement("div");
+          meta.className = "card-meta";
+          const st = document.createElement("span");
+          st.className = adaGratis ? "status-free" : "status-vip";
+          st.textContent = !opsi.length ? "Segera hadir" : adaGratis ? "Gratis & Premium" : "Premium";
+          meta.append(st);
+          body.append(b, meta);
+          a.append(media, body);
+          $("terkait").append(a);
+        });
+      };
+
+      const cached = bacaCache("posts_cache_v1") || bacaCache("posts_latest_v1");
+      if (cached) {
+        tampilTerkait(cached);
+        return;
+      }
+
+      const keMs = t => t?.toMillis ? t.toMillis() : (t ? new Date(t).getTime() || 0 : 0);
       getDocs(query(collection(db, "posts"), orderBy("dibuat", "desc"), limit(8)))
         .then(s => {
-          const lainnya = s.docs.filter(d => d.id !== id);
-          let list = kategoriUtama
-            ? lainnya.filter(d => (d.data().kategori || []).filter(Boolean).includes(kategoriUtama))
-            : [];
-          if (list.length < 4) {
-            const ids = new Set(list.map(x => x.id));
-            list = [...list, ...lainnya.filter(d => !ids.has(d.id))];
-          }
-          list = list.slice(0, 4);
-          if (!list.length) return;
-
-          $("terkaitWrap").hidden = false;
-          list.forEach(d => {
-            const p = d.data();
-            const a = document.createElement("a");
-            a.className = "card";
-            a.href = "/post/?id=" + encodeURIComponent(d.id);
-
-            const media = document.createElement("div");
-            media.className = "card-media";
-            const img = document.createElement("img");
-            img.loading = "lazy";
-            img.decoding = "async";
-            img.alt = gantiCommander(p.judul);
-            if (aman(p.thumb)) img.src = hdFoto(p.thumb, 800);
-
-            const opsi = Array.isArray(p.opsi) ? p.opsi : [];
-            const adaGratis = opsi.some(o => aman(o.gratis));
-            const badges = document.createElement("div");
-            badges.className = "card-badges";
-            if (adaGratis) badges.insertAdjacentHTML("beforeend", ICO_FREE);
-            if (opsi.length) badges.insertAdjacentHTML("beforeend", ICO_VIP);
-            media.append(img, badges);
-
-            const body = document.createElement("div");
-            body.className = "card-body";
-            const b = document.createElement("b");
-            b.textContent = gantiCommander(p.judul);
-            const meta = document.createElement("div");
-            meta.className = "card-meta";
-            const st = document.createElement("span");
-            st.className = adaGratis ? "status-free" : "status-vip";
-            st.textContent = !opsi.length ? "Segera hadir" : adaGratis ? "Gratis & Premium" : "Premium";
-            meta.append(st);
-            body.append(b, meta);
-            a.append(media, body);
-            $("terkait").append(a);
+          const items = s.docs.map(d => {
+            const data = d.data();
+            return {
+              id: d.id,
+              judul: data.judul || "",
+              slug: data.slug || "",
+              thumb: data.thumb || "",
+              kategori: Array.isArray(data.kategori) ? data.kategori.filter(Boolean) : [],
+              opsi: Array.isArray(data.opsi) ? data.opsi.map(o => ({ nama: o?.nama || "", gratis: aman(o?.gratis) })) : [],
+              dibuat: keMs(data.dibuat),
+              diubah: keMs(data.diubah)
+            };
           });
+          try { localStorage.setItem("posts_latest_v1", JSON.stringify({ t: Date.now(), items })); } catch {}
+          tampilTerkait(items);
         })
         .catch(() => {});
     }
