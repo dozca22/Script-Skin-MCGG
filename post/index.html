@@ -93,9 +93,9 @@
               <button id="p" class="btn-premium-main" disabled>★ Beli Premium</button>
               <div id="mfManualBox" hidden style="grid-column:1 / -1; padding:14px; border-radius:14px; background:var(--hot-soft); border:1px solid rgba(251,191,36,0.35);">
                 <p id="mfManualTxt" style="margin:0 0 10px; font-size:13px; line-height:1.5; color:var(--ink);">
-                  <b>Info untuk Member:</b> Akses otomatis link MediaFire sedang gangguan sementara. Sementara minta link manual lewat WhatsApp atmin ya.
+                  <b>Info untuk Member:</b> Akses otomatis link download sedang gangguan sementara. Sementara minta link manual lewat WhatsApp atmin ya.
                 </p>
-                <a id="mfManualWa" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; justify-content:center; gap:6px; width:100%; box-sizing:border-box; text-align:center; font-size:13.5px; text-decoration:none; padding:11px 14px; border-radius:10px; font-weight:700; background:#22c55e; color:#052e16;">Minta Link MediaFire via WhatsApp ↗</a>
+                <a id="mfManualWa" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; justify-content:center; gap:6px; width:100%; box-sizing:border-box; text-align:center; font-size:13.5px; text-decoration:none; padding:11px 14px; border-radius:10px; font-weight:700; background:#22c55e; color:#052e16;">Minta Link Download via WhatsApp ↗</a>
               </div>
               <div class="backup-box">
                 <div class="backup-garis">File backup</div>
@@ -262,7 +262,7 @@
       const judul = post ? gantiCommander(post.judul) : "";
       const email = auth.currentUser?.email || "";
       const baris = [
-        "Halo atmin, saya member mau minta link MediaFire manual karena akses otomatis sedang gangguan.",
+        "Halo atmin, saya member mau minta link download manual karena akses otomatis sedang gangguan.",
         judul && `Script: ${judul}`,
         namaOpsi && `Replace: ${namaOpsi}`,
         email && `Email member: ${email}`
@@ -293,7 +293,7 @@
           $("mfManualBox").hidden = true;
         } catch (e) {
           $("status").textContent = "Akses otomatis member sedang gangguan sementara.";
-          tampilInfoWaManual("Akses otomatis link MediaFire sedang gangguan sementara. Sementara minta link manual lewat WhatsApp atmin ya.");
+          tampilInfoWaManual("Akses otomatis link download sedang gangguan sementara. Sementara minta link manual lewat WhatsApp atmin ya.");
         }
         sibuk($("p"), false);
       }
@@ -467,7 +467,7 @@
         const msg = String(e?.message || "");
         if (/database|kuota|429|belum tersedia|habis/i.test(msg)) {
           tampilInfoWaManual(
-            `${msg || "Akses otomatis link MediaFire sedang gangguan sementara."} Sementara minta link MediaFire manual lewat WhatsApp atmin ya.`,
+            `${msg || "Akses otomatis link download sedang gangguan sementara."} Sementara minta link download manual lewat WhatsApp atmin ya.`,
             nama
           );
         } else {
