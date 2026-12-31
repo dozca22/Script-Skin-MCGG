@@ -830,12 +830,49 @@
         <div class="card-form">
           <div class="card-head">
             <h3>Daftar Request Script (<span id="jmlReqTxt">0</span>)</h3>
-            <button type="button" id="muatReq" class="btn-ghost btn-sm">Refresh</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="togglePrioForm" class="btn-ok btn-sm">+ Tambah Prioritas</button>
+              <button type="button" id="muatReq" class="btn-ghost btn-sm">Refresh</button>
+            </div>
           </div>
+
+          <div id="prioFormBox" class="opsi-box" hidden style="margin:0;">
+            <div class="opsi-head">
+              <b>👑 Tambah / Aktifkan Request Prioritas</b>
+              <button type="button" id="tutupPrioForm" class="btn-ghost btn-sm">Tutup</button>
+            </div>
+            <div class="grid-2">
+              <label>Nama skin / script<input id="admReqJudul" maxlength="80" placeholder="Contoh: Aurora KOF"></label>
+              <label>Kategori
+                <select id="admReqKat">
+                  <option value="Commander">Commander</option>
+                  <option value="Chessboard">Chessboard</option>
+                  <option value="Efek Hero">Efek Hero</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid-2">
+              <label>Target replace<input id="admReqReplace" maxlength="40" placeholder="Bebas"></label>
+              <label>Email pemohon (opsional)<input id="admReqEmail" type="email" placeholder="nama@gmail.com"></label>
+            </div>
+            <div class="grid-2">
+              <label>Status awal
+                <select id="admReqStatus">
+                  <option value="Diproses">Diproses</option>
+                  <option value="Menunggu">Menunggu</option>
+                </select>
+              </label>
+              <label>Catatan (opsional)<input id="admReqCatatan" maxlength="200" placeholder="Misal: Prioritas berbayar via WA"></label>
+            </div>
+            <button type="button" id="admReqSimpan" class="btn-hot" style="margin-top:8px;">Simpan Request Prioritas</button>
+          </div>
+
           <div class="toolbar-row">
             <input id="cariReq" placeholder="Cari judul atau pemohon...">
             <select id="filterReq">
               <option value="semua">Semua Status</option>
+              <option value="prioritas">👑 Hanya Prioritas</option>
               <option value="Menunggu">Menunggu</option>
               <option value="Diproses">Diproses</option>
               <option value="Selesai">Selesai</option>
@@ -869,7 +906,7 @@
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, getDoc, getDocs, deleteDoc, deleteField, updateDoc, increment, query, orderBy, writeBatch, serverTimestamp, Timestamp
+      getFirestore, collection, doc, getDoc, setDoc, getDocs, deleteDoc, deleteField, updateDoc, increment, query, orderBy, writeBatch, serverTimestamp, Timestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { api } from "./api.js";
 
@@ -2132,13 +2169,72 @@ $("imporOpsiBtn").onclick = () => {
       $("impor").disabled = false;
     };
 
+    const buatSlugReq = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_-]+/g, "-").slice(0, 60);
+
+    $("togglePrioForm").onclick = () => {
+      $("prioFormBox").hidden = !$("prioFormBox").hidden;
+      if (!$("prioFormBox").hidden) $("admReqJudul").focus();
+    };
+    $("tutupPrioForm").onclick = () => { $("prioFormBox").hidden = true; };
+
+    $("admReqSimpan").onclick = async () => {
+      const judul = $("admReqJudul").value.trim();
+      const kategori = $("admReqKat").value;
+      const replace = $("admReqReplace").value.trim() || "Bebas";
+      const peminta = $("admReqEmail").value.trim().toLowerCase() || "dozca222@gmail.com";
+      const status = $("admReqStatus").value;
+      const catatan = $("admReqCatatan").value.trim();
+
+      if (judul.length < 3) return info("Nama skin / script minimal 3 huruf.", "err");
+      const slug = buatSlugReq(kategori + "-" + judul);
+      if (!slug) return info("Nama request tidak valid.", "err");
+
+      $("admReqSimpan").disabled = true;
+      info("Menyimpan request prioritas...", "info", false);
+      try {
+        const ref = doc(db, "requests", slug);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          if (!confirm(`Request "${snap.data().judul}" sudah ada di antrean. Upgrade jadi 👑 Prioritas?`)) {
+            $("admReqSimpan").disabled = false;
+            return info("Dibatalkan.", "info");
+          }
+          await updateDoc(ref, {
+            prioritas: true,
+            status,
+            replace,
+            ...(catatan ? { catatan } : {}),
+            ...(peminta ? { peminta } : {})
+          });
+        } else {
+          await setDoc(ref, {
+            judul, kategori, replace, catatan,
+            status, prioritas: true, linkPost: "",
+            balasan: "", balasanPada: null, balasanDiedit: false,
+            peminta, votes: 1, voters: [], dibuat: serverTimestamp()
+          });
+        }
+        api(auth.currentUser, "/admin/requests").catch(() => {});
+        ["admReqJudul", "admReqReplace", "admReqEmail", "admReqCatatan"].forEach(id => ($(id).value = ""));
+        $("prioFormBox").hidden = true;
+        await muatRequests();
+        info(`✓ Request Prioritas "${judul}" disimpan!`, "ok");
+      } catch (e) {
+        info("Gagal simpan prioritas: " + e.message, "err");
+      }
+      $("admReqSimpan").disabled = false;
+    };
+
     async function muatRequests() {
       const box = $("daftarReq");
       box.innerHTML = '<p class="card-sub">Memuat daftar request dari database...</p>';
       try {
         const snap = await getDocs(collection(db, "requests"));
         semuaReq = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const prioAktif = x => (x.prioritas && (x.status || "Menunggu") !== "Selesai") ? 1 : 0;
         semuaReq.sort((a, b) => {
+          const pa = prioAktif(a), pb = prioAktif(b);
+          if (pb !== pa) return pb - pa;
           const va = a.votes || 0, vb = b.votes || 0;
           if (vb !== va) return vb - va;
           const ta = a.dibuat?.toMillis ? a.dibuat.toMillis() : new Date(a.dibuat || 0).getTime();
@@ -2165,7 +2261,8 @@ $("imporOpsiBtn").onclick = () => {
       const list = semuaReq.filter(r => {
         const st = r.status || "Menunggu";
         const teks = `${r.judul || ""} ${r.kategori || ""} ${r.peminta || r.pemintaEmail || ""} ${r.catatan || ""} ${r.balasan || ""}`.toLowerCase();
-        return (!k || teks.includes(k)) && (f === "semua" || st === f);
+        const matchFilter = f === "semua" ? true : (f === "prioritas" ? !!r.prioritas : st === f);
+        return (!k || teks.includes(k)) && matchFilter;
       });
       $("jmlReqTxt").textContent = list.length;
 
@@ -2182,6 +2279,7 @@ $("imporOpsiBtn").onclick = () => {
         const card = document.createElement("div");
         card.className = "opsi-box";
         card.style.margin = "8px 0";
+        if (r.prioritas) card.style.borderColor = "var(--hot)";
 
         const head = document.createElement("div");
         head.className = "opsi-head";
@@ -2189,10 +2287,19 @@ $("imporOpsiBtn").onclick = () => {
         title.textContent = `▲ ${r.votes || 0} • ${r.judul}`;
         title.style.color = "var(--ink)";
 
+        const badgeWrap = document.createElement("div");
+        badgeWrap.style.cssText = "display:flex; gap:6px; align-items:center; flex-wrap:wrap;";
+        if (r.prioritas) {
+          const prBadge = document.createElement("span");
+          prBadge.className = "pill-status pill-wait";
+          prBadge.textContent = "👑 PRIORITAS";
+          badgeWrap.append(prBadge);
+        }
         const badge = document.createElement("span");
         badge.className = `pill-status ${pillCls}`;
         badge.textContent = stNow;
-        head.append(title, badge);
+        badgeWrap.append(badge);
+        head.append(title, badgeWrap);
 
         const meta = document.createElement("small");
         meta.style.cssText = "display:block; color:var(--mute); font-size:12px; margin-bottom:10px; line-height:1.45;";
@@ -2375,6 +2482,25 @@ $("imporOpsiBtn").onclick = () => {
           save.disabled = false;
         };
 
+        const btnPrio = document.createElement("button");
+        btnPrio.type = "button";
+        btnPrio.className = r.prioritas ? "btn-ghost btn-sm" : "btn-ok btn-sm";
+        btnPrio.textContent = r.prioritas ? "Turunkan ke Gratis" : "👑 Jadikan Prioritas";
+        btnPrio.onclick = async () => {
+          btnPrio.disabled = true;
+          const next = !r.prioritas;
+          try {
+            await updateDoc(doc(db, "requests", r.id), { prioritas: next });
+            r.prioritas = next;
+            api(auth.currentUser, "/admin/requests").catch(() => {});
+            info(next ? `👑 "${r.judul}" dinaikkan jadi Prioritas!` : `"${r.judul}" diturunkan ke request gratis.`, "ok");
+            muatRequests();
+          } catch (e) {
+            info("Gagal ubah prioritas: " + e.message, "err");
+            btnPrio.disabled = false;
+          }
+        };
+
         const btnBalas = document.createElement("button");
         btnBalas.type = "button";
         btnBalas.className = "btn-ghost btn-sm";
@@ -2418,7 +2544,7 @@ $("imporOpsiBtn").onclick = () => {
           } catch (e) { info("Gagal hapus: " + e.message, "err"); }
         };
 
-        btnRow.append(save, btnBalas, buatPost, del);
+        btnRow.append(save, btnPrio, btnBalas, buatPost, del);
         card.append(head, meta, grid, replyWrap, btnRow);
         box.append(card);
       });
@@ -2427,6 +2553,6 @@ $("imporOpsiBtn").onclick = () => {
     $("cariReq").oninput = renderRequests;
     $("filterReq").onchange = renderRequests;
     $("muatReq").onclick = () => muatRequests().then(() => info("Daftar request diperbarui.", "ok"));
-  </script>
+      </script>
 </body>
 </html>
