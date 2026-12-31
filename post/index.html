@@ -91,11 +91,11 @@
             <div class="dl-stack" id="aksiBox">
               <button id="g" class="btn-free" disabled>Download gratis</button>
               <button id="p" class="btn-premium-main" disabled>★ Beli Premium</button>
-              <div id="mfManualBox" hidden style="padding:12px 13px; border-radius:14px; background:var(--hot-soft); border:1px solid rgba(251,191,36,0.35);">
-                <p id="mfManualTxt" style="margin:0 0 8px; font-size:12.5px; line-height:1.45; color:var(--ink);">
-                  <b>Info untuk Member:</b> Akses otomatis link MediaFire sedang gangguan sementara (kuota database harian habis). Sementara minta link manual lewat WhatsApp atmin ya.
+              <div id="mfManualBox" hidden style="grid-column:1 / -1; padding:14px; border-radius:14px; background:var(--hot-soft); border:1px solid rgba(251,191,36,0.35);">
+                <p id="mfManualTxt" style="margin:0 0 10px; font-size:13px; line-height:1.5; color:var(--ink);">
+                  <b>Info untuk Member:</b> Akses otomatis link MediaFire sedang gangguan sementara. Sementara minta link manual lewat WhatsApp atmin ya.
                 </p>
-                <a id="mfManualWa" class="btn-ok" target="_blank" rel="noopener noreferrer" style="display:block; text-align:center; font-size:13px; text-decoration:none; padding:10px 12px; border-radius:10px; font-weight:700;">Minta Link MediaFire via WhatsApp ↗</a>
+                <a id="mfManualWa" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; justify-content:center; gap:6px; width:100%; box-sizing:border-box; text-align:center; font-size:13.5px; text-decoration:none; padding:11px 14px; border-radius:10px; font-weight:700; background:#22c55e; color:#052e16;">Minta Link MediaFire via WhatsApp ↗</a>
               </div>
               <div class="backup-box">
                 <div class="backup-garis">File backup</div>
@@ -293,7 +293,7 @@
           $("mfManualBox").hidden = true;
         } catch (e) {
           $("status").textContent = "Akses otomatis member sedang gangguan sementara.";
-          tampilInfoWaManual("Akses otomatis link MediaFire sedang gangguan sementara (kuota database harian habis). Sementara minta link manual lewat WhatsApp atmin ya.");
+          tampilInfoWaManual("Akses otomatis link MediaFire sedang gangguan sementara. Sementara minta link manual lewat WhatsApp atmin ya.");
         }
         sibuk($("p"), false);
       }
