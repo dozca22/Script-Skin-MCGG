@@ -93,7 +93,7 @@
               <button id="p" class="btn-premium-main" disabled>★ Beli Premium</button>
               <div id="mfManualBox" hidden style="grid-column:1 / -1; padding:14px; border-radius:14px; background:var(--hot-soft); border:1px solid rgba(251,191,36,0.35);">
                 <p id="mfManualTxt" style="margin:0 0 10px; font-size:13px; line-height:1.5; color:var(--ink);">
-                  <b>Info untuk Member:</b> Akses otomatis link download sedang gangguan sementara. Sementara minta link manual lewat WhatsApp atmin ya.
+                  <b>Info (Khusus Member):</b> Akses otomatis link download sedang gangguan sementara. Sementara minta link manual lewat WhatsApp atmin ya.
                 </p>
                 <a id="mfManualWa" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; justify-content:center; gap:6px; width:100%; box-sizing:border-box; text-align:center; font-size:13.5px; text-decoration:none; padding:11px 14px; border-radius:10px; font-weight:700; background:#22c55e; color:#052e16;">Minta Link Download via WhatsApp ↗</a>
               </div>
@@ -277,7 +277,7 @@
         const p = $("mfManualTxt");
         p.textContent = "";
         const b = document.createElement("b");
-        b.textContent = "Info untuk Member: ";
+        b.textContent = "Info (Khusus Member): ";
         p.append(b, document.createTextNode(pesan));
       }
       $("mfManualWa").href = linkWaManualMember(namaOpsi || pilihan?.nama || "");
