@@ -3165,3 +3165,91 @@ html:has(.img-lightbox.open) { overflow: hidden; }
     gap: 3px;
   }
 }
+
+/* ===== GLOW KARTU MEMBERSHIP & KARTU SALURAN WHATSAPP ===== */
+
+/* Ruang aman supaya outer glow di dalam #slider tidak kepotong */
+main #slider {
+  padding: 12px 4px;
+  margin: 2px -4px;
+}
+
+/* 1. Kartu Membership: page scripts (#banner), page post ([data-slide="promo"]), & popup (.sheet-upsell) */
+:root:not([data-tema="terang"]) :is(.banner-slim#banner, .banner-slim[data-slide="promo"], .sheet-upsell) {
+  background: linear-gradient(145deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.03) 55%, transparent 78%), var(--panel);
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 191, 36, 0.18),
+    0 0 22px rgba(251, 191, 36, 0.16),
+    0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-tema="terang"] :is(.banner-slim#banner, .banner-slim[data-slide="promo"]) {
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.11), rgba(37, 99, 235, 0.02) 55%, transparent 78%), var(--panel);
+  border: 1px solid rgba(37, 99, 235, 0.38) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 0 18px rgba(37, 99, 235, 0.12),
+    0 4px 14px rgba(37, 99, 235, 0.08);
+}
+
+:root[data-tema="terang"] .sheet-upsell {
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.11), rgba(37, 99, 235, 0.02) 55%, transparent 78%), var(--panel-2);
+  border: 1px solid rgba(37, 99, 235, 0.38) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 16px rgba(37, 99, 235, 0.11);
+}
+
+/* 2. Kartu Join Saluran WhatsApp ([data-slide="wa"]) */
+:root:not([data-tema="terang"]) .banner-slim[data-slide="wa"] {
+  background: linear-gradient(145deg, rgba(37, 211, 102, 0.15), rgba(37, 211, 102, 0.03) 55%, transparent 78%), var(--panel);
+  border: 1px solid rgba(37, 211, 102, 0.48) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(37, 211, 102, 0.18),
+    0 0 22px rgba(37, 211, 102, 0.15),
+    0 6px 18px rgba(0, 0, 0, 0.28);
+}
+:root:not([data-tema="terang"]) .banner-slim[data-slide="wa"] b {
+  color: #4ade80;
+}
+:root:not([data-tema="terang"]) .banner-slim[data-slide="wa"] a.btn-hot {
+  background: linear-gradient(135deg, #25d366, #16a34a) !important;
+  border-color: transparent !important;
+  color: #052e16 !important;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35) !important;
+}
+
+:root[data-tema="terang"] .banner-slim[data-slide="wa"] {
+  background: linear-gradient(145deg, rgba(37, 211, 102, 0.14), rgba(37, 211, 102, 0.02) 55%, transparent 78%), var(--panel);
+  border: 1px solid rgba(22, 163, 74, 0.42) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 18px rgba(37, 211, 102, 0.14),
+    0 4px 14px rgba(22, 163, 74, 0.08);
+}
+:root[data-tema="terang"] .banner-slim[data-slide="wa"] b {
+  color: #15803d;
+}
+:root[data-tema="terang"] .banner-slim[data-slide="wa"] a.btn-hot {
+  background: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28) !important;
+}
+
+@media (hover: hover) {
+  :root:not([data-tema="terang"]) .sheet-upsell:hover {
+    border-color: rgba(251, 191, 36, 0.72);
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.24), 0 8px 20px rgba(0, 0, 0, 0.32);
+  }
+  :root:not([data-tema="terang"]) .banner-slim[data-slide="wa"] a.btn-hot:hover {
+    background: linear-gradient(135deg, #22c55e, #15803d) !important;
+    box-shadow: 0 6px 16px rgba(37, 211, 102, 0.48) !important;
+  }
+  :root[data-tema="terang"] .banner-slim[data-slide="wa"] a.btn-hot:hover {
+    background: #15803d !important;
+    border-color: #15803d !important;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.38) !important;
+  }
+}
